@@ -18,8 +18,8 @@ export function initFooter() {
       <div class="container">
         <div class="footer__top">
           <div class="footer__crest">${insignia({ title: t('a11y.insignia') })}<strong>${site.fullName}</strong><p>${t('nav.creed')}</p></div>
-          <nav class="footer__col" aria-label="${t('footer.agency')}"><h3>${t('footer.agency')}</h3>${agency.map((n) => html`<a href="${n.href}">${t(n.key)}</a>`)}</nav>
-          <div class="footer__col"><h3>${t('nav.recruitment')}</h3>
+          <nav class="footer__col" aria-label="${t('footer.agency')}"><h2>${t('footer.agency')}</h2>${agency.map((n) => html`<a href="${n.href}">${t(n.key)}</a>`)}</nav>
+          <div class="footer__col"><h2>${t('nav.recruitment')}</h2>
             <a href="${cta.href}" data-cta="${cta.action}">${t(cta.key)}</a><a href="#/status">${t('nav.status')}</a><a href="#/profile">${t('nav.agentProfile')}</a>
             <div class="footer__tools">${langSwitch()}<button type="button" class="switch" role="switch" aria-checked="${String(effectsOn())}" data-fx><span class="switch__track" aria-hidden="true"></span><span>${t('nav.effects')}</span></button></div>
             <button type="button" data-demo-open>${t('demo.open')}</button>

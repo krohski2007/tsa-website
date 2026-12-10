@@ -33,7 +33,7 @@
 .day {
   color-scheme: light;
   --bg: #dcdcd5; --bg-2: #e3e3dd; --surface: #e8e7e1; --surface-2: #d0d5d8;
-  --ink: #243544; --ink-2: #42566a; --ink-3: #5d7082;
+  --ink: #243544; --ink-2: #42566a; --ink-3: #4b5d70;
   --line: rgba(60, 82, 104, 0.2); --line-2: rgba(60, 82, 104, 0.4);
   --accent: #35536f; --gold: #8a6a33; --ok: #2f6a52; --warn: #7a5a1e; --danger: #8e3a50;
   --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.36));
@@ -41,6 +41,7 @@
   --shadow: 0 30px 60px -46px rgba(36, 53, 68, 0.55);
   --glow: rgba(244, 246, 246, 0.85); --glow-2: rgba(176, 190, 200, 0.55);
   --deep: #1b2935; --deep-ink: #ece9e0; --deep-ink-2: #b9c5cf;
+  --enlist-bg: #141f33; --enlist-halo: #223a66; /* the one night band inside the day page */
   --halo: 0.34;
   --cube-top: #f1f1ec; --cube-l: #b9c3ca; --cube-r: #d3d9dc; --cube-edge: rgba(36, 53, 68, 0.35);
   --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);

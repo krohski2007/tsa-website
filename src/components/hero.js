@@ -77,15 +77,16 @@ export function mountHero(root) {
   if (!played && !still()) {
     played = true;
     const astro = hero.querySelector('[data-astro]'), text = hero.querySelector('.hero__text'), castle = hero.querySelector('.astro__castle');
-    const hold = [astro, text].map((n) => n.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'forwards' }));
+    const o = { easing: OUT, fill: 'backwards' };
+    // The headline and CTAs never wait for imagery; only the castle dial holds until its images decode.
+    text.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { ...o, duration: 900, delay: 80 });
+    const hold = astro.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'forwards' });
     Promise.race([Promise.all(firstImgs.map((i) => i.decode().catch(() => {}))), new Promise((ok) => setTimeout(ok, 2500))]).then(() => {
-      hold.forEach((a) => a.cancel());
+      hold.cancel();
       if (!alive) return;
-      const o = { easing: OUT, fill: 'backwards' };
       astro.querySelector('.astro__tilt').animate([{ opacity: 0, transform: 'scale(0.86) rotate(-24deg)' }, { opacity: 1, transform: 'none' }], { ...o, duration: 2000 });
       castle.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { ...o, duration: 1500, delay: 150 });
       astro.querySelectorAll('.astro__node').forEach((n, i) => n.animate([{ opacity: 0 }, { opacity: 1 }], { ...o, duration: 900, delay: 700 + i * 120 }));
-      text.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { ...o, duration: 1300, delay: 250 });
       setTimeout(() => { if (!alive || scrollY > 200) return; const b = castle.getBoundingClientRect(); burst(b.left + b.width * 0.503, b.top + b.height * 0.33); }, 700);
     });
   }

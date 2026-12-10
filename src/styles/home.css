@@ -93,7 +93,7 @@
 .dnode__mark { width: 86px; height: 96px; color: var(--div-c); } .dnode__mark svg { width: 100%; height: 100%; }
 .dnode__name { font: 400 26px/1.1 var(--serif); } .dnode__role { color: var(--ink-2); font-size: var(--fs-small); min-height: 1.6em; }
 .dnode__meta { margin-top: 4px; color: var(--ink-3); }
-.dnode.is-sealed .dnode__mark, .dnode.is-sealed .dnode__name { opacity: 0.45; }
+.dnode.is-sealed .dnode__mark { opacity: 0.45; } .dnode.is-sealed .dnode__name { color: var(--ink-3); }
 .dnode { --div-c: var(--div); } .day .dnode { --div-c: color-mix(in srgb, var(--div), #243544 55%); }
 @media (hover: hover) { .dnode:hover { transform: translateY(-8px); border-color: color-mix(in srgb, var(--div-c) 60%, transparent); } }
 @media (max-width: 900px) { .orgmap__row { --n: 2 !important; } .orgmap__row::before, .dnode::before { display: none; } .orgmap__stem { height: 28px; } .orgmap__row { padding-top: 12px; } }
@@ -114,7 +114,7 @@
 /* 04 Recruitment: a night band in both themes, as in v4 */
 .enlist { position: relative; isolation: isolate; padding-block: var(--s6); color: var(--deep-ink); background: radial-gradient(56% 46% at 74% 50%, rgba(38, 78, 180, 0.42), transparent), var(--deep);
   --ink: var(--deep-ink); --ink-2: var(--deep-ink-2); --ink-3: #8b9ab8; --bg: var(--deep); --surface: #13203c; --line: rgba(200, 210, 230, 0.16); --line-2: rgba(200, 210, 230, 0.32); --ok: #8fe0bf; --warn: #f0c98f; --accent: #9fc2ff; --halo: 0.8; --glass-edge: rgba(174, 192, 232, 0.22); --face: linear-gradient(170deg, #1c2d52, #0e1830 70%); --focus: 0 0 0 2px var(--deep), 0 0 0 4px #ece9e0; }
-.day .enlist { --ink: #ece9e0; --ink-2: #b9c5cf; background: radial-gradient(60% 46% at 74% 54%, #223a66, transparent), #141f33; --deep: #141f33; --bg: #141f33; }
+.day .enlist { --ink: var(--deep-ink); --ink-2: var(--deep-ink-2); background: radial-gradient(60% 46% at 74% 54%, var(--enlist-halo), transparent), var(--enlist-bg); --deep: var(--enlist-bg); --bg: var(--enlist-bg); }
 .enlist__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: clamp(40px, 8vw, 120px); align-items: center; }
 .enlist__title { font-size: clamp(42px, 5.2vw, 76px); line-height: 1.04; } .enlist__title span { display: block; }
 .enlist__sub { font: 400 var(--fs-lead)/1.45 var(--serif); color: var(--ink-2); max-width: 34ch; margin: var(--s3) 0 var(--s4); }

@@ -22,7 +22,7 @@
 .footer__top { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); gap: var(--s4); padding-bottom: var(--s4); border-bottom: 1px solid var(--line); }
 .footer__crest { display: grid; gap: 10px; justify-items: start; } .footer__crest svg { width: 44px; height: 50px; } .footer__crest strong { font: 400 26px/1.1 var(--serif); }
 .footer__crest p { max-width: 36ch; color: var(--ink-2); font-size: var(--fs-small); }
-.footer__col { display: grid; gap: 4px; align-content: start; justify-items: start; } .footer__col h3 { margin-bottom: 8px; font: 400 var(--fs-label)/1.6 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-2); }
+.footer__col { display: grid; gap: 4px; align-content: start; justify-items: start; } .footer__col h2 { margin-bottom: 8px; font: 400 var(--fs-label)/1.6 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-2); }
 .footer__col a, .footer__col button { min-height: 32px; display: inline-flex; align-items: center; font-size: 15px; } .footer__col a:hover, .footer__col button:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .footer__tools { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
 .footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: var(--s3); font-size: 13px; color: var(--ink-2); }
@@ -60,5 +60,9 @@
 .perf-lite :is(.hero__halo img, .hero__fog, .rgb-text--live::before, .rgb-text--live::after, .rgb-ring::before, .rift__cube) { animation: none; }
 .fx-off *, .fx-off *::before, .fx-off *::after { animation: none !important; transition: none !important; }
 .fx-off .reveal { opacity: 1 !important; transform: none !important; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } .reveal { opacity: 1 !important; transform: none !important; } }
+/* Reduced motion: nothing travels, but state changes still read as a quick crossfade instead of a jump. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition-property: opacity, color, background-color, border-color, box-shadow, fill, stroke !important; transition-duration: 160ms !important; transition-delay: 0ms !important; transition-timing-function: ease-out !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
 .footer__col button { text-align: left; }
