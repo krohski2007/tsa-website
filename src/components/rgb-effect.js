@@ -1,14 +1,14 @@
-/** Smooth RGB split for a heading: cyan and rose copies glide in and merge (see motion.css). */
+/**
+ * Heading print: the title is stamped in from the left edge, like a dossier line being
+ * typed onto the screen. clip-path only; skipped under reduced motion / effects off.
+ * (File keeps its old name so existing imports stay valid.)
+ */
 import { still } from '../effects/motion.js';
 
-export function pulse(el, { duration = 1200 } = {}) {
-  if (!el || still() || el.childElementCount || el.classList.contains('rgb-text--live')) return;
-  el.dataset.text = el.textContent;
-  el.style.setProperty('--d', `${duration}ms`);
-  el.classList.remove('is-splitting');
-  el.classList.add('rgb-text');
-  requestAnimationFrame(() => {
-    el.classList.add('is-splitting');
-    setTimeout(() => el.classList.remove('is-splitting', 'rgb-text'), duration + 60);
-  });
+export function pulse(el, { duration = 520 } = {}) {
+  if (!el || still()) return;
+  el.animate(
+    [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+    { duration, easing: 'cubic-bezier(0.7, 0, 0.2, 1)' },
+  );
 }

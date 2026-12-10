@@ -1,50 +1,54 @@
-/* TSA v8 — one token set, two times of day. html.day = light (default), plain :root = night.
-   Every colour used anywhere on the site is named here; no other file writes a hex for UI. */
+/* TSA v10 — tactical dossier. html.day = light field (default), plain :root = night field.
+   One accent (hazard orange), dossier panels, condensed display caps. Every colour used
+   anywhere on the site is named here; no other file writes a hex for UI. */
 :root {
   color-scheme: dark;
-  --bg: #070c1c; --bg-2: #0b1430; --surface: #0f1a3a; --surface-2: #16234a;
-  --ink: #e9eefb; --ink-2: #b2bfdc; --ink-3: #8293ba;
-  --line: rgba(174, 192, 232, 0.16); --line-2: rgba(174, 192, 232, 0.32);
-  --accent: #9fc2ff; --gold: #d9bd8b; --ok: #8fe0bf; --warn: #f0c98f; --danger: #ff9cb1;
-  --glass: linear-gradient(180deg, rgba(36, 56, 116, 0.55), rgba(16, 27, 62, 0.55));
-  --glass-edge: rgba(174, 192, 232, 0.22); --glass-hi: rgba(214, 228, 255, 0.16);
-  --shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.85);
-  --glow: rgba(44, 84, 190, 0.38); --glow-2: rgba(120, 60, 190, 0.18);
-  --deep: #050a18; --deep-ink: #e9eefb; --deep-ink-2: #aab6cc;
-  --halo: 0.8;
-  /* the spectrum only ever appears as light */
-  --rose: #ff4f86; --amber: #ff9d5c; --ice: #f4fbff; --cyan: #38d0ff; --violet: #6a5cff;
-  --spectrum: linear-gradient(90deg, rgba(255,79,134,0), var(--rose) 18%, var(--amber) 34%, var(--ice) 50%, var(--cyan) 66%, var(--violet) 82%, rgba(106,92,255,0));
-  --conic: conic-gradient(from 0deg, var(--rose), var(--amber), var(--ice), var(--cyan), var(--violet), var(--rose));
-  /* rift blocks */
-  --cube-top: #2b3d74; --cube-l: #17244c; --cube-r: #1e2f60; --cube-edge: rgba(159, 194, 255, 0.5);
+  /* field and surfaces */
+  --bg: #0d0e10; --bg-2: #141518; --surface: #18191c; --surface-2: #222328;
+  --ink: #e9e9e4; --ink-2: #b4b5bb; --ink-3: #8c8e96;
+  --line: rgba(233, 233, 228, 0.12); --line-2: rgba(233, 233, 228, 0.28);
+  /* dossier panel: the black slab that carries art and data on both themes */
+  --panel: #1c1d21; --panel-2: #26272c; --panel-ink: #e9e9e4; --panel-ink-2: #9a9ba2; --panel-line: rgba(233, 233, 228, 0.14);
+  /* the one accent; --accent-ink is the orange that may sit as text on this field */
+  --accent: #ff6a13; --accent-ink: #ff6a13; --on-accent: #111214;
+  --ok: #7fd49b; --warn: #ffc15a; --danger: #ff7a8a; --gold: #ffc15a;
+  --hazard: repeating-linear-gradient(-45deg, var(--on-accent) 0 10px, var(--accent) 10px 20px);
+  --shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.9);
+  --deep: #070809; --deep-ink: #e9e9e4; --deep-ink-2: #9a9ba2;
+  --enlist-bg: #070809; --enlist-halo: #1d1e22;
+  /* legacy names still read by a few components; they resolve into this world */
+  --glass: var(--surface); --glass-edge: var(--line-2); --glass-hi: transparent;
+  --glow: transparent; --glow-2: transparent; --halo: 0;
+  --rose: var(--accent); --amber: var(--accent); --ice: var(--ink); --cyan: var(--accent); --violet: var(--accent);
+  --spectrum: linear-gradient(90deg, var(--accent), var(--accent));
+  --conic: conic-gradient(var(--accent), var(--accent));
+  --cube-top: #2a2b31; --cube-l: #141518; --cube-r: #1d1e22; --cube-edge: rgba(255, 106, 19, 0.6);
 
-  --serif: 'Crimson Text', Georgia, 'Times New Roman', serif;
-  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --sans: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: var(--display); /* headings that used to be serif now set in the display face */
   --mono: 'TSA Mono', ui-monospace, Menlo, monospace;
-  --fs-hero: clamp(96px, 11vw, 148px); --fs-page: clamp(44px, 6vw, 84px); --fs-section: clamp(34px, 4.2vw, 58px);
-  --fs-h3: clamp(22px, 2vw, 28px); --fs-lead: clamp(19px, 1.6vw, 23px); --fs-body: 16px; --fs-small: 14px; --fs-label: 12px;
+  --fs-hero: clamp(120px, 19vw, 300px); --fs-page: clamp(52px, 7.2vw, 112px); --fs-section: clamp(38px, 4.6vw, 68px);
+  --fs-h3: clamp(24px, 2.1vw, 30px); --fs-lead: clamp(18px, 1.45vw, 21px); --fs-body: 16px; --fs-small: 14px; --fs-label: 12px;
 
-  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: 128px;
-  --max: 1280px; --margin: 96px; --gutter: 24px; --topbar-h: 76px; --radius: 2px;
-  --ease: cubic-bezier(0.22, 0.61, 0.36, 1); --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: 120px;
+  --max: 1320px; --margin: 56px; --gutter: 24px; --topbar-h: 72px; --radius: 0px; --cut: 18px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1); --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
   --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
 }
 .day {
   color-scheme: light;
-  --bg: #dcdcd5; --bg-2: #e3e3dd; --surface: #e8e7e1; --surface-2: #d0d5d8;
-  --ink: #243544; --ink-2: #42566a; --ink-3: #4b5d70;
-  --line: rgba(60, 82, 104, 0.2); --line-2: rgba(60, 82, 104, 0.4);
-  --accent: #35536f; --gold: #8a6a33; --ok: #2f6a52; --warn: #7a5a1e; --danger: #8e3a50;
-  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.36));
-  --glass-edge: rgba(255, 255, 255, 0.8); --glass-hi: #fff;
-  --shadow: 0 30px 60px -46px rgba(36, 53, 68, 0.55);
-  --glow: rgba(244, 246, 246, 0.85); --glow-2: rgba(176, 190, 200, 0.55);
-  --deep: #1b2935; --deep-ink: #ece9e0; --deep-ink-2: #b9c5cf;
-  --enlist-bg: #141f33; --enlist-halo: #223a66; /* the one night band inside the day page */
-  --halo: 0.34;
-  --cube-top: #f1f1ec; --cube-l: #b9c3ca; --cube-r: #d3d9dc; --cube-edge: rgba(36, 53, 68, 0.35);
+  --bg: #e6e6e1; --bg-2: #dcdcd6; --surface: #f1f1ee; --surface-2: #d3d3cd;
+  --ink: #111214; --ink-2: #3a3b40; --ink-3: #55575e;
+  --line: rgba(17, 18, 20, 0.14); --line-2: rgba(17, 18, 20, 0.32);
+  --panel: #111214; --panel-2: #1d1e22; --panel-ink: #e6e6e1; --panel-ink-2: #9a9ba2; --panel-line: rgba(230, 230, 225, 0.14);
+  --accent-ink: #a83f00;
+  --ok: #2f6a45; --warn: #8a5a00; --danger: #9b2335; --gold: #8a5a00;
+  --shadow: 0 24px 48px -30px rgba(17, 18, 20, 0.55);
+  --deep: #111214; --deep-ink: #e6e6e1; --deep-ink-2: #9a9ba2;
+  --enlist-bg: #111214; --enlist-halo: #1d1e22;
+  --cube-top: #f1f1ee; --cube-l: #b9bab5; --cube-r: #d3d3cd; --cube-edge: rgba(17, 18, 20, 0.5);
   --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
 }
-@media (max-width: 1100px) { :root { --margin: 40px; --topbar-h: 68px; } }
-@media (max-width: 640px) { :root { --margin: 20px; --gutter: 16px; --topbar-h: 62px; --s6: 88px; --s5: 48px; } }
+@media (max-width: 1100px) { :root { --margin: 32px; --topbar-h: 64px; } }
+@media (max-width: 640px) { :root { --margin: 18px; --gutter: 16px; --topbar-h: 58px; --s6: 80px; --s5: 48px; --cut: 12px; } }

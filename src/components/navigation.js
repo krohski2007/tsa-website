@@ -78,24 +78,19 @@ const still = () => !effectsOn() || matchMedia('(prefers-reduced-motion: reduce)
 const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 /**
- * Menu (v8): a time dial and an index. Each section owns one hour mark on the dial; pointing
- * at a section (hover or keyboard) swings the hand there. The links are the plain list on
- * the right, so the dial is decoration and the menu works the same without it (and on phones).
+ * Menu (v10): a dossier selector and an index. Pointing at a section (hover or keyboard)
+ * flips the slab to that section's number and name. The links are the plain list on the
+ * right, so the slab is decoration and the menu works the same without it (and on phones).
  */
 function dial(active) {
-  const n = nav.length;
-  const marks = nav.map((it, i) => {
-    const a = (i / n) * 360;
-    return `<g transform="rotate(${a} 300 300)"><path d="M300 34v26" class="mdial__tick ${it.id === current ? 'is-on' : ''}"/><text x="300" y="92" transform="rotate(${-a} 300 92)" text-anchor="middle" dominant-baseline="middle" class="mdial__num">${it.num}</text></g>`;
-  }).join('');
-  const fine = Array.from({ length: 64 }, (_, i) => `<path d="M300 22v6" transform="rotate(${i * 5.625} 300 300)"/>`).join('');
-  return raw(`<div class="mdial" aria-hidden="true" style="--turn:${(active / n) * 360}deg">
-    <svg viewBox="0 0 600 600"><circle cx="300" cy="300" r="290" class="mdial__ring"/><circle cx="300" cy="300" r="236" class="mdial__ring mdial__ring--faint"/><circle cx="300" cy="300" r="150" class="mdial__ring mdial__ring--faint"/>
-      <g class="mdial__fine">${fine}</g>${marks}
-      <g class="mdial__spin"><circle cx="300" cy="300" r="200" class="mdial__dash"/></g></svg>
-    <span class="mdial__hand"><i></i></span>
-    <span class="mdial__core">${insignia({ title: '', strokeWidth: 1.2 })}</span>
-  </div>`);
+  const it = nav[active] || nav[0];
+  return html`<div class="mdial" aria-hidden="true">
+    <i class="hazard"></i>
+    <span class="mdial__code reg">TSA // <b data-mcode>${it.num}</b> // INDEX</span>
+    <span class="mdial__big" data-mbig>${it.num}</span>
+    <span class="mdial__name" data-mname>${t(it.key)}</span>
+    <span class="mdial__core">${insignia({ title: '', strokeWidth: 1.4 })}</span>
+  </div>`;
 }
 
 function renderMenu() {
@@ -129,16 +124,19 @@ function renderMenu() {
     </div>`);
 }
 
-/** Swing the dial hand to item i (shortest way round, so it never spins backwards a full turn). */
-let turn = 0;
+/** Flip the selector slab to item i. */
+let turn = 0; // kept: openMenu still resets it
 function point(i) {
   const d = menuEl.querySelector('.mdial');
-  if (!d) return;
-  const target = (i / nav.length) * 360;
-  let delta = ((target - (turn % 360)) + 540) % 360 - 180;
-  turn += delta;
-  d.style.setProperty('--turn', `${turn}deg`);
-  menuEl.querySelectorAll('.mdial__tick').forEach((tk, k) => tk.classList.toggle('is-on', k === i));
+  const it = nav[i];
+  if (!d || !it || d.dataset.at === String(i)) return;
+  d.dataset.at = String(i);
+  d.querySelector('[data-mbig]').textContent = it.num;
+  d.querySelector('[data-mcode]').textContent = it.num;
+  d.querySelector('[data-mname]').textContent = t(it.key);
+  if (still()) return;
+  d.querySelector('[data-mbig]').animate([{ transform: 'translateY(30%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: OUT });
+  d.querySelector('[data-mname]').animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 300, easing: 'cubic-bezier(0.7, 0, 0.2, 1)' });
 }
 
 let closing = null;
@@ -159,8 +157,8 @@ export function openMenu() {
   burstAt(topbarEl.querySelector('.brand-trigger__insignia'), { size: 'sm' });
   const panel = menuEl.querySelector('.mpanel');
   panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
-  menuEl.querySelector('.mdial').animate([{ opacity: 0, transform: 'rotate(-40deg) scale(0.9)' }, { opacity: 1, transform: 'none' }], { duration: 1100, easing: OUT });
-  menuEl.querySelectorAll('.mitem').forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 80 + i * 40, easing: OUT, fill: 'backwards' }));
+  menuEl.querySelector('.mdial')?.animate([{ transform: 'translateX(-40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: OUT });
+  menuEl.querySelectorAll('.mitem').forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateX(32px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: 40 + i * 30, easing: OUT, fill: 'backwards' }));
 }
 
 export function closeMenu(restore = true) {
