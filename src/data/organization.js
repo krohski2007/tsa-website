@@ -1,0 +1,61 @@
+/**
+ * ORGANIZATION — TSA → Divisions → Teams → Personnel.
+ * Uses official.js when it has data, otherwise the clearly labelled sample.js.
+ * All counts are derived here; the UI never hard-codes a number.
+ */
+import * as official from './org/official.js';
+import * as sample from './org/sample.js';
+import { getPerson } from './personnel.js';
+
+export const ORG_IS_SAMPLE = official.divisions.length === 0;
+const src = ORG_IS_SAMPLE ? sample : official;
+
+export const divisions = [...src.divisions].sort((a, b) => a.number - b.number);
+export const teams = [...src.teams].sort((a, b) => a.number - b.number);
+
+const divById = new Map(divisions.map((d) => [d.id, d]));
+const teamByNumber = new Map(teams.map((t) => [t.number, t]));
+
+export const getDivision = (id) => divById.get(id) ?? null;
+export const getTeamByNumber = (n) => teamByNumber.get(Number(n)) ?? null;
+export const teamsOf = (divisionId) => teams.filter((t) => t.divisionId === divisionId);
+
+/** Unique personnel ids of a team: captain, vice captain, members (missing ids skipped). */
+export function teamPersonnelIds(team) {
+  if (!team) return [];
+  return [...new Set([team.captainId, team.viceCaptainId, ...(team.memberIds || [])].filter(Boolean))];
+}
+export const teamSize = (team) => teamPersonnelIds(team).length;
+
+export function divisionStats(divisionId) {
+  const ts = teamsOf(divisionId);
+  const d = getDivision(divisionId);
+  const people = new Set(ts.flatMap(teamPersonnelIds));
+  if (d?.commanderId) people.add(d.commanderId);
+  return { teams: ts.length, personnel: people.size };
+}
+
+/** A Team is sealed by its own status or by a sealed parent Division. */
+export const isTeamSealed = (t) => t?.status === 'sealed' || !!getDivision(t?.divisionId)?.sealed;
+
+/** Totals over OPEN records only; sealed Divisions are counted separately. */
+export function totals() {
+  const open = divisions.filter((d) => !d.sealed);
+  const openTeams = teams.filter((t) => !isTeamSealed(t));
+  const people = new Set(openTeams.flatMap(teamPersonnelIds));
+  open.forEach((d) => d.commanderId && people.add(d.commanderId));
+  return { divisions: open.length, sealedDivisions: divisions.length - open.length, teams: openTeams.length, allTeams: teams.length, personnel: people.size };
+}
+
+/** Where a person sits in the hierarchy (derived, never stored twice). */
+export function placementOf(personId) {
+  for (const d of divisions) if (d.commanderId === personId) return { division: d, team: null, role: 'commander' };
+  for (const t of teams) {
+    const role = t.captainId === personId ? 'captain' : t.viceCaptainId === personId ? 'viceCaptain' : (t.memberIds || []).includes(personId) ? 'member' : null;
+    if (role) return { division: getDivision(t.divisionId), team: t, role };
+  }
+  return null;
+}
+
+export const teamLabel = (t) => `Team ${String(t.number).padStart(2, '0')}`;
+export { getPerson };

@@ -1,0 +1,29 @@
+/**
+ * TSA portal entry (v8). Boot order: shell (nav, footer) → effects → router.
+ */
+import './utils/fonts.js'; // first: declares @font-face via asset()
+import { applyStatic } from './i18n/index.js'; // must load first: sets <html lang>
+import { initSprites } from './effects/burst.js';
+import { initClickPrism } from './effects/click-prism.js';
+import { probePerformance } from './state/perf.js';
+import { initLockedHover } from './effects/locked.js';
+import { initNavigation, bindCTA } from './components/navigation.js';
+import { initFooter } from './components/footer.js';
+import { initDemoPanel } from './components/demo-panel.js'; // DEMO — remove with backend
+import { startRouter } from './router.js';
+import { effectsOn } from './state/prefs.js';
+
+document.documentElement.classList.toggle('fx-off', !effectsOn());
+document.documentElement.classList.add('js');
+
+const nav = initNavigation();
+initFooter();
+initDemoPanel(); // DEMO — remove with backend
+bindCTA();
+initSprites();
+initClickPrism();
+initLockedHover();
+applyStatic();
+
+startRouter({ onRoute: () => nav.refreshBar() });
+probePerformance();

@@ -1,0 +1,35 @@
+import { html, delegate } from '../utils/dom.js';
+import { insignia } from './icons.js';
+import { site, nav } from '../data/content.js';
+import { recruitmentCTA } from '../state/cta.js';
+import { sessionStore } from '../state/session.js';
+import { applicationStore } from '../state/application.js';
+import { prefsStore, effectsOn } from '../state/prefs.js';
+import { t, onLangChange } from '../i18n/index.js';
+import { langSwitch } from './navigation.js';
+
+/** Footer: always the deep night colour, in both themes. States the demo status plainly. */
+export function initFooter() {
+  const root = document.getElementById('footer');
+  const draw = () => {
+    const cta = recruitmentCTA();
+    const agency = nav.filter((n) => !['apply', 'status', 'profile'].includes(n.id));
+    root.innerHTML = String(html`
+      <div class="container">
+        <div class="footer__top">
+          <div class="footer__crest">${insignia({ title: t('a11y.insignia') })}<strong>${site.fullName}</strong><p>${t('nav.creed')}</p></div>
+          <nav class="footer__col" aria-label="${t('footer.agency')}"><h3>${t('footer.agency')}</h3>${agency.map((n) => html`<a href="${n.href}">${t(n.key)}</a>`)}</nav>
+          <div class="footer__col"><h3>${t('nav.recruitment')}</h3>
+            <a href="${cta.href}" data-cta="${cta.action}">${t(cta.key)}</a><a href="#/status">${t('nav.status')}</a><a href="#/profile">${t('nav.agentProfile')}</a>
+            <div class="footer__tools">${langSwitch()}<button type="button" class="switch" role="switch" aria-checked="${String(effectsOn())}" data-fx><span class="switch__track" aria-hidden="true"></span><span>${t('nav.effects')}</span></button></div>
+            <button type="button" data-demo-open>${t('demo.open')}</button>
+          </div>
+        </div>
+        <div class="footer__bottom"><span>${t('footer.demoNotice')}</span><span class="mono">© ${new Date().getFullYear()} ${site.universe} · ${site.version}</span></div>
+      </div>`);
+  };
+  draw();
+  [sessionStore, applicationStore, prefsStore].forEach((s) => s.subscribe(draw));
+  onLangChange(draw);
+  delegate(root, 'click', '[data-top]', (e) => { e.preventDefault(); window.scrollTo({ top: 0 }); });
+}

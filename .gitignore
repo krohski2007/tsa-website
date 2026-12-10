@@ -1,0 +1,8 @@
+node_modules
+dist
+.DS_Store
+test-results
+playwright-report
+.claude/settings.local.json
+.env
+.claude/skills/taste-skill/

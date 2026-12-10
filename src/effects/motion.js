@@ -1,0 +1,39 @@
+/** Shared motion helpers. Nothing in this project animates anything but transform/opacity. */
+import { effectsOn } from '../state/prefs.js';
+
+export const still = () => !effectsOn();
+export const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
+/** Smoothed follower: call set(x, y) any time; step(x, y) runs per frame and stops once settled. */
+export function follower(step, { speed = 5 } = {}) {
+  let x = 0, y = 0, tx = 0, ty = 0, raf = 0, last = 0;
+  const tick = (now) => {
+    const k = 1 - Math.exp(-speed * Math.min(0.05, (now - last) / 1000)); // same feel at 60/120/144 Hz
+    last = now;
+    x += (tx - x) * k; y += (ty - y) * k;
+    const done = Math.abs(tx - x) + Math.abs(ty - y) < 0.002;
+    if (done) { x = tx; y = ty; }
+    step(x, y);
+    raf = done ? 0 : requestAnimationFrame(tick);
+  };
+  return {
+    set(nx, ny) { tx = nx; ty = ny; if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } },
+    stop() { cancelAnimationFrame(raf); raf = 0; },
+  };
+}
+
+/** Pauses CSS loops inside elements that are off screen. */
+export function pauseOffscreen(els) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-offscreen', !e.isIntersecting)), { rootMargin: '80px' });
+  els.forEach((n) => io.observe(n));
+  return () => io.disconnect();
+}
+
+/** One-time entrances. */
+export function revealOnScroll(root) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -12% 0px' });
+  root.querySelectorAll('.reveal').forEach((n) => io.observe(n));
+  return () => io.disconnect();
+}
