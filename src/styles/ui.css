@@ -12,8 +12,8 @@
 .btn:active { transform: translateY(1px); }
 .btn--ghost { --b-bg: transparent; --b-fg: var(--ink); --b-bd: var(--ink); }
 .btn--ghost:hover { --b-bg: var(--ink); --b-fg: var(--bg); }
-.btn--dark { --b-bg: var(--ink); --b-fg: var(--accent); --b-bd: var(--ink); }
-.day .btn--dark { --b-fg: var(--accent); }
+.btn--dark { --b-bg: var(--panel); --b-fg: var(--accent); --b-bd: var(--panel); }
+:root:not(.day) .btn--dark { --b-bg: var(--accent); --b-fg: var(--on-accent); --b-bd: var(--accent); }
 .btn--sm { min-height: 44px; padding-inline: 18px 22px; font-size: 15px; } .btn--block { width: 100%; }
 .btn.discord-btn { --b-bg: #5865f2; --b-bd: #5865f2; --b-fg: #fff; } .btn.discord-btn:hover { --b-bg: #4752d8; --b-bd: #4752d8; }
 .btn[disabled] { opacity: 0.55; pointer-events: none; }

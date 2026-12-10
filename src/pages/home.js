@@ -16,7 +16,7 @@ import { milestones } from '../data/timeline.js';
 import { getUser } from '../state/session.js';
 import { getApplication } from '../state/application.js';
 
-const mark = (n, title) => html`<div class="marker"><span class="marker__num">0${n} /</span><span class="marker__title">${title}</span></div>`;
+const mark = (n, title) => html`<div class="marker"><span class="marker__num">0${n}</span><span class="marker__title">${title}</span><span class="marker__reg reg" aria-hidden="true">TSA-0${n}</span></div>`;
 
 function orgMap() {
   return html`<div class="orgmap">
@@ -52,14 +52,16 @@ export default function homePage(root, { setTitle }) {
 
   render(root, html`
     <section class="hero" aria-labelledby="hero-title">
-      ${heroScene(t('home.hqAlt'))}
-      <div class="container hero__content"><div class="hero__text">
-        <p class="label hero__eyebrow"><span class="diamond" aria-hidden="true"></span>${site.universe}</p>
-        <h1 class="hero__title rgb-text rgb-text--live" id="hero-title" data-text="TSA">TSA</h1>
-        <p class="hero__full">${site.fullName}</p>
-        <p class="hero__tagline">${t('p8.hero.lead')}</p>
-        <div class="hero__ctas">${ctaButton('btn')}<a class="btn btn--ghost" href="#world">${t('home.enter')}</a></div>
-      </div></div>
+      <div class="container hero__grid">
+        <div class="hero__text">
+          <h1 class="hero__title" id="hero-title">TSA</h1>
+          <p class="hero__full">${site.fullName}<span aria-hidden="true"> // </span><span class="hero__uni">${site.universe}</span></p>
+          <p class="hero__tagline">${t('p8.hero.lead')}</p>
+          <div class="hero__ctas">${ctaButton('btn btn--dark')}<a class="btn btn--ghost" href="#world">${t('home.enter')}</a></div>
+          <p class="reg hero__reg"><i class="hero__tick" aria-hidden="true"></i>${t('site.slogan')}</p>
+        </div>
+        ${heroScene(t('home.hqAlt'))}
+      </div>
     </section>
 
     <section class="home-sec" id="world" aria-labelledby="world-title">
