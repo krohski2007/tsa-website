@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { createLoop, pixelRatio, hasWebGL } from './scene-manager.js';
 import { onTheme, isDay } from '../utils/theme.js';
 import { prefsStore } from '../state/prefs.js';
-import { drawEra } from './eras.js';
+import { drawEra, eraUrl } from './eras.js';
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, NoiseEffect, ChromaticAberrationEffect, BlendFunction } from 'postprocessing';
 
 const TAU = Math.PI * 2;
@@ -291,9 +291,10 @@ export function createSubject(el, { figure, still = () => false } = {}) {
     const pts = paneShape(p.seed);
     const geo = new THREE.ShapeGeometry(new THREE.Shape(pts));
     const pos = geo.attributes.position; const uv = geo.attributes.uv;
-    for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + 1.45) / 2.9, (pos.getY(i) + 1.05) / 2.1);
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + 1.45) / 2.9, (pos.getY(i) + 1.45) / 2.9); // square pictures: crop, never stretch
     geo.scale(p.s, p.s, 1);
     const u = U({ uMap: tex(drawEra(p.era, p.seed)), uTint: C(), uPaper: C(), uTime: 0, uSeed: p.seed * 0.137, uStrength: 0.92, uDay: 0 }); u.uTime = time; paneU.push(u);
+    new THREE.TextureLoader().load(eraUrl(p.era), (t) => { tex(t); u.uMap.value = t; draw(); }); // the drawing stands in until the picture arrives
     const m = new THREE.Mesh(geo, sm(PANE_F, u, 'pane', { glow: false })); g.add(m);
     const loop = pts.map((v) => new THREE.Vector3(v.x * p.s, v.y * p.s, 0)); loop.push(loop[0].clone());
     const lg = new THREE.BufferGeometry().setFromPoints(loop);

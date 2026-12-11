@@ -1,6 +1,6 @@
 /**
  * ERA RIFT — the home "world" figure: a fractured window. A rift tears the middle, its core
- * glowing; panes of glass around it open onto other eras (drawn by three/eras.js, no WebGL);
+ * glowing; panes of glass around it open onto other eras (three/eras.js pictures, no WebGL);
  * a TSA seal tape runs across the lower half; HUD readings frame it. One SVG, decorative
  * (the figure carries the label).
  *
@@ -9,7 +9,7 @@
  * the page). Motion is transform/opacity only and stops with the effects toggle.
  */
 import { raw } from '../utils/dom.js';
-import { drawEra } from '../three/eras.js';
+import { drawEra, eraUrl } from '../three/eras.js';
 
 // a jagged tear, centred on (240, 300)
 const TEAR = 'M238 156L254 206L246 236L276 262L262 294L294 328L268 356L278 400L246 450L240 406L216 382L226 346L200 318L222 284L204 250L228 220Z';
@@ -75,7 +75,9 @@ export function mountEraRift(root) {
   const fig = root.querySelector('.erift');
   if (!fig) return () => {};
   fig.querySelectorAll('image[data-era]').forEach((im) => {
-    try { im.setAttribute('href', drawEra(im.dataset.era, +im.dataset.seed).toDataURL('image/jpeg', 0.82)); } catch { /* canvas blocked: the glass stays empty */ }
+    // the picture; if it fails, the procedural drawing
+    im.addEventListener('error', () => { try { im.setAttribute('href', drawEra(im.dataset.era, +im.dataset.seed).toDataURL('image/jpeg', 0.82)); } catch { /* the glass stays empty */ } }, { once: true });
+    im.setAttribute('href', eraUrl(im.dataset.era));
   });
   const facts = [...root.querySelectorAll('[data-fact]')];
   const on = (e) => { const k = e.currentTarget.dataset.fact; fig.dataset.focus = k; facts.forEach((f) => f.classList.toggle('is-on', f.dataset.fact === k)); };

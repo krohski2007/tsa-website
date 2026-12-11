@@ -1,9 +1,14 @@
 /**
  * ERAS — the scenes seen through the floating panes around Subject 00: other times, cut out of
- * reality. Drawn procedurally on a canvas, in greys (the shader tints them): layered
- * silhouettes, a moon or a low sun, fog. A castle, a clock tower, a dead forest, temple ruins,
- * a far-future city. Seeded, so they are the same on every visit.
+ * reality. A castle, a clock tower, a dead forest, temple ruins, a far-future city.
+ * The real pictures are FLUX renders (public/assets/v8/eras/, sources in art-source/generated/);
+ * the procedural drawings below stand in while they load, or if they fail. In greys either way
+ * (the shader tints them). Seeded, so they are the same on every visit.
  */
+import { asset } from '../utils/asset.js';
+
+/** URL of an era's picture. */
+export const eraUrl = (name) => asset(`assets/v8/eras/${name}.webp`);
 const S = 512;
 
 function rng(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
