@@ -3,13 +3,26 @@
 # To rename the bot, edit BOT_NAME below; to change its picture, edit the webhook in Discord.
 name: Discord
 
-on: push
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Commit immediately before the recap
+        required: true
+      head:
+        description: Last commit to include
+        required: true
+
+permissions:
+  contents: read
 
 jobs:
   notify:
     runs-on: ubuntu-latest
     steps:
       - name: Post the pushed commits
+        if: github.event_name == 'push'
         env:
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           BOT_NAME: TSA-builder
@@ -29,3 +42,33 @@ jobs:
             }]
           }' "$GITHUB_EVENT_PATH" > payload.json
           curl -sS --fail-with-body -H "Content-Type: application/json" -d @payload.json "$WEBHOOK"
+      - uses: actions/checkout@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          fetch-depth: 0
+      - name: Post a commit recap
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          BASE_INPUT: ${{ inputs.base }}
+          HEAD_INPUT: ${{ inputs.head }}
+        run: |
+          set -euo pipefail
+          test -n "$WEBHOOK"
+          [[ "$BASE_INPUT" =~ ^[0-9a-f]{7,40}$ && "$HEAD_INPUT" =~ ^[0-9a-f]{7,40}$ ]]
+          base=$(git rev-parse --verify "$BASE_INPUT^{commit}")
+          head=$(git rev-parse --verify "$HEAD_INPUT^{commit}")
+          git merge-base --is-ancestor "$base" "$head"
+          count=$(git rev-list --count "$base..$head")
+          (( count > 0 && count <= 40 ))
+          repo="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+          git log --reverse --format='%h%x09%s' "$base..$head" |
+            jq -Rn --arg repo "$repo" --arg range "$base...$head" --argjson count "$count" '
+              [inputs | capture("^(?<sha>[^\t]+)\t(?<subject>.*)$") |
+                "[`" + .sha + "`](" + $repo + "/commit/" + .sha + ") " + (.subject[:65] | gsub("[`<>]"; ""))] as $lines |
+              {username: "TSA-builder", allowed_mentions: {parse: []}, embeds: [
+                range(0; $count; 10) as $start |
+                {color: 14859610, description: ($lines[$start:$start+10] | join("\n"))} +
+                (if $start == 0 then {title: ("TSA // Tổng hợp " + ($count | tostring) + " commit"), url: ($repo + "/compare/" + $range)} else {} end)
+              ]}' > recap.json
+          curl -sS --fail-with-body -o /dev/null -H "Content-Type: application/json" -d @recap.json "$WEBHOOK"
