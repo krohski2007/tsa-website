@@ -44,7 +44,7 @@
 @media (max-width: 1100px) { .obj__body { left: 0; } .topo__tag:not(.topo__tag--hq) :is(.topo__txt em, .topo__txt b span) { display: none; } }
 @media (max-width: 640px) { .obj__body { inset: 0; } .topo__tag:not(.topo__tag--hq) .topo__txt { display: none; } .topo__seal { width: 52px; } .topo__tag--hq { margin: -26px 0 0 -26px; } }
 /* the topo map (three/topo-map.js): a canvas, and HTML tags moved over its pins */
-.topo__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 700ms var(--ease-out); }
+.topo__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; mask-image: radial-gradient(ellipse 52% 56% at 52% 54%, #000 62%, transparent 100%); opacity: 0; transition: opacity 700ms var(--ease-out); }
 .topo.is-ready .topo__canvas { opacity: 1; }
 .topo__tags { position: absolute; inset: 0; pointer-events: none; }
 .topo:not(.is-ready) .topo__tags { visibility: hidden; }
@@ -68,7 +68,7 @@
 
 /* layer 3: flat HUD around the object */
 .obj__hud { position: absolute; inset: 0; pointer-events: none; color: var(--ink-2); }
-.obj__log { position: absolute; left: 0; top: 10%; opacity: 0.85; }
+.obj__log { position: absolute; left: 5%; bottom: 3%; opacity: 0.85; }
 .obj__x { position: absolute; font: 400 14px/1 var(--mono); color: var(--ink-2); } .obj__x--a { left: 4%; top: 36%; } .obj__x--b { right: 8%; bottom: 22%; }
 .obj__px { position: absolute; right: 2%; top: 8%; color: var(--ink); }
 /* wide-tracked tagline with a long arrow */

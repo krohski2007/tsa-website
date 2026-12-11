@@ -1,26 +1,24 @@
 /**
- * TOPO MAP — the home hero's object: a 3D contour map of the Intermedia, drawn only in thin
- * lines (STYLE-RULE: line art, HUD). A floating island slab: steep edges stack many contour
- * lines into cliffs, the sealed headquarters sits on the central plateau and the Divisions on
- * the hills around it. Markers are pins with a ring on the ground; their tags are HTML,
- * projected each frame and moved with transform only.
+ * TOPO MAP — the home hero's object: a holographic survey of the Intermedia.
  *
- * Colours come from the CSS tokens and follow the theme. With effects off, reduced motion or
- * perf-lite it renders one still frame; otherwise it turns very slowly and leans toward the
- * pointer. No WebGL: the canvas stays empty and the hero still reads (HUD and text are HTML).
+ * A real terrain mesh (ridged noise, a flat-topped mesa for the sealed headquarters, a peak for
+ * each Division) drawn by one GLSL shader: shaded rock, contour lines computed per pixel from the
+ * height (minor + every fifth major, anti-aliased with fwidth, a soft glow in the dark theme), a
+ * bright "active zone" around HQ that falls off into a faint tactical grid and fog, a ring at each
+ * site, and a radar pulse that leaves HQ every few seconds and lights the lines it crosses.
+ * Light beams rise from the sites, motes drift up through them, and the HTML tags ride the beams.
+ *
+ * Dark theme: glowing lines on black rock. Day theme: an ink survey print on paper (same shader,
+ * normal blending, no glow). Colours come from the CSS tokens. Effects off, reduced motion or
+ * perf-lite: one still frame. No WebGL: the canvas stays empty and the hero still reads.
  */
 import * as THREE from 'three';
 import { createLoop, pixelRatio, hasWebGL } from './scene-manager.js';
-import { onTheme } from '../utils/theme.js';
+import { onTheme, isDay } from '../utils/theme.js';
 import { prefsStore } from '../state/prefs.js';
 
-const S = 5;      // half size of the map in world units
-const H = 1.7;    // height scale
-const N = 150;    // grid resolution for marching squares
-const LEVELS = 30;
-
-/* deterministic value noise */
-function noise2(seed = 7) {
+/* ---------- height field ---------- */
+function noise2(seed) {
   const r = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453; return s - Math.floor(s); };
   const sm = (t) => t * t * (3 - 2 * t);
   return (x, y) => {
@@ -30,114 +28,188 @@ function noise2(seed = 7) {
     return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
   };
 }
-const nz = noise2(11);
-const fbm = (x, y) => nz(x, y) * 0.55 + nz(x * 2.1, y * 2.1) * 0.3 + nz(x * 4.3, y * 4.3) * 0.15;
+const nz = noise2(23);
+function ridged(x, y) {
+  let s = 0, amp = 0.55, f = 1, w = 1;
+  for (let o = 0; o < 5; o++) {
+    let n = 1 - Math.abs(nz(x * f, y * f) * 2 - 1); n *= n; n *= w; w = Math.min(1, n * 1.6);
+    s += n * amp; amp *= 0.5; f *= 2.03;
+  }
+  return s;
+}
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-/** Hills: [x, z, height, radius] in -1..1 map space. The first is the HQ plateau. */
-export const SITES = [[0, 0.02, 0.5, 0.3], [-0.56, -0.46, 0.42, 0.24], [0.58, -0.44, 0.38, 0.22], [-0.52, 0.52, 0.34, 0.24], [0.54, 0.56, 0.4, 0.22]];
+/** Sites in world units: HQ first, then the four Divisions. [x, z] */
+const SITES = [[0, 0], [-5.6, 0.2], [5.4, -1.4], [-2.8, 4.4], [3.6, 4.2]];
 
 function height(x, z) {
-  const edge = Math.pow(Math.pow(Math.abs(x), 4) + Math.pow(Math.abs(z), 4), 0.25) + (fbm(x * 2 + 5, z * 2 + 5) - 0.5) * 0.22;
-  const t = Math.min(1, Math.max(0, (0.98 - edge) / 0.2));
-  const mask = t * t * (3 - 2 * t);
-  if (mask <= 0) return 0;
-  let h = 0.22 + (fbm(x * 3, z * 3) - 0.5) * 0.12;
-  for (const [hx, hz, hh, hr] of SITES) {
-    const d2 = ((x - hx) ** 2 + (z - hz) ** 2) / (hr * hr);
-    h += hh * Math.exp(-d2 * 1.4);
-  }
-  // a flat top on the HQ plateau, cut like a seal stone
-  const c2 = (x ** 2 + (z - 0.02) ** 2) / 0.012;
-  h = c2 < 1 ? Math.min(h, 0.66) : h;
-  return mask * h;
+  let h = ridged(x * 0.16 + 3.1, z * 0.16 + 7.7) * 2.3 + nz(x * 0.6, z * 0.6) * 0.18 - 0.4;
+  // the Divisions' peaks
+  for (let i = 1; i < SITES.length; i++) { const [sx, sz] = SITES[i]; h += 1.35 * Math.exp(-((x - sx) ** 2 + (z - sz) ** 2) / 2.2); }
+  // a valley ring around HQ, then the flat-topped mesa itself
+  const r = Math.hypot(x, z);
+  h -= 0.45 * Math.exp(-((r - 2.6) ** 2) / 1.2);
+  // HQ: a broad summit whose top is cut flat
+  h += 1.5 * Math.exp(-(r * r) / 2.6);
+  return h + (Math.min(h, 2.0) - h) * smooth(1.2, 0.5, r);
 }
 
-/** Marching squares over the height field: one segment list for all levels. */
-function contours() {
-  const g = new Float32Array((N + 1) * (N + 1));
-  let max = 0;
-  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
-    const v = height(i / N * 2 - 1, j / N * 2 - 1);
-    g[j * (N + 1) + i] = v; if (v > max) max = v;
-  }
-  const pos = []; const lv = [];
-  let firstLevelEnd = 0;
-  for (let k = 0; k < LEVELS; k++) {
-    if (k === 1) firstLevelEnd = pos.length;
-    const L = 0.015 + (max - 0.02) * (k / (LEVELS - 1));
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      const a = g[j * (N + 1) + i], b = g[j * (N + 1) + i + 1], c = g[(j + 1) * (N + 1) + i + 1], d = g[(j + 1) * (N + 1) + i];
-      const idx = (a > L) | ((b > L) << 1) | ((c > L) << 2) | ((d > L) << 3);
-      if (idx === 0 || idx === 15) continue;
-      const P = (e) => {
-        // edges: 0 a-b (top), 1 b-c (right), 2 c-d (bottom), 3 d-a (left)
-        const [p, q, x0, z0, x1, z1] = e === 0 ? [a, b, i, j, i + 1, j] : e === 1 ? [b, c, i + 1, j, i + 1, j + 1] : e === 2 ? [c, d, i + 1, j + 1, i, j + 1] : [d, a, i, j + 1, i, j];
-        const t = (L - p) / (q - p);
-        return [((x0 + (x1 - x0) * t) / N * 2 - 1) * S, L * H, ((z0 + (z1 - z0) * t) / N * 2 - 1) * S];
-      };
-      const segs = { 1: [[3, 0]], 2: [[0, 1]], 3: [[3, 1]], 4: [[1, 2]], 5: [[3, 0], [1, 2]], 6: [[0, 2]], 7: [[3, 2]], 8: [[2, 3]], 9: [[0, 2]], 10: [[0, 1], [2, 3]], 11: [[1, 2]], 12: [[1, 3]], 13: [[0, 1]], 14: [[0, 3]] }[idx];
-      for (const [e0, e1] of segs) { pos.push(...P(e0), ...P(e1)); lv.push(k / (LEVELS - 1), k / (LEVELS - 1)); }
-    }
-  }
-  // the slab wall: the outermost contour repeated downward, so the edge reads as a cliff
-  const rim = pos.slice(0, firstLevelEnd);
-  for (let k = 1; k <= 7; k++) for (let n = 0; n < rim.length; n += 3) { pos.push(rim[n], rim[n + 1] - k * 0.16, rim[n + 2]); if (n % 6 === 0) lv.push(-k / 7 * 0.6, -k / 7 * 0.6); }
-  return { pos: new Float32Array(pos), lv: new Float32Array(lv) };
+/* ---------- shaders ---------- */
+const TERRAIN_V = /* glsl */`
+varying vec3 vPos; varying vec3 vN; varying float vDepth;
+void main() {
+  vPos = position; vN = normal;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vDepth = -mv.z;
+  gl_Position = projectionMatrix * mv;
+}`;
+const TERRAIN_F = /* glsl */`
+uniform vec3 uBase, uLine, uHot, uAccent, uBg;
+uniform float uGlow, uPulse, uFogNear, uFogFar;
+uniform vec3 uSites[5];
+varying vec3 vPos; varying vec3 vN; varying float vDepth;
+float aaLine(float v, float w) {
+  float f = fract(v); float d = min(f, 1.0 - f) / max(fwidth(v), 1e-4);
+  return 1.0 - smoothstep(w - 0.5, w + 0.5, d);
 }
+float dist(float v) { float f = fract(v); return min(f, 1.0 - f) / max(fwidth(v), 1e-4); }
+void main() {
+  vec3 n = normalize(vN);
+  float lam = clamp(dot(n, normalize(vec3(-0.45, 0.85, 0.35))), 0.0, 1.0);
+  float r = length(vPos.xz);
+  float zone = 1.0 - smoothstep(4.0, 10.5, r);
+  float h = vPos.y * 9.0;
+  float minor = aaLine(h, 0.4);
+  float major = aaLine(h / 5.0, 1.0);
+  float halo = exp(-dist(h) * 0.3) * uGlow;
+  float ring = uPulse > 0.0 ? exp(-pow((r - uPulse) * 1.4, 2.0)) : 0.0;
 
-const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  // rock: shaded by the light, darker in the hollows
+  vec3 col = uBase * (0.45 + 0.75 * lam) * (0.75 + 0.25 * smoothstep(-0.5, 2.5, vPos.y));
+  // a faint tactical grid outside the zone
+  vec2 g = abs(fract(vPos.xz * 0.5) - 0.5) / fwidth(vPos.xz * 0.5);
+  float grid = 1.0 - min(min(g.x, g.y), 1.0);
+  col = mix(col, uLine, grid * 0.16 * (1.0 - zone));
+
+  float lit = minor * 0.5 + major;
+  float k = clamp(lit * (0.18 + 0.82 * zone) + ring * (minor * 0.8 + 0.12), 0.0, 1.0);
+  vec3 lineCol = mix(uLine, uHot, clamp(major * zone * 0.55 + ring * 0.7, 0.0, 1.0));
+  col = mix(col, lineCol, k);
+  col += uLine * halo * (0.10 + 0.25 * zone) + uHot * ring * uGlow * 0.06;
+
+  // a ring at each site, gold for HQ
+  for (int i = 0; i < 5; i++) {
+    float d = length(vPos.xz - uSites[i].xz);
+    float rad = i == 0 ? 0.32 : 0.55;
+    float rl = 1.0 - smoothstep(0.6, 1.8, abs(d - rad) / max(fwidth(d), 1e-4));
+    float dash = step(0.45, fract(atan(vPos.z - uSites[i].z, vPos.x - uSites[i].x) * (i == 0 ? 9.55 : 4.77)));
+    col = mix(col, i == 0 ? uAccent : uLine, rl * (i == 0 ? 1.0 : dash) * 0.9);
+  }
+
+  float fog = smoothstep(uFogNear, uFogFar, vDepth);
+  col = mix(col, uBg, fog);
+  float alpha = 1.0 - smoothstep(10.0, 15.5, r);
+  gl_FragColor = vec4(col, alpha);
+}`;
+const BEAM_V = /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const BEAM_F = /* glsl */`
+uniform vec3 uColor; uniform float uStrength; varying vec2 vUv;
+void main() {
+  float x = 1.0 - abs(vUv.x - 0.5) * 2.0;
+  float a = pow(x, 6.0) * 0.9 + pow(x, 40.0) * 0.8;
+  a *= smoothstep(1.0, 0.25, vUv.y) * smoothstep(0.0, 0.06, vUv.y);
+  gl_FragColor = vec4(uColor, a * uStrength);
+}`;
+const MOTE_V = /* glsl */`
+uniform float uTime, uSize; attribute float aSeed; varying float vA;
+void main() {
+  vec3 p = position;
+  float t = fract(aSeed + uTime * (0.03 + aSeed * 0.04));
+  p.y += t * 3.2;
+  vA = sin(t * 3.14159);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_PointSize = uSize * (6.0 / -mv.z);
+  gl_Position = projectionMatrix * mv;
+}`;
+const MOTE_F = /* glsl */`
+uniform vec3 uColor; uniform float uStrength; varying float vA;
+void main() {
+  float d = length(gl_PointCoord - 0.5);
+  gl_FragColor = vec4(uColor, smoothstep(0.5, 0.0, d) * vA * uStrength);
+}`;
+
+const css = (n) => new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue(n).trim());
 
 /**
  * @param {HTMLElement} el  the stage; gets a canvas
- * @param {{ tags: HTMLElement[] }} opts  one tag per SITES entry, positioned over its pin
+ * @param {{ tags: HTMLElement[], still: () => boolean }} opts  one tag per site (HQ first)
  */
 export function createTopoMap(el, { tags = [], still = () => false } = {}) {
   if (!hasWebGL()) return { dispose() {} };
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(pixelRatio(2));
+  const lite = document.documentElement.classList.contains('perf-lite');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(pixelRatio(lite ? 1.25 : 2));
   renderer.domElement.className = 'topo__canvas';
   renderer.domElement.setAttribute('aria-hidden', 'true');
   el.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
-  camera.position.set(0, 10.8, 14.8);
-  camera.lookAt(0, 0.1, 0);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
   const map = new THREE.Group();
   scene.add(map);
 
-  // contour lines, brighter with height
-  const { pos, lv } = contours();
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const col = new Float32Array(pos.length);
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const lineMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95 });
-  map.add(new THREE.LineSegments(geo, lineMat));
+  // terrain
+  const SEG = lite ? 150 : 260;
+  const geo = new THREE.PlaneGeometry(32, 32, SEG, SEG);
+  geo.rotateX(-Math.PI / 2);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i)));
+  geo.computeVertexNormals();
+  const tu = {
+    uBase: { value: new THREE.Color() }, uLine: { value: new THREE.Color() }, uHot: { value: new THREE.Color() },
+    uAccent: { value: new THREE.Color() }, uBg: { value: new THREE.Color() },
+    uGlow: { value: 1 }, uPulse: { value: 0 }, uFogNear: { value: 19 }, uFogFar: { value: 31 },
+    uSites: { value: SITES.map(([x, z]) => new THREE.Vector3(x, 0, z)) },
+  };
+  const terrainMat = new THREE.ShaderMaterial({ vertexShader: TERRAIN_V, fragmentShader: TERRAIN_F, uniforms: tu, transparent: true });
+  map.add(new THREE.Mesh(geo, terrainMat));
 
-  // the ring around the map, and a gold arc on it
-  const circle = (r, a0, a1, n = 160) => new THREE.BufferGeometry().setFromPoints(Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r); }));
-  const ringMat = new THREE.LineDashedMaterial({ dashSize: 0.12, gapSize: 0.1, transparent: true, opacity: 0.6 });
-  const ring = new THREE.Line(circle(S * 1.32, 0, Math.PI * 2, 240), ringMat); ring.computeLineDistances(); map.add(ring);
-  const arcMat = new THREE.LineBasicMaterial();
-  map.add(new THREE.Line(circle(S * 1.32, -0.5, 0.35, 60), arcMat));
-
-  // pins: a vertical line from the ground and a small ring at its foot
-  const pinMat = new THREE.LineBasicMaterial();
-  const hqMat = new THREE.LineBasicMaterial();
+  // beams: two crossed planes per site, additive in the dark theme
+  const beams = [];
   const anchors = SITES.map(([x, z], i) => {
-    const y = height(x, z) * H; const wx = x * S, wz = z * S; const top = y + (i === 0 ? 1.5 : 1.1);
-    const m = i === 0 ? hqMat : pinMat;
-    map.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(wx, y, wz), new THREE.Vector3(wx, top, wz)]), m));
-    const foot = new THREE.Line(circle(i === 0 ? 0.5 : 0.28, 0, Math.PI * 2, 48), m); foot.position.set(wx, y + 0.01, wz); map.add(foot);
-    return new THREE.Vector3(wx, top, wz);
+    const y = height(x, z); const tall = i === 0 ? 2.6 : 1.7;
+    const mat = new THREE.ShaderMaterial({ vertexShader: BEAM_V, fragmentShader: BEAM_F, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      uniforms: { uColor: { value: new THREE.Color() }, uStrength: { value: 1 } } });
+    const plane = new THREE.PlaneGeometry(i === 0 ? 0.9 : 0.55, tall); plane.translate(0, tall / 2, 0);
+    for (const rot of [0, Math.PI / 2]) { const m = new THREE.Mesh(plane, mat); m.position.set(x, y, z); m.rotation.y = rot; map.add(m); }
+    beams.push({ mat, hq: i === 0 });
+    return new THREE.Vector3(x, y + tall, z);
   });
 
+  // motes drifting up through the zone and the beams
+  const COUNT = lite ? 120 : 420; const mp = new Float32Array(COUNT * 3); const ms = new Float32Array(COUNT);
+  const rnd = noise2(5);
+  for (let i = 0; i < COUNT; i++) {
+    const s = SITES[i % 7 < 5 ? i % 5 : 0]; const spread = i % 7 < 5 ? 0.5 : 7;
+    const a = rnd(i * 1.7, 3) * Math.PI * 2, rr = Math.sqrt(rnd(i * 2.3, 9)) * spread;
+    const x = s[0] + Math.cos(a) * rr, z = s[1] + Math.sin(a) * rr;
+    mp.set([x, height(x, z) + 0.1, z], i * 3); ms[i] = rnd(i * 3.1, 1);
+  }
+  const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(mp, 3)); mg.setAttribute('aSeed', new THREE.BufferAttribute(ms, 1));
+  const moteMat = new THREE.ShaderMaterial({ vertexShader: MOTE_V, fragmentShader: MOTE_F, transparent: true, depthWrite: false,
+    uniforms: { uTime: { value: 0 }, uSize: { value: 7 }, uColor: { value: new THREE.Color() }, uStrength: { value: 1 } } });
+  map.add(new THREE.Points(mg, moteMat));
+
   const paint = () => {
-    const lo = new THREE.Color(css('--ink-3')), hi = new THREE.Color(css('--ink')), c = new THREE.Color();
-    for (let i = 0; i < lv.length; i++) { if (lv[i] < 0) { c.copy(lo).multiplyScalar(1); } else c.copy(lo).lerp(hi, Math.pow(lv[i], 0.8)); col.set([c.r, c.g, c.b], i * 3); }
-    geo.attributes.color.needsUpdate = true;
-    ringMat.color.set(css('--tint')); arcMat.color.set(css('--accent')); pinMat.color.set(css('--tint')); hqMat.color.set(css('--accent'));
+    const day = isDay();
+    tu.uBase.value.copy(day ? css('--surface') : css('--void').lerp(css('--panel'), 0.55));
+    tu.uLine.value.copy(day ? css('--tint') : css('--tint'));
+    tu.uHot.value.copy(day ? css('--ink') : css('--ink'));
+    tu.uAccent.value.copy(css('--accent')); tu.uBg.value.copy(css('--bg'));
+    tu.uGlow.value = day ? 0 : 1;
+    const blend = day ? THREE.NormalBlending : THREE.AdditiveBlending;
+    beams.forEach((b) => { b.mat.uniforms.uColor.value.copy(b.hq ? css('--accent') : css('--tint')); b.mat.uniforms.uStrength.value = day ? 0.45 : 0.9; b.mat.blending = blend; b.mat.needsUpdate = true; });
+    moteMat.uniforms.uColor.value.copy(day ? css('--tint') : css('--ink')); moteMat.uniforms.uStrength.value = day ? 0.6 : 0.85; moteMat.blending = blend; moteMat.needsUpdate = true;
   };
   paint();
 
@@ -148,36 +220,46 @@ export function createTopoMap(el, { tags = [], still = () => false } = {}) {
     v.copy(a).applyMatrix4(map.matrixWorld).project(camera);
     const x = (v.x + 1) / 2 * w;
     tag.style.transform = `translate(${x.toFixed(1)}px, ${((1 - v.y) / 2 * h).toFixed(1)}px)`;
-    // a label that would run off the right edge goes to the left of its pin (HQ always does)
-    const left = i === 0 || x + (tw[i] || 0) + 12 > w; if (tag.classList.contains('is-left') !== left) tag.classList.toggle('is-left', left);
+    // a label that would run off the right edge goes to the left of its beam
+    const left = x + (tw[i] || 0) + 12 > w; if (tag.classList.contains('is-left') !== left) tag.classList.toggle('is-left', left);
   });
   const draw = () => { renderer.render(scene, camera); place(); };
+
+  // a low, cinematic camera; pulled back on narrow stages so every site stays in frame
+  const frame = () => {
+    const narrow = w / h < 1.15;
+    camera.fov = narrow ? 38 : 30;
+    camera.position.set(0, narrow ? 10.5 : 8.6, narrow ? 19 : 17.5);
+    camera.lookAt(0, 0.9, 0);
+    camera.updateProjectionMatrix();
+  };
   const resize = () => {
     w = el.clientWidth; h = el.clientHeight; if (!w || !h) return;
     tags.forEach((t) => t.classList.remove('is-left')); tw = tags.map((t) => t.offsetWidth);
-    renderer.setSize(w, h, false); camera.aspect = w / h;
-    // keep the whole island in frame on narrow stages
-    camera.fov = w / h < 1.1 ? 36 : 28;
-    camera.updateProjectionMatrix(); draw();
+    renderer.setSize(w, h, false); camera.aspect = w / h; frame(); draw();
   };
   const ro = new ResizeObserver(resize); ro.observe(el);
 
-  // motion: a very slow turn plus a lean toward the pointer
+  // motion: a slow drift, a lean toward the pointer, a radar pulse from HQ every 6 s
   let px = 0, py = 0, lx = 0, ly = 0, loop = null;
-  const BASE = -0.42;
+  const BASE = -0.3;
   map.rotation.y = BASE;
   const onMove = (e) => { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; };
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const start = () => {
     loop?.dispose(); loop = null;
-    if (still() || document.documentElement.classList.contains('perf-lite')) { map.rotation.set(0, BASE, 0); map.updateMatrixWorld(); draw(); return; }
+    if (still() || document.documentElement.classList.contains('perf-lite')) {
+      map.rotation.set(0, BASE, 0); map.updateMatrixWorld(); tu.uPulse.value = 5.5; moteMat.uniforms.uTime.value = 0; draw(); return;
+    }
     loop = createLoop(el, (t, dt) => {
-      lx += (px - lx) * Math.min(1, dt * 3); ly += (py - ly) * Math.min(1, dt * 3);
-      map.rotation.y = BASE + Math.sin(t * 0.05) * 0.18 + lx * 0.22;
-      map.rotation.x = ly * 0.08;
+      lx += (px - lx) * Math.min(1, dt * 2.5); ly += (py - ly) * Math.min(1, dt * 2.5);
+      map.rotation.y = BASE + Math.sin(t * 0.045) * 0.22 + lx * 0.18;
+      map.rotation.x = ly * 0.05;
       map.updateMatrixWorld();
+      const c = (t % 6) / 6; tu.uPulse.value = c < 0.85 ? (c / 0.85) * 13 : 0;
+      moteMat.uniforms.uTime.value = t;
       draw();
-    }, { fps: 45 });
+    }, { fps: 50 });
   };
   if (fine) addEventListener('pointermove', onMove, { passive: true });
   start();
