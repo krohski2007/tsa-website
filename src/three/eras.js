@@ -3,7 +3,7 @@
  * reality. A castle, a clock tower, a dead forest, temple ruins, a far-future city.
  * The real pictures are FLUX renders (public/assets/v8/eras/, sources in art-source/generated/);
  * the procedural drawings below stand in while they load, or if they fail. In greys either way
- * (the shader tints them). Seeded, so they are the same on every visit.
+ * (blocky cartoon voxel scenes; the hero shader leans them toward the page tone). Seeded.
  */
 import { asset } from '../utils/asset.js';
 

@@ -134,8 +134,9 @@ void main() { float v = abs(vUv.y - 0.5) * 2.0; gl_FragColor = vec4(uColor, exp(
 const PANE_F = /* glsl */`
 uniform sampler2D uMap; uniform vec3 uTint, uPaper; uniform float uTime, uSeed, uStrength, uDay; ${COMMON}
 void main() {
-  float l = dot(texture2D(uMap, vUv).rgb, vec3(0.3333));
-  vec3 col = mix(l * uTint * 1.15, mix(uTint, uPaper, clamp(l * 1.25, 0.0, 1.0)), uDay);
+  vec3 c = texture2D(uMap, vUv).rgb; float l = dot(c, vec3(0.3333));
+  // the picture keeps its own colours, leaning a little toward the page's tone
+  vec3 col = mix(mix(c * 1.1, l * uTint, 0.3), mix(c, mix(uTint, uPaper, clamp(l * 1.25, 0.0, 1.0)), 0.25), uDay);
   float s = vUv.x + vUv.y; col += exp(-pow((s - fract(uTime * 0.035 + uSeed) * 3.2 + 0.6) * 5.0, 2.0)) * 0.22;
   float vig = smoothstep(0.0, 0.18, min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y)));
   gl_FragColor = vec4(col * mix(0.7, 1.0, vig), uStrength);
