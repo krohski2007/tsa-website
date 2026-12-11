@@ -2,8 +2,9 @@
  * CITADEL — the home hero's object: the TSA headquarters, converging.
  *
  * The castle (the old HQ picture, used only as a silhouette) is pure void black with a gold rim.
- * It is cut into tiles that fly in from all around and lock into place when the page opens;
- * afterwards a few tiles keep drifting loose and returning, flashing gold as they lock. Below
+ * It is laid on from the bottom up along a burning gold front, sparks flying into it; the front
+ * drifts and never reaches every spire, so the citadel is never finished (a gold scaffold marks
+ * what is missing). Below
  * it, a 3D stack of map layers (contours, grid, dotted rings, radar) settles toward its base,
  * each layer turning on its own. Gold GFX: a seal ring over the clock face, a beam through the
  * layers, an orbit with a comet, sparks spiralling inward to the core, a backlight.
@@ -28,7 +29,6 @@ const IMG = { w: 1766, h: 1349, x0: 137, y0: 80, x1: 1530, y1: 1089 };
 const UV0 = new THREE.Vector2(IMG.x0 / IMG.w, 1 - IMG.y1 / IMG.h), UV1 = new THREE.Vector2(IMG.x1 / IMG.w, 1 - IMG.y0 / IMG.h);
 const CW = 7.6, CH = CW * (IMG.y1 - IMG.y0) / (IMG.x1 - IMG.x0); // castle size in the world
 const BASE_Y = -2.35;                                              // where its foot stands
-const COLS = 18, ROWS = 13;
 const CLOCK = new THREE.Vector3(CW * (0.539 - 0.5), BASE_Y + CH * (1 - 0.327), 0.05); // the clock face
 const PLATES = 4;
 
@@ -40,51 +40,43 @@ float gridLine(float v, float w) { float f = abs(fract(v + 0.5) - 0.5); return a
 float angle01(vec2 p) { return fract(atan(p.y, p.x) / 6.2831853 + 1.0); }
 `;
 
-/** Castle tiles: each samples its own piece of the picture; position = home + scatter * looseness. */
-const TILE_V = /* glsl */`
-attribute vec2 aCell; attribute vec3 aScatter; attribute float aSpin, aPhase, aDelay, aLoop;
-uniform float uTime, uIntro, uCycle, uLoopT, uGhost; uniform vec2 uGrid, uSize, uUv0, uUv1; uniform float uBase;
-varying vec2 vUv, vLocal; varying float vLoose, vFlash, vY, vFade;
-float ease(float x) { return 1.0 - pow(1.0 - clamp(x, 0.0, 1.0), 3.0); }
-void main() {
-  // the opening: tiles converge, staggered
-  float intro = 1.0 - ease((uIntro * 1.8 - aDelay) / 0.8);
-  // then it never finishes: tiles keep crumbling away and being laid back on
-  float k = fract(aPhase + uLoopT / uCycle); float live = aLoop * step(0.999, uIntro);
-  float inc = 1.0 - ease(k / 0.24);                    // flying in
-  float out_ = smoothstep(0.8, 0.97, k);               // crumbling off
-  float s = max(intro, live * max(inc * step(k, 0.24), out_ * 0.18));
-  vFade = 1.0 - live * (out_ + (1.0 - smoothstep(0.0, 0.07, k)) * 0.8);
-  if (uGhost > 0.5) { s = 0.0; vFade = 1.0; }
-  vec3 p = position; float a = aSpin * s; p.xy = mat2(cos(a), sin(a), -sin(a), cos(a)) * p.xy;
-  vec3 home = vec3((aCell.x + 0.5) * uSize.x - uGrid.x * uSize.x * 0.5, uBase + (aCell.y + 0.5) * uSize.y, 0.0);
-  vec3 w = home + p + aScatter * s * s * mix(0.4, 1.0, step(0.001, intro)); // after the opening, pieces come from closer by
-  vLocal = uv; vUv = mix(uUv0, uUv1, (aCell + uv) / uGrid); vLoose = s; vY = w.y;
-  vFlash = live * exp(-abs(k - 0.24) * 30.0) + exp(-abs(uIntro * 1.8 - aDelay - 0.8) * 9.0) * (1.0 - step(0.999, uIntro));
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(w, 1.0);
-}`;
-const TILE_F = /* glsl */`
-uniform sampler2D uMap; uniform vec3 uVoid, uGold; uniform vec2 uTexel; uniform float uScan, uRim, uGhost;
-varying vec2 vUv, vLocal; varying float vLoose, vFlash, vY, vFade;
+/** The castle: void black, gold rim; it is laid on from the bottom along a burning gold front that
+ *  drifts with noise and never reaches the top everywhere. What is not laid yet shows a scaffold. */
+const CASTLE_V = /* glsl */`varying vec2 vL; varying float vY;
+void main() { vL = uv; vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const CASTLE_F = /* glsl */`
+uniform sampler2D uMap; uniform vec3 uVoid, uGold; uniform vec2 uTexel, uUv0, uUv1; uniform float uTime, uBuild, uScan;
+varying vec2 vL; varying float vY;
+${COMMON}
 float A(vec2 p) { vec2 q = step(vec2(0.0), p) * step(p, vec2(1.0)); return texture2D(uMap, p).a * q.x * q.y; }
+float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x) { vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+float fbm(vec3 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }
 void main() {
-  float a = A(vUv); float hi = 0.0; float lo = 1.0;
-  for (int i = 0; i < 8; i++) { float t = float(i) * 0.785398; float n = A(vUv + vec2(cos(t), sin(t)) * uTexel * 3.2); hi = max(hi, n); lo = min(lo, n); }
-  float rim = clamp(max(hi - a, a - lo) * 2.6, 0.0, 1.0) * uRim;
-  vec2 e = min(vLocal, 1.0 - vLocal); float border = 1.0 - smoothstep(0.0, 0.05, min(e.x, e.y));
-  float loose = step(0.002, vLoose);
+  vec2 uv = mix(uUv0, uUv1, vL);
+  float a = A(uv); float hi = 0.0; float lo = 1.0;
+  for (int i = 0; i < 8; i++) { float t = float(i) * 0.785398; float n = A(uv + vec2(cos(t), sin(t)) * uTexel * 3.2); hi = max(hi, n); lo = min(lo, n); }
+  float rim = clamp(max(hi - a, a - lo) * 2.6, 0.0, 1.0);
   float body = smoothstep(0.25, 0.6, a);
-  if (uGhost > 0.5) { // the scaffold: where a tile is missing, its outline still shows
-    float g = (border * 0.55 + rim * 0.5) * step(0.05, max(a, hi));
-    if (g < 0.02) discard; gl_FragColor = vec4(uGold, g * 0.4); return;
-  }
-  if (body < 0.01 && rim < 0.03 && (border * loose) < 0.01) discard;
-  float scan = exp(-pow((vY - uScan) * 5.0, 2.0)) * body * 0.45;
+  // the build front: bottom first, broken up by drifting noise
+  float f = fbm(vec3(vL * vec2(5.0, 4.0), uTime * 0.07)) * 0.7 + vL.y * 0.45;
+  float d = f - uBuild;
+  float built = 1.0 - smoothstep(-0.006, 0.006, d);
+  float front = exp(-abs(d) * 45.0) * body;
+  float ahead = exp(-max(d, 0.0) * 12.0) * (1.0 - built) * body;
+  // scaffold: hatching where nothing is laid yet
+  float hatch = gridLine(vL.y * 64.0, 0.55) * 0.55 + gridLine(vL.x * 22.0, 0.5) * 0.3;
+  float scaff = body * (1.0 - built) * (hatch * (0.35 + ahead * 0.65) + ahead * 0.25);
+  float scan = exp(-pow((vY - uScan) * 5.0, 2.0)) * body * built * 0.4;
+  float solid = max(body * built, rim);
+  float g = clamp(front * 1.6 + scaff, 0.0, 1.0);
   vec3 col = mix(uVoid, uGold, clamp(rim + scan, 0.0, 1.0));
-  float edge = border * (loose * 0.8 + vFlash);
-  col = mix(col, uGold, clamp(edge, 0.0, 1.0));
-  float alpha = max(max(body, rim), edge * step(0.02, a + loose));
-  gl_FragColor = vec4(col, clamp(alpha * (1.0 - 0.35 * vLoose) * vFade, 0.0, 1.0));
+  col = mix(col, uGold, g / max(solid + g, 1e-3));
+  float alpha = max(solid, g);
+  if (alpha < 0.01) discard;
+  gl_FragColor = vec4(col, alpha);
 }`;
 
 const FLAT_V = /* glsl */`varying vec2 vP; varying vec2 vUv; void main() { vP = position.xy; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
@@ -168,11 +160,12 @@ void main() {
 
 /** Sparks spiralling in toward the core. */
 const SPARK_V = /* glsl */`
-uniform float uTime, uSize; uniform vec3 uCore; attribute float aSeed, aR, aA, aY; varying float vA;
+uniform float uTime, uSize; uniform vec3 uCore, uSpan; attribute float aSeed, aR, aA, aY; varying float vA;
 void main() {
   float k = fract(aSeed * 13.0 + uTime * (0.05 + aSeed * 0.06));
   float r = mix(aR, 0.3, k * k); float a = aA + k * 2.2;
-  vec3 p = vec3(uCore.x + cos(a) * r, mix(aY, uCore.y, k * k), uCore.z + sin(a) * r * 0.6);
+  vec3 c = mix(uCore, vec3((fract(aSeed * 91.7) - 0.5) * uSpan.x, uSpan.y + uSpan.z * (0.25 + 0.65 * fract(aSeed * 57.3)), 0.0), step(0.3, fract(aSeed * 7.1)));
+  vec3 p = vec3(c.x + cos(a) * r, mix(aY, c.y, k * k), c.z + sin(a) * r * 0.6);
   vA = sin(k * 3.14159) * (0.5 + aSeed * 0.5);
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_PointSize = uSize * (14.0 / -mv.z) * (0.5 + aSeed);
@@ -221,39 +214,10 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
   const beamGeo = new THREE.PlaneGeometry(0.5, 1); beamGeo.translate(0, 0.5, 0);
   const beams = [0, Math.PI / 2].map((ry) => { const b = new THREE.Mesh(beamGeo, sm(BEAM_F, beamU)); b.rotation.y = ry; scene.add(b); return b; });
 
-  // the castle tiles (built once the picture arrives)
-  const tileU = { ...U({ uMap: null, uVoid: C(), uGold: C(), uTexel: new THREE.Vector2(1 / IMG.w, 1 / IMG.h), uScan: -9, uRim: 1, uIntro: 0, uCycle: 9, uLoopT: 0, uGhost: 0,
-    uGrid: new THREE.Vector2(COLS, ROWS), uSize: new THREE.Vector2(CW / COLS, CH / ROWS), uUv0: UV0, uUv1: UV1, uBase: BASE_Y }), uTime: time };
-  const tileMat = new THREE.ShaderMaterial({ vertexShader: TILE_V, fragmentShader: TILE_F, uniforms: tileU, transparent: true, depthWrite: false, side: THREE.DoubleSide });
-  let tiles = null;
-  const buildTiles = (image) => {
-    // which cells hold any castle at all
-    const probe = document.createElement('canvas'); probe.width = COLS * 6; probe.height = ROWS * 6;
-    const px = probe.getContext('2d', { willReadFrequently: true });
-    px.drawImage(image, IMG.x0, IMG.y0, IMG.x1 - IMG.x0, IMG.y1 - IMG.y0, 0, 0, probe.width, probe.height);
-    const data = px.getImageData(0, 0, probe.width, probe.height).data;
-    const cells = [];
-    for (let row = 0; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
-      let on = 0; for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) on = Math.max(on, data[(((ROWS - 1 - row) * 6 + y) * probe.width + col * 6 + x) * 4 + 3]);
-      if (on > 20) cells.push([col, row]);
-    }
-    let s = 11; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    const n = cells.length; const g = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(CW / COLS * 1.002, CH / ROWS * 1.002));
-    const cell = new Float32Array(n * 2), sc = new Float32Array(n * 3), spin = new Float32Array(n), ph = new Float32Array(n), dl = new Float32Array(n), lp = new Float32Array(n);
-    cells.forEach(([c, w], i) => {
-      cell.set([c, w], i * 2);
-      const ang = r() * TAU, dist = 5 + r() * 7;
-      sc.set([Math.cos(ang) * dist, (r() - 0.35) * 6, Math.sin(ang) * dist * 0.8 + 2], i * 3);
-      spin[i] = (r() - 0.5) * 6; ph[i] = 0.25 + r() * 0.55; dl[i] = r() * 0.6 + (1 - w / ROWS) * 0.4; lp[i] = r() < 0.12 + 0.24 * (w / ROWS) ? 1 : 0; // the spires stay most unfinished
-    });
-    const A = (arr, k) => new THREE.InstancedBufferAttribute(arr, k);
-    g.setAttribute('aCell', A(cell, 2)); g.setAttribute('aScatter', A(sc, 3)); g.setAttribute('aSpin', A(spin, 1)); g.setAttribute('aPhase', A(ph, 1)); g.setAttribute('aDelay', A(dl, 1)); g.setAttribute('aLoop', A(lp, 1));
-    g.instanceCount = n;
-    tiles = new THREE.Mesh(g, tileMat); tiles.frustumCulled = false; tiles.renderOrder = 2; scene.add(tiles);
-    const ghostMat = tileMat.clone(); ghostMat.uniforms = { ...tileU, uGhost: { value: 1 } }; mats.push({ m: ghostMat, glow: true });
-    const ghost = new THREE.Mesh(g, ghostMat); ghost.frustumCulled = false; ghost.renderOrder = 1; ghost.position.z = -0.02; scene.add(ghost);
-    paint();
-  };
+  // the castle (its picture arrives later)
+  const tileU = { ...U({ uMap: null, uVoid: C(), uGold: C(), uTexel: new THREE.Vector2(1 / IMG.w, 1 / IMG.h), uScan: -9, uBuild: -0.2, uUv0: UV0, uUv1: UV1 }), uTime: time };
+  const castle = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), new THREE.ShaderMaterial({ vertexShader: CASTLE_V, fragmentShader: CASTLE_F, uniforms: tileU, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  castle.position.set(0, BASE_Y + CH / 2, 0); castle.renderOrder = 2; castle.visible = false; scene.add(castle);
 
   // gold GFX: the seal on the clock face, an orbit, sparks
   const sealU = { ...U({ uGold: C(), uStrength: 1 }), uTime: time };
@@ -265,10 +229,10 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
   const sp = new Float32Array(SPARKS * 3), sSeed = new Float32Array(SPARKS), sR = new Float32Array(SPARKS), sA = new Float32Array(SPARKS), sY = new Float32Array(SPARKS);
   for (let i = 0; i < SPARKS; i++) { sSeed[i] = r2(); sR[i] = 4 + r2() * 5; sA[i] = r2() * TAU; sY[i] = BASE_Y - 1 + r2() * (CH + 2); }
   sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); sg.setAttribute('aSeed', new THREE.BufferAttribute(sSeed, 1)); sg.setAttribute('aR', new THREE.BufferAttribute(sR, 1)); sg.setAttribute('aA', new THREE.BufferAttribute(sA, 1)); sg.setAttribute('aY', new THREE.BufferAttribute(sY, 1));
-  const sparkU = { ...U({ uSize: 4.5, uCore: CLOCK.clone(), uColor: C(), uStrength: 1 }), uTime: time };
+  const sparkU = { ...U({ uSize: 4.5, uCore: CLOCK.clone(), uSpan: new THREE.Vector3(CW * 0.75, BASE_Y, CH), uColor: C(), uStrength: 1 }), uTime: time };
   const sparks = new THREE.Points(sg, sm(SPARK_F, sparkU, { vertexShader: SPARK_V })); sparks.frustumCulled = false; sparks.renderOrder = 5; scene.add(sparks);
 
-  new THREE.TextureLoader().load(picture, (t) => { textures.push(t); tileU.uMap.value = t; buildTiles(t.image); draw(); });
+  new THREE.TextureLoader().load(picture, (t) => { textures.push(t); tileU.uMap.value = t; castle.visible = true; draw(); });
 
   // cinematic pass, dark theme only
   let w = 0, h = 0, composer = null;
@@ -321,7 +285,7 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
   const onMove = (e) => { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; };
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const pose = (t, intro) => {
-    time.value = t; tileU.uIntro.value = intro;
+    time.value = t; tileU.uBuild.value = -0.2 + (1 - Math.pow(1 - intro, 3)) * (0.8 + 0.05 * Math.sin(t * 0.35));
     stack(intro);
     plateU.forEach((u, i) => { u.uSpin.value = t * (i % 2 ? -1 : 1) * (0.006 + i * 0.003); });
     plates.forEach((m, i) => { m.rotation.z = t * (i % 2 ? -1 : 1) * 0.02; });
@@ -330,14 +294,14 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
   };
   const start = () => {
     loop?.dispose(); loop = null;
-    if (still() || document.documentElement.classList.contains('perf-lite')) { pose(0, 1); tileU.uLoopT.value = 3.2; tileU.uScan.value = -99; draw(); return; }
+    if (still() || document.documentElement.classList.contains('perf-lite')) { pose(0, 1); tileU.uScan.value = -99; draw(); return; }
     loop = createLoop(el, (t, dt) => {
       if (t0 < 0) t0 = t;
       const intro = Math.min(1, (t - t0) / 3.4);
       lx += (px - lx) * Math.min(1, dt * 2.5); ly += (py - ly) * Math.min(1, dt * 2.5);
       const base = camera.position.length();
       camera.position.x = lx * 2.2; camera.position.y = base * 0.33 - ly * 1.2; camera.lookAt(0, -0.6, 0);
-      pose(t, intro); tileU.uLoopT.value = Math.max(0, t - t0 - 3.4);
+      pose(t, intro);
       draw();
     }, { fps: 50 });
   };
