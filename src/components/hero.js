@@ -128,7 +128,7 @@ export function mountHero(root) {
   const stage = hero.querySelector('[data-topo]');
   import('../three/topo-map.js').then(({ createTopoMap }) => {
     if (gone) return;
-    map = createTopoMap(stage, { tags: [...stage.querySelectorAll('.topo__tag')], still });
+    map = createTopoMap(stage, { tags: [...stage.querySelectorAll('.topo__tag')], realms: divisions.slice(0, 4).map((d) => ({ accent: d.accent, sealed: !!d.sealed })), still });
     stage.classList.add('is-ready');
   }).catch(() => {});
   return () => { gone = true; map?.dispose(); clearTimeout(tm); stopScramble?.(); off(); f.stop(); removeEventListener('pointermove', onMove); };
