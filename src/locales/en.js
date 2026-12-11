@@ -38,7 +38,7 @@ export default {
     marks: { world: 'World', org: 'Organization', timeline: 'Timeline', recruit: 'Recruitment' },
   },
   p8: {
-    hero: { lead: 'The agency that guards reality, based in the space between every era.', realms: 'The realms around headquarters', toRealm: 'Go to {name}' },
+    hero: { lead: 'The agency that guards reality, based in the space between every era.', realms: 'The realms around headquarters', toRealm: 'Go to {name}', seal: 'SEALED' },
     menu: { title: 'Index', dial: 'Index dial', theme: 'Light / dark' },
     head: { world: 'The world of ETMI', org: 'Organization', divisions: 'Divisions', timeline: 'Timeline' },
     world: {

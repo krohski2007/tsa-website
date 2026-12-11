@@ -8,7 +8,6 @@
 /* layer 1 (atmosphere) comes from the GFX kit: .atmo in gfx.css */
 
 /* giant ghost word behind everything, cropped by the edge */
-.hero__ghost { position: absolute; left: -1.5vw; top: 30%; z-index: -2; font-size: clamp(220px, 31vw, 560px); opacity: 0.6; }
 
 /* the poster grid */
 .poster { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: clamp(24px, 3vw, 48px); padding-block: 22px 26px; }
@@ -42,17 +41,29 @@
 /* layer 2: the hero object, sharp */
 .obj { grid-area: 1 / 2 / 3 / 3; position: relative; margin: 96px -2% 0 -10%; min-height: 380px; }
 .obj__body { position: absolute; left: 0; right: 0; top: 50%; aspect-ratio: 1766 / 1349; translate: 0 -50%; will-change: transform; }
-.obj__img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; }
-.obj__img--solid { mask-image: linear-gradient(100deg, #000 54%, transparent 72%); }
-.obj__img--dots { mask-image: radial-gradient(circle, #000 0 2.4px, transparent 2.8px), linear-gradient(100deg, transparent 50%, #000 64%, #000 78%, transparent 96%);
-  mask-size: 8px 8px, 100% 100%; mask-composite: intersect; -webkit-mask-composite: source-in; }
-.obj__ghost { position: absolute; inset: 0; mask: var(--obj) center / contain no-repeat; }
-.obj__ghost--hatch { background: repeating-linear-gradient(-45deg, var(--accent) 0 2px, transparent 2px 6px); transform: translate(22px, 16px); }
-.obj__ghost--tint { background: var(--tint); opacity: 0.4; transform: translate(-7px, 0); }
+/* sealed: the image is only a mask. A dark mass with a thin rim of light, scanlines inside */
+.obj__shade, .obj__rim { position: absolute; inset: 0; mask: var(--obj) center / contain no-repeat; }
+.obj__shade { background: repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--tint) 7%, transparent) 3px 4px), linear-gradient(180deg, var(--void), color-mix(in srgb, var(--void) 88%, var(--tint)) 70%, var(--void)); }
+.obj__rim { background: var(--tint); transform: translate(-2px, -3px); filter: blur(1.5px); opacity: 0.85; }
+/* seal tape: two gold bands across the mass */
+.obj__tape { position: absolute; left: 4%; right: 2%; top: 50%; height: 22px; display: flex; align-items: center; overflow: hidden; background: var(--accent); color: var(--on-accent);
+  border-block: 2px solid var(--void); box-shadow: 0 6px 18px color-mix(in srgb, var(--void) 45%, transparent); }
+.obj__tape span { white-space: nowrap; font: 800 11px/1 var(--display); letter-spacing: 0.24em; }
+.obj__tape--a { rotate: -8deg; top: 44%; } .obj__tape--b { rotate: 5deg; top: 63%; left: 12%; right: 6%; }
+.obj__tape--b span { translate: -140px 0; }
+/* the seal on the clock core */
+.obj__seal { position: absolute; left: var(--core-x, 51%); top: var(--core-y, 29%); width: 21%; aspect-ratio: 1; translate: -50% -50%; display: grid; place-items: center; z-index: 1; }
+.seal__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; stroke: var(--accent); stroke-width: 1.5; animation: seal-turn 90s linear infinite; }
+.seal__ring text { fill: var(--accent); stroke: none; font: 700 11px var(--mono); letter-spacing: 0.06em; }
+.seal__ring circle:first-of-type { fill: var(--void); stroke-width: 2.5; }
+.seal__mark { position: relative; width: 44%; height: auto; color: var(--accent); }
+@keyframes seal-turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .seal__ring { animation: none; } } .perf-lite .seal__ring { animation: none; }
+.obj__redact { display: inline-block; width: 9ch; height: 0.9em; vertical-align: -0.1em; background: var(--ink); }
+.obj__log span:last-child { color: var(--accent-ink); }
 
 /* layer 3: flat HUD around the object */
 .obj__hud { position: absolute; inset: 0; pointer-events: none; color: var(--ink-2); }
-.obj__orbit { position: absolute; left: 50%; top: 50%; width: 92%; translate: -50% -50%; }
 .obj__log { position: absolute; left: 14%; bottom: 4%; opacity: 0.85; }
 .obj__x { position: absolute; font: 400 14px/1 var(--mono); color: var(--ink-2); } .obj__x--a { left: 14%; top: 18%; } .obj__x--b { right: 8%; bottom: 22%; }
 .obj__lead { position: absolute; left: 58%; top: 16%; }
@@ -90,7 +101,6 @@
   .poster__stamp, .poster__id, .poster__text, .obj, .poster__wide { grid-area: auto; }
   .poster__id { justify-self: start; justify-items: start; text-align: left; order: 3; margin-top: 8px; }
   .poster__text { order: 1; } .obj { order: 2; margin: 0 -4%; min-height: 0; aspect-ratio: 1766 / 1200; } .poster__wide { order: 4; }
-  .hero__ghost { top: 46%; }
   .dstrip__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dstrip__item { border-top: 1px solid var(--panel-line); }
 }
 @media (max-width: 640px) {
@@ -99,7 +109,6 @@
   .poster__title { font-size: clamp(110px, 36vw, 160px); }
   .poster__ctas { display: grid; width: 100%; }
   .poster__wide span { letter-spacing: 0.24em; white-space: normal; }
-  .hero__ghost { font-size: 58vw; }
   .obj__lead { left: 50%; top: 6%; }
   .dstrip__item a { grid-template-columns: 1fr; padding: 16px 12px 18px; row-gap: 4px; }
   .dstrip__mark { grid-row: auto; width: 34px; height: 40px; }

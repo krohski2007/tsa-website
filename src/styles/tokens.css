@@ -10,6 +10,7 @@
   /* HUD layer: thin blue-white lines and the atmosphere tint (not an accent: it is the base family) */
   --hud: rgba(150, 182, 240, 0.5); --tint: #6f9cff; --fog: #13213a;
   /* dossier panel: the black slab that carries art and data on both themes */
+  --void: #010307; /* the sealed headquarters: darker than the page */
   --panel: #0f1a2e; --panel-2: #172540; --panel-ink: #eaf0fa; --panel-ink-2: #9dabc5; --panel-line: rgba(180, 200, 235, 0.16);
   /* the one accent: gold. --accent-ink is the gold that may sit as text on this field */
   --accent: #e2bd5a; --accent-ink: #e2bd5a; --on-accent: #0a111e;
@@ -45,6 +46,7 @@
   --ink: #0b1424; --ink-2: #33415a; --ink-3: #536079;
   --line: rgba(11, 20, 36, 0.13); --line-2: rgba(11, 20, 36, 0.3);
   --hud: rgba(47, 95, 208, 0.45); --tint: #2f5fd0; --fog: #d5e0f0;
+  --void: #060b15;
   --panel: #0c1628; --panel-2: #15233f; --panel-ink: #eaf0fa; --panel-ink-2: #9dabc5; --panel-line: rgba(180, 200, 235, 0.16);
   --accent: #c9a23a; --accent-ink: #7a5c12; --on-accent: #0b1424;
   --ok: #1f6a52; --warn: #7a5c12; --danger: #9b2335; --gold: var(--accent);

@@ -40,7 +40,7 @@ export default {
     marks: { world: 'Thế giới', org: 'Cơ cấu', timeline: 'Timeline', recruit: 'Tuyển chọn' },
   },
   p8: {
-    hero: { lead: 'Cơ quan canh giữ thực tại, đặt trụ sở ở vùng trung gian giữa mọi thời đại.', realms: 'Các vùng hoạt động quanh trụ sở', toRealm: 'Tới {name}' },
+    hero: { lead: 'Cơ quan canh giữ thực tại, đặt trụ sở ở vùng trung gian giữa mọi thời đại.', realms: 'Các vùng hoạt động quanh trụ sở', toRealm: 'Tới {name}', seal: 'NIÊM PHONG' },
     menu: { title: 'Mục lục', dial: 'Mặt số mục lục', theme: 'Sáng / tối' },
     head: { world: 'Thế giới ETMI', org: 'Cơ cấu tổ chức', divisions: 'Divisions', timeline: 'Timeline' },
     world: {
