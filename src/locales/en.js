@@ -38,7 +38,7 @@ export default {
     marks: { world: 'World', org: 'Organization', timeline: 'Timeline', recruit: 'Recruitment' },
   },
   p8: {
-    hero: { lead: 'The agency that guards reality, based in the space between every era.', realms: 'The realms around headquarters', toRealm: 'Go to {name}', seal: 'SEALED' },
+    hero: { lead: 'The agency that guards reality, based in the space between every era.', realms: 'The realms around headquarters', toRealm: 'Go to {name}' },
     menu: { title: 'Index', dial: 'Index dial', theme: 'Light / dark' },
     head: { world: 'The world of ETMI', org: 'Organization', divisions: 'Divisions', timeline: 'Timeline' },
     world: {
@@ -175,7 +175,7 @@ export default {
     recruitQ: 'Want to become a TSA agent?',
     recruitA: 'Create your character for the ETERNAL MISSION universe.',
     yourApplication: 'Your application',
-    hqAlt: 'The TSA time core: a great dial keeping real time, four Division rings each turning on its own timeline, the sealed ones frozen; the TSA seal at the heart.',
+    hqAlt: 'Subject 00: a silhouette bound by a gold TSA seal tape, a clock face behind it, floating panes of glass opening onto other eras around it.',
     index: { label: 'Homepage sections', hq: 'Headquarters', agency: 'The Agency', personnel: 'Key Personnel', divisions: G.divisions, archive: 'Sealed archive', recruitment: 'Recruitment' },
     agency: {
       title: 'An agency that stands outside the hours.',

@@ -40,7 +40,7 @@ export default {
     marks: { world: 'Thế giới', org: 'Cơ cấu', timeline: 'Timeline', recruit: 'Tuyển chọn' },
   },
   p8: {
-    hero: { lead: 'Cơ quan canh giữ thực tại, đặt trụ sở ở vùng trung gian giữa mọi thời đại.', realms: 'Các vùng hoạt động quanh trụ sở', toRealm: 'Tới {name}', seal: 'NIÊM PHONG' },
+    hero: { lead: 'Cơ quan canh giữ thực tại, đặt trụ sở ở vùng trung gian giữa mọi thời đại.', realms: 'Các vùng hoạt động quanh trụ sở', toRealm: 'Tới {name}' },
     menu: { title: 'Mục lục', dial: 'Mặt số mục lục', theme: 'Sáng / tối' },
     head: { world: 'Thế giới ETMI', org: 'Cơ cấu tổ chức', divisions: 'Divisions', timeline: 'Timeline' },
     world: {
@@ -177,7 +177,7 @@ export default {
     recruitQ: 'Muốn trở thành đặc vụ TSA?',
     recruitA: 'Tạo nhân vật của bạn cho vũ trụ ETERNAL MISSION.',
     yourApplication: 'Hồ sơ của bạn',
-    hqAlt: 'Lõi thời gian của TSA: một mặt số lớn chạy theo giờ thật, bốn vòng Division xoay theo dòng thời gian riêng, vòng bị niêm phong thì đứng yên; con dấu TSA ở trung tâm.',
+    hqAlt: 'Đối tượng 00: một bóng người bị băng niêm phong vàng của TSA quấn quanh, phía sau là mặt đồng hồ, xung quanh là những mảnh kính lơ lửng mở ra các thời đại khác.',
     index: { label: 'Các phần của trang chủ', hq: 'Trụ sở', agency: 'Agency', personnel: 'Nhân sự chủ chốt', divisions: G.divisions, archive: 'Lưu trữ niêm phong', recruitment: 'Tuyển chọn' },
     agency: {
       title: 'Một tổ chức đứng ngoài dòng thời gian.',
