@@ -83,7 +83,7 @@ const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
  * is a navy bar running in from the left edge, shorter than the one above, ending in a numbered
  * diamond with a dotted leader. Pointing at a bar (hover or keyboard) lifts it and updates the
  * side card: big number, name, description and the section's Latin code as a ghost word, all
- * beside a diagonal blade and orbit rings. The links are the bars; the side is decoration,
+ * beside orbit rings. The links are the bars; the side is decoration,
  * so the menu works the same without it (and on phones, where it is hidden).
  */
 const GLYPH = [
@@ -102,8 +102,6 @@ const chev = raw('<svg class="mitem__chev" viewBox="0 0 54 20" fill="currentColo
 function side(active) {
   const it = nav[active] || nav[0];
   return html`<div class="mside" aria-hidden="true">
-    <i class="mside__blade"><i></i></i>
-    <span class="mside__blade-label">TSA // SECTOR INDEX ${'—'.repeat(4)} ${nav.length} ENTRIES</span>
     ${orbit({ rings: [[120, 286, -34], [70, 250, -34], [200, 200, 0, true]], cls: 'mside__orbit' })}
     <span class="mside__ghost" data-mghost>${it.code}</span>
     <div class="mcard">
@@ -188,7 +186,6 @@ export function openMenu() {
   const panel = menuEl.querySelector('.mpanel');
   panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
   menuEl.querySelectorAll('.mitem').forEach((el, i) => el.animate([{ transform: 'translateX(-105%)' }, { transform: 'none' }], { duration: 460, delay: 30 + i * 40, easing: 'cubic-bezier(0.7, 0, 0.2, 1)', fill: 'backwards' }));
-  menuEl.querySelector('.mside__blade')?.animate([{ transform: 'rotate(-34deg) scaleX(0)' }, { transform: 'rotate(-34deg) scaleX(1)' }], { duration: 620, delay: 120, easing: 'cubic-bezier(0.7, 0, 0.2, 1)', fill: 'backwards' });
   menuEl.querySelectorAll('.mcard, .mside__ghost, .mside__orbit, .mside__sign').forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 220 + i * 70, easing: OUT, fill: 'backwards' }));
 }
 
