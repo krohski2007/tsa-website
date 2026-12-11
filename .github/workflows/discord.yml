@@ -1,6 +1,6 @@
-# Posts every push to a Discord channel, as "TSA-builder" with .github/assets/bot-avatar.png.
+# Posts every push to a Discord channel, as "TSA-builder". The picture is the webhook's own avatar, set in Discord.
 # Needs the repository secret DISCORD_WEBHOOK: the channel's webhook URL (without /github).
-# To rename the bot, edit BOT_NAME below; to change its picture, replace .github/assets/bot-avatar.png.
+# To rename the bot, edit BOT_NAME below; to change its picture, edit the webhook in Discord.
 name: Discord
 
 on: push
@@ -16,10 +16,8 @@ jobs:
         run: |
           if [ -z "$WEBHOOK" ]; then echo "DISCORD_WEBHOOK secret is not set, skipping."; exit 0; fi
           if [ "$(jq '.commits | length' "$GITHUB_EVENT_PATH")" = "0" ]; then echo "No commits in this push."; exit 0; fi
-          AVATAR="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/.github/assets/bot-avatar.png"
-          jq --arg name "$BOT_NAME" --arg avatar "$AVATAR" --arg branch "$GITHUB_REF_NAME" '{
+          jq --arg name "$BOT_NAME" --arg branch "$GITHUB_REF_NAME" '{
             username: $name,
-            avatar_url: $avatar,
             embeds: [{
               author: { name: .pusher.name, url: ("https://github.com/" + .pusher.name), icon_url: .sender.avatar_url },
               title: ("[" + .repository.name + ":" + $branch + "] " + (.commits | length | tostring) + " commit mới"),
