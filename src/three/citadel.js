@@ -43,26 +43,29 @@ float angle01(vec2 p) { return fract(atan(p.y, p.x) / 6.2831853 + 1.0); }
 /** Castle tiles: each samples its own piece of the picture; position = home + scatter * looseness. */
 const TILE_V = /* glsl */`
 attribute vec2 aCell; attribute vec3 aScatter; attribute float aSpin, aPhase, aDelay, aLoop;
-uniform float uTime, uIntro, uCycle; uniform vec2 uGrid, uSize, uUv0, uUv1; uniform float uBase;
-varying vec2 vUv, vLocal; varying float vLoose, vFlash, vY;
+uniform float uTime, uIntro, uCycle, uLoopT, uGhost; uniform vec2 uGrid, uSize, uUv0, uUv1; uniform float uBase;
+varying vec2 vUv, vLocal; varying float vLoose, vFlash, vY, vFade;
 float ease(float x) { return 1.0 - pow(1.0 - clamp(x, 0.0, 1.0), 3.0); }
 void main() {
   // the opening: tiles converge, staggered
   float intro = 1.0 - ease((uIntro * 1.8 - aDelay) / 0.8);
-  // afterwards some tiles drift loose and come back
-  float k = fract(uTime / uCycle + aPhase);
-  float loop = aLoop * max(smoothstep(0.9, 1.0, k), 1.0 - smoothstep(0.0, 0.14, k)) * step(0.999, uIntro);
-  float s = max(intro, loop);
+  // then it never finishes: tiles keep crumbling away and being laid back on
+  float k = fract(aPhase + uLoopT / uCycle); float live = aLoop * step(0.999, uIntro);
+  float inc = 1.0 - ease(k / 0.24);                    // flying in
+  float out_ = smoothstep(0.8, 0.97, k);               // crumbling off
+  float s = max(intro, live * max(inc * step(k, 0.24), out_ * 0.18));
+  vFade = 1.0 - live * (out_ + (1.0 - smoothstep(0.0, 0.07, k)) * 0.8);
+  if (uGhost > 0.5) { s = 0.0; vFade = 1.0; }
   vec3 p = position; float a = aSpin * s; p.xy = mat2(cos(a), sin(a), -sin(a), cos(a)) * p.xy;
   vec3 home = vec3((aCell.x + 0.5) * uSize.x - uGrid.x * uSize.x * 0.5, uBase + (aCell.y + 0.5) * uSize.y, 0.0);
-  vec3 w = home + p + aScatter * s * s;
+  vec3 w = home + p + aScatter * s * s * mix(0.4, 1.0, step(0.001, intro)); // after the opening, pieces come from closer by
   vLocal = uv; vUv = mix(uUv0, uUv1, (aCell + uv) / uGrid); vLoose = s; vY = w.y;
-  vFlash = aLoop * exp(-abs(k - 0.14) * 40.0) * step(0.999, uIntro) + exp(-abs(uIntro * 1.8 - aDelay - 0.8) * 9.0) * (1.0 - step(0.999, uIntro));
+  vFlash = live * exp(-abs(k - 0.24) * 30.0) + exp(-abs(uIntro * 1.8 - aDelay - 0.8) * 9.0) * (1.0 - step(0.999, uIntro));
   gl_Position = projectionMatrix * modelViewMatrix * vec4(w, 1.0);
 }`;
 const TILE_F = /* glsl */`
-uniform sampler2D uMap; uniform vec3 uVoid, uGold; uniform vec2 uTexel; uniform float uScan, uRim;
-varying vec2 vUv, vLocal; varying float vLoose, vFlash, vY;
+uniform sampler2D uMap; uniform vec3 uVoid, uGold; uniform vec2 uTexel; uniform float uScan, uRim, uGhost;
+varying vec2 vUv, vLocal; varying float vLoose, vFlash, vY, vFade;
 float A(vec2 p) { vec2 q = step(vec2(0.0), p) * step(p, vec2(1.0)); return texture2D(uMap, p).a * q.x * q.y; }
 void main() {
   float a = A(vUv); float hi = 0.0; float lo = 1.0;
@@ -71,13 +74,17 @@ void main() {
   vec2 e = min(vLocal, 1.0 - vLocal); float border = 1.0 - smoothstep(0.0, 0.05, min(e.x, e.y));
   float loose = step(0.002, vLoose);
   float body = smoothstep(0.25, 0.6, a);
+  if (uGhost > 0.5) { // the scaffold: where a tile is missing, its outline still shows
+    float g = (border * 0.55 + rim * 0.5) * step(0.05, max(a, hi));
+    if (g < 0.02) discard; gl_FragColor = vec4(uGold, g * 0.4); return;
+  }
   if (body < 0.01 && rim < 0.03 && (border * loose) < 0.01) discard;
   float scan = exp(-pow((vY - uScan) * 5.0, 2.0)) * body * 0.45;
   vec3 col = mix(uVoid, uGold, clamp(rim + scan, 0.0, 1.0));
   float edge = border * (loose * 0.8 + vFlash);
   col = mix(col, uGold, clamp(edge, 0.0, 1.0));
   float alpha = max(max(body, rim), edge * step(0.02, a + loose));
-  gl_FragColor = vec4(col, clamp(alpha * (1.0 - 0.35 * vLoose), 0.0, 1.0));
+  gl_FragColor = vec4(col, clamp(alpha * (1.0 - 0.35 * vLoose) * vFade, 0.0, 1.0));
 }`;
 
 const FLAT_V = /* glsl */`varying vec2 vP; varying vec2 vUv; void main() { vP = position.xy; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
@@ -215,7 +222,7 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
   const beams = [0, Math.PI / 2].map((ry) => { const b = new THREE.Mesh(beamGeo, sm(BEAM_F, beamU)); b.rotation.y = ry; scene.add(b); return b; });
 
   // the castle tiles (built once the picture arrives)
-  const tileU = { ...U({ uMap: null, uVoid: C(), uGold: C(), uTexel: new THREE.Vector2(1 / IMG.w, 1 / IMG.h), uScan: -9, uRim: 1, uIntro: 0, uCycle: 11,
+  const tileU = { ...U({ uMap: null, uVoid: C(), uGold: C(), uTexel: new THREE.Vector2(1 / IMG.w, 1 / IMG.h), uScan: -9, uRim: 1, uIntro: 0, uCycle: 9, uLoopT: 0, uGhost: 0,
     uGrid: new THREE.Vector2(COLS, ROWS), uSize: new THREE.Vector2(CW / COLS, CH / ROWS), uUv0: UV0, uUv1: UV1, uBase: BASE_Y }), uTime: time };
   const tileMat = new THREE.ShaderMaterial({ vertexShader: TILE_V, fragmentShader: TILE_F, uniforms: tileU, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   let tiles = null;
@@ -237,12 +244,15 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
       cell.set([c, w], i * 2);
       const ang = r() * TAU, dist = 5 + r() * 7;
       sc.set([Math.cos(ang) * dist, (r() - 0.35) * 6, Math.sin(ang) * dist * 0.8 + 2], i * 3);
-      spin[i] = (r() - 0.5) * 6; ph[i] = r(); dl[i] = r() * 0.6 + (1 - w / ROWS) * 0.4; lp[i] = r() < 0.08 ? 1 : 0;
+      spin[i] = (r() - 0.5) * 6; ph[i] = 0.25 + r() * 0.55; dl[i] = r() * 0.6 + (1 - w / ROWS) * 0.4; lp[i] = r() < 0.12 + 0.24 * (w / ROWS) ? 1 : 0; // the spires stay most unfinished
     });
     const A = (arr, k) => new THREE.InstancedBufferAttribute(arr, k);
     g.setAttribute('aCell', A(cell, 2)); g.setAttribute('aScatter', A(sc, 3)); g.setAttribute('aSpin', A(spin, 1)); g.setAttribute('aPhase', A(ph, 1)); g.setAttribute('aDelay', A(dl, 1)); g.setAttribute('aLoop', A(lp, 1));
     g.instanceCount = n;
     tiles = new THREE.Mesh(g, tileMat); tiles.frustumCulled = false; tiles.renderOrder = 2; scene.add(tiles);
+    const ghostMat = tileMat.clone(); ghostMat.uniforms = { ...tileU, uGhost: { value: 1 } }; mats.push({ m: ghostMat, glow: true });
+    const ghost = new THREE.Mesh(g, ghostMat); ghost.frustumCulled = false; ghost.renderOrder = 1; ghost.position.z = -0.02; scene.add(ghost);
+    paint();
   };
 
   // gold GFX: the seal on the clock face, an orbit, sparks
@@ -301,7 +311,7 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
   const frame = () => {
     camera.fov = 30;
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); const asp = w / h;
-    const d = Math.max(17, 6.6 / (half * asp), 5.0 / half);
+    const d = Math.max(13, 5.2 / (half * asp), 3.9 / half);
     camera.position.set(0, d * 0.34, d); camera.lookAt(0, -0.6, 0); camera.updateProjectionMatrix();
   };
   const resize = () => { w = el.clientWidth; h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); composer?.setSize(w, h, false); camera.aspect = w / h; frame(); draw(); };
@@ -320,14 +330,14 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
   };
   const start = () => {
     loop?.dispose(); loop = null;
-    if (still() || document.documentElement.classList.contains('perf-lite')) { pose(0, 1); tileU.uScan.value = -99; draw(); return; }
+    if (still() || document.documentElement.classList.contains('perf-lite')) { pose(0, 1); tileU.uLoopT.value = 3.2; tileU.uScan.value = -99; draw(); return; }
     loop = createLoop(el, (t, dt) => {
       if (t0 < 0) t0 = t;
       const intro = Math.min(1, (t - t0) / 3.4);
       lx += (px - lx) * Math.min(1, dt * 2.5); ly += (py - ly) * Math.min(1, dt * 2.5);
       const base = camera.position.length();
       camera.position.x = lx * 2.2; camera.position.y = base * 0.33 - ly * 1.2; camera.lookAt(0, -0.6, 0);
-      pose(t, intro);
+      pose(t, intro); tileU.uLoopT.value = Math.max(0, t - t0 - 3.4);
       draw();
     }, { fps: 50 });
   };
