@@ -5,7 +5,7 @@ import { html, render, disposer } from '../utils/dom.js';
 import { t, L } from '../i18n/index.js';
 import { icons, insignia } from '../components/icons.js';
 import { ctaButton } from '../components/navigation.js';
-import { heroScene, mountHero } from '../components/hero.js';
+import { heroSection, mountHero } from '../components/hero.js';
 import { rift } from '../components/rift.js';
 import { dossierCard, mountDossier } from '../components/agent-dossier.js';
 import { pauseOffscreen, revealOnScroll } from '../effects/motion.js';
@@ -51,18 +51,7 @@ export default function homePage(root, { setTitle }) {
   const stage = !user ? 0 : (!app || app.status === 'draft') ? 1 : app.status === 'approved' ? 3 : 2;
 
   render(root, html`
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="container hero__grid">
-        <div class="hero__text">
-          <h1 class="hero__title" id="hero-title">TSA</h1>
-          <p class="hero__full">${site.fullName}<span aria-hidden="true"> // </span><span class="hero__uni">${site.universe}</span></p>
-          <p class="hero__tagline">${t('p8.hero.lead')}</p>
-          <div class="hero__ctas">${ctaButton('btn btn--dark')}<a class="btn btn--ghost" href="#world">${t('home.enter')}</a></div>
-          <p class="reg hero__reg"><i class="hero__tick" aria-hidden="true"></i>${t('site.slogan')}</p>
-        </div>
-        ${heroScene(t('home.hqAlt'))}
-      </div>
-    </section>
+    ${heroSection(t('home.hqAlt'))}
 
     <section class="home-sec" id="world" aria-labelledby="world-title">
       <div class="container">

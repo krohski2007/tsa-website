@@ -52,7 +52,7 @@
 .is-offscreen, .is-offscreen * { animation-play-state: paused !important; }
 @keyframes lock-refuse { 20% { transform: translateX(-4px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
 .is-refusing { animation: lock-refuse 360ms var(--ease-out); }
-.perf-lite :is(.hero__fog, .rift__cube) { animation: none; }
+.perf-lite :is(.rift__cube, .atmo__floor-in, .obj__orbit .is-dash) { animation: none; }
 .fx-off *, .fx-off *::before, .fx-off *::after { animation: none !important; transition: none !important; }
 .fx-off .reveal { opacity: 1 !important; transform: none !important; }
 /* Reduced motion: nothing travels, but state changes still read as a quick crossfade instead of a jump. */
