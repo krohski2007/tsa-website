@@ -100,7 +100,7 @@ export default {
   p9: {
     rail: 'Trong trang này', path: 'TSA', scroll: 'Kéo hoặc cuộn ngang', prev: 'Phần trước', next: 'Phần sau',
     world: { concepts: 'Khái niệm', ops: 'Quy trình', view: 'Đang xem', play: 'Chạy lại quy trình' },
-    org: { map: 'Sơ đồ', roles: 'Vai trò', dir: 'Danh bạ', all: 'Tất cả', mapHint: 'Chọn một Division trên sơ đồ, rồi chọn một Team.', hq: 'Trụ sở', team: 'Team đang chọn', back: 'Bỏ chọn Team', slots: 'Vị trí trong Team' },
+    org: { map: 'Sơ đồ', roles: 'Vai trò', dir: 'Danh bạ', all: 'Tất cả', mapHint: 'Chọn một Division, rồi chọn một Team.', hq: 'Trụ sở', team: 'Team đang chọn', back: 'Bỏ chọn Team', slots: 'Vị trí trong Team' },
     divs: { list: 'Danh sách', hint: 'Rê chuột hoặc dùng phím Tab để mở từng Division.' },
     div: { overview: 'Tổng quan', teams: 'Đội hình', others: 'Division khác', captain: 'Đội trưởng', vice: 'Đội phó', agent: 'Đặc vụ' },
     tl: { reel: 'Các phần', chapter: 'Phần' },

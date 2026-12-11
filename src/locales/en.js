@@ -98,7 +98,7 @@ export default {
   p9: {
     rail: 'On this page', path: 'TSA', scroll: 'Drag or scroll sideways', prev: 'Previous part', next: 'Next part',
     world: { concepts: 'Concepts', ops: 'Procedure', view: 'Viewing', play: 'Replay the procedure' },
-    org: { map: 'Map', roles: 'Roles', dir: 'Directory', all: 'All', mapHint: 'Pick a Division on the map, then a Team.', hq: 'Headquarters', team: 'Selected Team', back: 'Clear Team', slots: 'Positions in the Team' },
+    org: { map: 'Map', roles: 'Roles', dir: 'Directory', all: 'All', mapHint: 'Pick a Division, then a Team.', hq: 'Headquarters', team: 'Selected Team', back: 'Clear Team', slots: 'Positions in the Team' },
     divs: { list: 'Index', hint: 'Hover or Tab through to open each Division.' },
     div: { overview: 'Overview', teams: 'Roster', others: 'Other Divisions', captain: 'Captain', vice: 'Vice', agent: 'Agent' },
     tl: { reel: 'Parts', chapter: 'Part' },

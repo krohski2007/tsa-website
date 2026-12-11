@@ -127,43 +127,72 @@
 @media (max-width: 760px) { .reader__pane { grid-template-columns: 1fr; } .reader__vis { height: 280px; } .vis-eras { transform: scale(0.8); } .proc__steps { grid-template-columns: 1fr 1fr; row-gap: var(--s3); } .proc__line { display: none; } }
 @media (max-width: 480px) { .reader__list { grid-template-columns: 1fr 1fr; } .proc__steps { grid-template-columns: 1fr; } }
 
-/* ---- 03 organization: radial map ---- */
-.omap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr); gap: var(--s4); align-items: center; }
-.omap__map { position: relative; width: 100%; max-width: 700px; aspect-ratio: 1; justify-self: center; }
-.omap__spin { position: absolute; inset: 0; transform: rotate(var(--rot)); transition: transform 1200ms cubic-bezier(0.65, 0, 0.25, 1); }
-.omap__svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; overflow: visible; }
-.omap__ring { stroke: color-mix(in srgb, var(--ink) 30%, transparent); } .omap__ring--out { stroke-dasharray: 2 8; } .omap__ring--faint { stroke: color-mix(in srgb, var(--ink) 12%, transparent); }
-.omap__link { stroke: color-mix(in srgb, var(--ink) 34%, transparent); stroke-width: 1; transition: stroke 500ms, stroke-width 500ms, stroke-opacity 500ms; }
-.omap[data-x] .omap__link, .omap__map[data-sel] .omap__branch:not(.is-on) .omap__link { stroke-opacity: 0.45; }
-.omap__branch.is-on .omap__link { stroke: var(--div-ink); stroke-width: 2; }
-.onode { position: absolute; translate: -50% -50%; color: var(--ink); }
-.onode__up { display: grid; justify-items: center; gap: 6px; transform: rotate(calc(-1 * var(--rot))); transition: transform 1200ms cubic-bezier(0.65, 0, 0.25, 1); }
-.onode--hq svg { width: 56px; height: 62px; } .onode--hq .label { color: var(--ink-3); }
-.onode--div .onode__mark { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; background: var(--bg); color: var(--div-ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--div-ink) 55%, transparent); transition: transform 600ms var(--ease-out), box-shadow 400ms; }
-.onode--div .onode__mark svg { width: 38px; height: 42px; }
-.onode__name { padding: 2px 8px; border-radius: var(--radius); background: color-mix(in srgb, var(--bg) 80%, transparent); font: 400 17px/1.2 var(--serif); white-space: nowrap; }
-.onode--div { transition: opacity 500ms; } .omap__map[data-sel] .onode--div:not(.is-on) { opacity: 0.55; }
-.onode--div.is-on .onode__mark { transform: scale(1.16); box-shadow: 0 0 0 2px var(--div-ink), 0 0 30px color-mix(in srgb, var(--div) 55%, transparent); }
-.onode--div:hover .onode__mark { transform: scale(1.1); } .onode--div.is-sealed .onode__mark svg { opacity: 0.4; }
-.onode--team { padding: 6px; transition: opacity 500ms; opacity: 0.35; } .onode--team.is-rel { opacity: 1; }
-.onode--team i { display: block; width: 14px; height: 14px; rotate: 45deg; border: 1px solid var(--div-ink); background: var(--bg); transition: transform 400ms var(--ease-out), background-color 300ms; }
-.onode--team .onode__tn { font: 400 11px/1 var(--mono); color: var(--ink-2); }
-.onode--team:hover i { transform: scale(1.3); } .onode--team.is-on i { background: var(--div-ink); transform: scale(1.5); box-shadow: 0 0 14px var(--div); } .onode--team.is-sealed i { border-style: dashed; }
-.onode:focus-visible { box-shadow: none; } .onode:focus-visible :is(.onode__mark, i) { outline: 2px solid var(--cyan); outline-offset: 3px; }
-.omap__side { padding: clamp(22px, 2.4vw, 32px); min-height: 440px; }
-.opanel { display: grid; gap: 22px; }
-.opanel__head { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 18px; align-items: center; }
-.opanel__mark { color: var(--div-ink); } .opanel__mark svg { width: 64px; height: 72px; }
-.opanel__head .label { color: var(--ink-3); } .opanel__head h3 { font: 400 36px/1.05 var(--serif); } .opanel__role { color: var(--ink-2); }
-.opanel__stats { display: grid; grid-template-columns: 0.6fr 0.7fr 1.3fr; gap: 12px; padding-block: 14px; border-block: 1px solid var(--line); }
-.opanel__stats dt, .slot__role, .rslot__role, .dov__stats dt { font: 400 11px/1.6 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
-.opanel__stats dd { font: 400 28px/1.2 var(--serif); } .opanel__stats dd .redact { height: 0.5em; }
-.opanel__teams { display: flex; flex-wrap: wrap; gap: 8px; }
-.opanel__teams button { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: var(--radius); font-size: 14px; transition: border-color 200ms, background-color 200ms; }
-.opanel__teams button:hover { border-color: var(--div-ink); } .opanel__teams button.is-on { background: var(--div-ink); border-color: var(--div-ink); color: var(--bg); } .opanel__teams .mono { font-size: 12px; opacity: 0.7; }
-.opanel__lock svg { width: 10px; height: 12px; }
-.opanel__team { display: grid; gap: 14px; min-height: 130px; } .opanel__tt strong { font: 400 24px/1.2 var(--serif); } .opanel__tt .label { color: var(--ink-3); }
-.opanel__hint { color: var(--ink-3); font-size: 15px; } .opanel__sealed { display: grid; gap: 12px; justify-items: start; color: var(--ink-2); }
+/* ---- 03 organization ---- */
+/* command tree: HQ → Divisions (rail, grows downward) → Teams (bus tiles in the stage) */
+.otree { display: grid; grid-template-columns: minmax(270px, 0.78fr) minmax(0, 1.6fr); gap: clamp(24px, 3vw, 48px); align-items: start; }
+.otree__rail { position: sticky; top: calc(var(--topbar-h) + 24px); display: grid; }
+.otree__hq { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: center; padding: 16px 18px; background: var(--panel); color: var(--panel-ink); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+.otree__hq svg { width: 44px; height: 50px; color: var(--accent); }
+.otree__hq strong { display: block; font: 800 22px/1 var(--display); text-transform: uppercase; } .otree__hq .label { color: var(--panel-ink-2); }
+.otree__divs { display: grid; gap: 10px; padding: 22px 0 0 64px; }
+.otree__divs li { position: relative; }
+/* trunk segment down to this branch, then the branch itself, then a node on the trunk */
+.otree__divs li::before { content: ''; position: absolute; left: -24px; top: -10px; bottom: 50%; width: 1px; background: var(--ink-3); }
+.otree__divs li:first-child::before { top: -22px; }
+.otree__divs li::after { content: ''; position: absolute; left: -24px; top: 50%; width: 24px; height: 1px; background: var(--ink-3); }
+.odiv { position: relative; display: grid; grid-template-columns: auto 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); transition: transform 220ms var(--ease-snap), background-color 160ms, border-color 160ms, color 160ms; }
+.odiv::before { content: ''; position: absolute; left: -28px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; background: var(--bg); border: 1px solid var(--ink-3); z-index: 1; }
+.odiv__no { font: 700 11px/1 var(--mono); letter-spacing: 0.1em; color: var(--ink-3); }
+.odiv__mark { width: 40px; height: 46px; color: var(--div-ink); } .odiv__mark svg { width: 100%; height: 100%; }
+.odiv__txt { display: grid; gap: 3px; min-width: 0; }
+.odiv__txt strong { font: 800 20px/1 var(--display); text-transform: uppercase; white-space: nowrap; }
+.odiv__txt span { display: inline-flex; align-items: center; gap: 6px; overflow: hidden; font-size: 12.5px; line-height: 1.3; color: var(--ink-2); white-space: nowrap; text-overflow: ellipsis; } .odiv__txt svg { width: 9px; height: 10px; flex: none; }
+.odiv__meta { font: 700 10.5px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-ink); white-space: nowrap; }
+@media (hover: hover) { .odiv:hover { transform: translateX(4px); border-color: var(--div-ink); } }
+.odiv.is-on { transform: translateX(8px); background: var(--panel); border-color: var(--div-ink); color: var(--panel-ink); box-shadow: inset 3px 0 0 var(--div); }
+.odiv.is-on::before { background: var(--accent); border-color: var(--accent); }
+.odiv.is-on :is(.odiv__no, .odiv__txt span) { color: var(--panel-ink-2); } .odiv.is-on .odiv__mark { color: var(--div); } .odiv.is-on .odiv__meta { color: var(--accent); }
+.otree__divs li:has(.is-on)::after { background: var(--accent); height: 2px; }
+.odiv.is-sealed .odiv__mark { opacity: 0.45; } .odiv.is-sealed:not(.is-on) .odiv__txt strong { color: var(--ink-3); }
+.odiv:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: none; }
+
+/* the stage: the picked Division's dossier */
+.otree__stage { min-height: 540px; }
+.opanel { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 24px; padding: clamp(24px, 2.6vw, 36px); background: var(--surface); border: 1px solid var(--line-2); }
+.opanel::before { content: ''; position: absolute; left: 0; top: 0; width: 72px; height: 3px; background: var(--div-ink); }
+.opanel__ghost { position: absolute; right: -1%; bottom: -3%; z-index: -1; font-size: clamp(90px, 10vw, 168px); opacity: 0.7; }
+.opanel__head { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 26px; align-items: center; }
+.opanel__mark { position: relative; display: grid; place-items: center; width: 120px; height: 120px; color: var(--div-ink); }
+.opanel__mark > svg:not(.gfx-orbit) { position: relative; width: 62px; height: 70px; }
+.opanel__orbit { position: absolute; left: 50%; top: 50%; width: 140%; translate: -50% -50%; stroke: color-mix(in srgb, var(--div-ink) 50%, transparent); }
+.opanel__head .label { color: var(--ink-3); }
+.opanel__head h3 { margin: 6px 0 4px; font: 800 clamp(34px, 3.4vw, 50px)/0.95 var(--display); text-transform: uppercase; }
+.opanel__role { color: var(--ink-2); }
+.opanel__stats { display: grid; grid-template-columns: 0.6fr 0.7fr 1.3fr; gap: 12px; padding-block: 14px; border-block: 1px solid var(--line-2); }
+.opanel__stats dt, .slot__role, .rslot__role, .dov__stats dt { font: 700 11px/1.6 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+.opanel__stats dd { font: 800 32px/1.1 var(--display); font-variant-numeric: tabular-nums; } .opanel__stats dd .redact { height: 0.5em; }
+/* Teams hang from a bus line, one per row */
+.obus__label { margin-bottom: 14px; color: var(--ink-3); }
+.obus__teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 24px 12px; padding-top: 12px; }
+.obus__teams li { position: relative; }
+.obus__teams li::before { content: ''; position: absolute; left: -12px; right: 0; top: -12px; height: 1px; background: var(--ink-3); }
+.obus__teams li:first-child::before { left: 27px; }
+.obus__teams li::after { content: ''; position: absolute; left: 27px; top: -12px; width: 1px; height: 12px; background: var(--ink-3); }
+.oteam { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; padding: 10px 12px 10px 8px; text-align: left; color: var(--ink); background: var(--bg); border: 1px solid var(--line-2); transition: background-color 160ms, border-color 160ms, color 160ms; }
+.oteam__num { position: relative; display: grid; place-items: center; width: 40px; height: 40px; }
+.oteam__num::before { content: ''; position: absolute; inset: 7px; border: 1.5px solid var(--div-ink); background: var(--bg); transform: rotate(45deg); transition: background-color 160ms; }
+.oteam__num span { position: relative; font: 700 12px/1 var(--mono); }
+.oteam__txt { display: grid; gap: 3px; min-width: 0; }
+.oteam__txt strong { font: 800 18px/1 var(--display); text-transform: uppercase; }
+.oteam__txt span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); } .oteam__txt svg { width: 9px; height: 10px; }
+@media (hover: hover) { .oteam:hover { border-color: var(--div-ink); } }
+.oteam.is-on { background: var(--panel); border-color: var(--div-ink); color: var(--panel-ink); } .oteam.is-on .oteam__txt span { color: var(--panel-ink-2); }
+.oteam.is-on .oteam__num::before { background: var(--div); border-color: var(--div); } .oteam.is-on .oteam__num span { color: var(--panel); }
+.oteam.is-sealed { border-style: dashed; } .oteam.is-sealed .oteam__num::before { border-style: dashed; }
+.oteam:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: none; }
+.opanel__team { display: grid; gap: 14px; min-height: 120px; } .opanel__tt strong { font: 800 26px/1.1 var(--display); text-transform: uppercase; } .opanel__tt .label { color: var(--ink-3); }
+.opanel__hint { color: var(--ink-3); font-size: 15px; }
+.opanel__sealed { display: grid; gap: 12px; justify-items: start; color: var(--ink-2); } .opanel__hatch { width: 100%; }
 .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; } .slot { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--line); } .slot.is-empty .slot__none { color: var(--ink-3); }
 /* roles ladder */
 .roles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: var(--s4); align-items: start; }
@@ -185,8 +214,12 @@
 a.dir__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .dir__team { font: 400 20px/1 var(--serif); } .dir__div { display: inline-flex; align-items: center; gap: 10px; } .dir__div i { width: 8px; height: 8px; rotate: 45deg; background: var(--div-ink); }
 .dir__row.is-sealed { color: var(--ink-3); }
-@media (max-width: 1100px) { .omap { grid-template-columns: 1fr; } .omap__map { max-width: 560px; } .omap__side { min-height: 0; } .roles { grid-template-columns: 1fr; } .you { position: static; } }
-@media (max-width: 560px) { .onode--div .onode__mark { width: 48px; height: 48px; } .onode--div .onode__mark svg { width: 26px; height: 30px; } .onode__name { font-size: 13px; } .onode--hq svg { width: 36px; height: 40px; } .onode--hq .label { display: none; } .onode--team .onode__tn { display: none; } .opanel__stats { grid-template-columns: 1fr 1fr; } .opanel__stats div:last-child { grid-column: 1 / -1; } .slots { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) {
+  .otree { grid-template-columns: minmax(0, 1fr); } .otree__rail { position: static; } .otree__stage { min-height: 0; }
+  .otree__divs { grid-auto-flow: column; grid-auto-columns: minmax(214px, 1fr); overflow-x: auto; padding: 14px 2px 8px; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+  .otree__divs li { scroll-snap-align: start; } .otree__divs li::before, .otree__divs li::after, .odiv::before { display: none; } .odiv.is-on { transform: none; } .odiv__meta { display: none; }
+  .roles { grid-template-columns: 1fr; } .you { position: static; } }
+@media (max-width: 560px) { .opanel__head { grid-template-columns: 76px minmax(0, 1fr); gap: 16px; } .opanel__mark { width: 76px; height: 76px; } .opanel__mark > svg:not(.gfx-orbit) { width: 42px; height: 48px; } .opanel__stats { grid-template-columns: 1fr 1fr; } .opanel__stats div:last-child { grid-column: 1 / -1; } .obus__teams { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .dir__row { grid-template-columns: 1fr 1fr; row-gap: 4px; padding-block: 12px; } .dir__row--head { display: none; } }
 
 /* ---- 04 divisions: strips ---- */
