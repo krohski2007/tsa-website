@@ -26,12 +26,13 @@ export default {
       eras: { t: 'Đa thời đại', b: 'Thế giới ETMI gồm nhiều vùng không gian, mỗi vùng một thời đại và một quy luật riêng.' },
       rifts: { t: 'Vết nứt', b: 'Những vùng không gian lỗi mà thế giới đang đào thải, trồi lên giữa thực tại. Mỗi vết nứt có một core.' },
       tsa: { t: 'TSA', b: 'Từ căn cứ lơ lửng ở vùng trung gian, TSA tìm và tiêu huỷ core để đóng vết nứt, và chặn các tổ chức đe doạ thực tại.' },
+      fractureAlt: 'Minh hoạ một vết nứt giữa thực tại: core phát sáng ở tâm, những mảnh kính lơ lửng quanh nó mở ra các thời đại khác, một dải băng niêm phong TSA chạy ngang.',
       riftAlt: 'Minh hoạ một vết nứt: vùng không gian lỗi với các khối vuông vỡ trôi quanh core đang phát sáng.',
     },
     org: {
       title: 'Một trụ sở. Nhiều vùng hoạt động.', link: 'Xem cơ cấu tổ chức',
       lead: 'Mỗi Division phụ trách một vùng không gian và chỉ huy nhiều Team. Tên và vai trò hiện là dữ liệu mẫu.',
-      hq: 'Trụ sở TSA', hqSub: 'Vùng trung gian', teams: '{n} Team', sealed: 'Niêm phong',
+      hq: 'Trụ sở TSA', hqSub: 'Vùng trung gian', teams: '{n} Team', sealed: 'Niêm phong', active: 'Hoạt động',
     },
     timeline: {
       title: 'Tiến trình ETERNAL MISSION.', link: 'Xem toàn bộ timeline', sample: 'Dữ liệu mẫu, mốc thật sẽ được cập nhật.',

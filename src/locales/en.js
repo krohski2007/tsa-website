@@ -24,12 +24,13 @@ export default {
       eras: { t: 'Many eras', b: 'The world of ETMI is made of many realms, each with its own era and its own laws.' },
       rifts: { t: 'Rifts', b: 'Broken pieces of space the world is rejecting, surfacing inside reality. Every rift has a core.' },
       tsa: { t: 'TSA', b: 'From a floating base in the space between realms, TSA finds and destroys each core to close the rift, and stops the groups that threaten reality.' },
+      fractureAlt: 'Illustration of a rift in reality: a glowing core at its heart, floating panes of glass around it opening onto other eras, a TSA seal tape across it.',
       riftAlt: 'Illustration of a rift: broken space with shattered blocks drifting around a glowing core.',
     },
     org: {
       title: 'One headquarters. Many realms.', link: 'View the organization',
       lead: 'Each Division covers one realm and commands several Teams. Names and roles are sample data for now.',
-      hq: 'TSA headquarters', hqSub: 'The space between', teams: '{n} Teams', sealed: 'Sealed',
+      hq: 'TSA headquarters', hqSub: 'The space between', teams: '{n} Teams', sealed: 'Sealed', active: 'Active',
     },
     timeline: {
       title: 'The course of ETERNAL MISSION.', link: 'See the full timeline', sample: 'Sample data, real milestones will follow.',

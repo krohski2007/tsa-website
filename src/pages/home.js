@@ -6,7 +6,7 @@ import { t, L } from '../i18n/index.js';
 import { icons, insignia } from '../components/icons.js';
 import { ctaButton } from '../components/navigation.js';
 import { heroSection, mountHero } from '../components/hero.js';
-import { rift } from '../components/rift.js';
+import { eraRift, mountEraRift } from '../components/era-rift.js';
 import { dossierCard, mountDossier } from '../components/agent-dossier.js';
 import { pauseOffscreen, revealOnScroll } from '../effects/motion.js';
 import { burstAt } from '../effects/burst.js';
@@ -16,19 +16,35 @@ import { milestones } from '../data/timeline.js';
 import { getUser } from '../state/session.js';
 import { getApplication } from '../state/application.js';
 
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+/** The HQ seal: a ring of Latin around the TSA insignia (unchanged). */
+const SEAL_TXT = 'SIGILLUM TEMPORIS · NODE 00 · VIGILIA AETERNA · ';
+const sealRing = html`<svg class="oseal__ring" viewBox="-100 -100 200 200" fill="none" aria-hidden="true"><defs><path id="oseal-path" d="M0 -80a80 80 0 1 1 0 160a80 80 0 1 1 0 -160"/></defs><circle r="97"/><circle r="91" stroke-dasharray="1 4"/><circle r="68"/><text><textPath href="#oseal-path" textLength="496">${SEAL_TXT.repeat(2).trim()}</textPath></text></svg>`;
 const mark = (n, title) => html`<div class="marker"><span class="marker__num">0${n}</span><span class="marker__title">${title}</span><span class="marker__reg reg" aria-hidden="true">TSA-0${n}</span></div>`;
 
+/** The command chart: the HQ seal, a bus with data running down it, one dossier card per
+ *  Division. A sealed Division's card is taped over and its role redacted. */
 function orgMap() {
+  const open = divisions.filter((d) => !d.sealed);
+  const teams = open.reduce((n, d) => n + divisionStats(d.id).teams, 0);
   return html`<div class="orgmap">
-    <div class="orgmap__hq glass">${insignia({ title: '' })}<strong>${t('home2.org.hq')}</strong><span class="label t-muted">${t('home2.org.hqSub')}</span></div>
-    <span class="orgmap__stem" aria-hidden="true"></span>
-    <ul class="orgmap__row" style="--n:${divisions.length}">${divisions.map((d) => {
+    <div class="orgmap__hq">
+      <span class="oseal">${sealRing}${insignia({ title: '', cls: 'oseal__mark' })}</span>
+      <span class="orgmap__hqtxt"><strong>${t('home2.org.hq')}</strong><span class="label">${t('home2.org.hqSub')}</span>
+        <span class="orgmap__code" aria-hidden="true">NODE_00 // ${divisions.length} DIV // ${teams} TEAM</span></span>
+    </div>
+    <span class="orgmap__stem" aria-hidden="true"><i></i></span>
+    <ul class="orgmap__row" style="--n:${divisions.length}">${divisions.map((d, i) => {
       const s = divisionStats(d.id);
-      return html`<li><a class="dnode glass ${d.sealed ? 'is-sealed' : ''}" href="#/divisions/${d.id}" style="--div:${d.accent}" ${d.sealed ? html`data-locked` : ''}>
+      return html`<li class="${d.sealed ? 'is-sealed' : ''}"><span class="orgmap__drop" aria-hidden="true"><i style="--d:${i * 0.35}s"></i></span>
+        <a class="dnode ${d.sealed ? 'is-sealed' : ''}" href="#/divisions/${d.id}" style="--div:${d.accent}" ${d.sealed ? html`data-locked` : ''}>
+        <span class="dnode__top" aria-hidden="true"><span>DIV-0${d.number ?? i + 1}</span><b>${d.sealed ? t('home2.org.sealed') : t('home2.org.active')}</b></span>
+        <span class="dnode__num" aria-hidden="true">${ROMAN[(d.number ?? i + 1) - 1] || ''}</span>
         <span class="dnode__mark" ${d.sealed ? html`data-lock` : ''}>${insignia({ glyph: d.glyph, title: '', strokeWidth: 1.2 })}</span>
         <span class="dnode__name">${d.name}</span>
-        <span class="dnode__role">${d.specialization ? L(d.specialization) : ''}</span>
-        <span class="dnode__meta label">${d.sealed ? html`${icons.lock} ${t('home2.org.sealed')}` : t('home2.org.teams', { n: s.teams })}</span>
+        ${d.sealed ? html`<span class="dnode__role dnode__redact"><i></i><i></i></span>` : html`<span class="dnode__role">${d.specialization ? L(d.specialization) : ''}</span>`}
+        <span class="dnode__meta label">${d.sealed ? html`${icons.lock} ${t('home2.org.sealed')}` : html`<span class="dnode__pips" aria-hidden="true">${Array.from({ length: Math.min(s.teams, 8) }, () => html`<i></i>`)}</span>${t('home2.org.teams', { n: s.teams })}`}</span>
+        ${d.sealed ? html`<span class="dnode__tape" aria-hidden="true"><span>${Array.from({ length: 6 }, () => `${t('home2.org.sealed')} // `).join('')}</span></span>` : ''}
       </a></li>`;
     })}</ul>
   </div>`;
@@ -59,10 +75,10 @@ export default function homePage(root, { setTitle }) {
         <div class="world">
           <div class="reveal">
             <h2 class="t-section" id="world-title">${t('home2.world.title')}</h2>
-            <dl class="world__facts">${['eras', 'rifts', 'tsa'].map((k) => html`<div><dt>${t(`home2.world.${k}.t`)}</dt><dd>${t(`home2.world.${k}.b`)}</dd></div>`)}</dl>
+            <dl class="world__facts">${['eras', 'rifts', 'tsa'].map((k) => html`<div data-fact="${k}"><dt>${t(`home2.world.${k}.t`)}</dt><dd>${t(`home2.world.${k}.b`)}</dd></div>`)}</dl>
             <a class="link" href="#/world">${t('home2.world.link')} ${icons.arrow}</a>
           </div>
-          ${rift(t('home2.world.riftAlt'))}
+          ${eraRift(t('home2.world.fractureAlt'))}
         </div>
       </div>
     </section>
@@ -111,6 +127,7 @@ export default function homePage(root, { setTitle }) {
 
   add(mountHero(root));
   add(mountDossier(root));
+  add(mountEraRift(root));
   add(revealOnScroll(root));
   add(pauseOffscreen(root.querySelectorAll('[data-loop]')));
   const r = root.querySelector('[data-rift]');
