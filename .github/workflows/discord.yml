@@ -1,0 +1,33 @@
+# Posts every push to a Discord channel, as "TSA // TERMINAL" with the TSA insignia.
+# Needs the repository secret DISCORD_WEBHOOK: the channel's webhook URL (without /github).
+# To rename the bot or change its picture, edit BOT_NAME / the avatar path below.
+name: Discord
+
+on: push
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post the pushed commits
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          BOT_NAME: TSA // TERMINAL
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "DISCORD_WEBHOOK secret is not set, skipping."; exit 0; fi
+          if [ "$(jq '.commits | length' "$GITHUB_EVENT_PATH")" = "0" ]; then echo "No commits in this push."; exit 0; fi
+          AVATAR="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/public/assets/brand/tsa-bot.png"
+          jq --arg name "$BOT_NAME" --arg avatar "$AVATAR" --arg branch "$GITHUB_REF_NAME" '{
+            username: $name,
+            avatar_url: $avatar,
+            embeds: [{
+              author: { name: .pusher.name, url: ("https://github.com/" + .pusher.name), icon_url: .sender.avatar_url },
+              title: ("[" + .repository.name + ":" + $branch + "] " + (.commits | length | tostring) + " commit mới"),
+              url: .compare,
+              color: 14859610,
+              description: ([.commits[-10:][] | "[`" + .id[0:7] + "`](" + .url + ") " + (.message | split("\n")[0])] | join("\n")),
+              footer: { text: "TEMPORAL SECURITY AGENCY // ETERNAL MISSION" },
+              timestamp: .head_commit.timestamp
+            }]
+          }' "$GITHUB_EVENT_PATH" > payload.json
+          curl -sS --fail-with-body -H "Content-Type: application/json" -d @payload.json "$WEBHOOK"
