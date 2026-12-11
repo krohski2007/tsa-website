@@ -1,0 +1,59 @@
+.boot {
+  --boot-paper: #f4f6fb;
+  --boot-ink: #141d2c;
+  --boot-gold: #ecce4e;
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--boot-ink);
+  background:
+    radial-gradient(ellipse at center, var(--boot-paper) 12%, transparent 85%),
+    radial-gradient(circle, #58709255 0.8px, transparent 1px) center / 24px 24px,
+    linear-gradient(135deg, #e7eaf3 0 18%, var(--boot-paper) 18.1% 80%, #e7eaf3 80.1%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 280ms ease, visibility 0s 280ms;
+}
+
+.is-booting .boot { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
+
+.boot__mark { position: relative; isolation: isolate; width: min(77vw, 860px); text-align: center; }
+.boot__mark::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4% -8% 10%;
+  border: 1.5px solid transparent;
+  border-inline-color: var(--boot-ink);
+  border-bottom-color: var(--boot-gold);
+  border-radius: 50%;
+  transform: rotate(-11deg);
+  opacity: 0.68;
+}
+
+.boot__title {
+  position: relative;
+  isolation: isolate;
+  font: italic 900 clamp(70px, 15vw, 196px)/0.87 var(--display);
+  letter-spacing: 0.025em;
+}
+.boot__title::before, .boot__title::after {
+  content: '';
+  position: absolute;
+  inset-block: -3% -6%;
+  width: 4%;
+  border-block: 0.045em solid currentColor;
+}
+.boot__title::before { left: 0; border-left: 0.045em solid currentColor; }
+.boot__title::after { right: 0; border-right: 0.045em solid currentColor; }
+.boot__title i { position: absolute; z-index: -1; inset: 49% 7% 24%; background: var(--boot-gold); }
+.boot__title b { font-weight: inherit; }
+.boot__subtitle { margin-top: 4%; font: italic 800 clamp(9px, 1.7vw, 22px)/1 var(--display); letter-spacing: 0.28em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .boot { transition: none; }
+}

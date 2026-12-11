@@ -16,7 +16,12 @@
     <link rel="stylesheet" href="./src/styles/menu.css" />
     <link rel="stylesheet" href="./src/styles/home.css" />
     <link rel="stylesheet" href="./src/styles/pages.css" />
+    <link rel="stylesheet" href="./src/styles/loading.css" />
     <script>try { if (localStorage.getItem('tsa.theme') !== 'night') document.documentElement.classList.add('day'); } catch (e) { document.documentElement.classList.add('day'); }</script>
+    <script>
+      document.documentElement.classList.add('is-booting');
+      setTimeout(() => document.documentElement.classList.remove('is-booting'), 6000);
+    </script>
     <!-- Import map: lets the unbundled sources run (Live Server, static preview) by loading
          Three.js from a CDN. Under Vite (dev/build) bare imports are resolved from
          node_modules instead and this map is never used. -->
@@ -31,6 +36,12 @@
     </script>
   </head>
   <body>
+    <div class="boot" aria-hidden="true">
+      <div class="boot__mark">
+        <div class="boot__title"><i></i><b>ET:MI</b></div>
+        <div class="boot__subtitle">▼ &nbsp;// ETERNAL MISSION //</div>
+      </div>
+    </div>
     <a class="skip-link" href="#main" data-i18n="a11y.skip">Chuyển đến nội dung</a>
     <div id="app">
       <header id="topbar" class="topbar"></header>

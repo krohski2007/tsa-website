@@ -1,8 +1,8 @@
 /**
  * Hero (v11): a GFX data-poster (STYLE-RULE ref 08/09/12), in three depth layers:
  *   1. atmosphere (soft): perspective grid floor, contour lines, dot grid, fog;
- *   2. one hero object (sharp): the citadel (three/citadel.js). The TSA headquarters, void black
- *      with gold edges, converging from scattered tiles above a stack of 3D map layers;
+ *   2. one hero object (sharp): the holographic citadel (three/citadel.js), reconstructed by a scan
+ *      above a stack of 3D map layers;
  *   3. flat HUD (aria-hidden): registry code in brackets, barcode, coordinates, a terminal log,
  *      corner brackets. The log ends in ACCESS // DENIED.
  * Real content (title, mission, actions, the four Divisions) sits on flat, readable ground.
@@ -14,7 +14,7 @@ import { t, L } from '../i18n/index.js';
 import { icons, insignia } from './icons.js';
 import { asset } from '../utils/asset.js';
 import { ctaButton } from './navigation.js';
-import { atmo, barcode, bits, pixels, brackets, ghost, leader, orbit, termlog, typeLog, scramble } from '../gfx/index.js';
+import { atmo, barcode, bits, pixels, brackets, ghost, leader, termlog, typeLog, scramble } from '../gfx/index.js';
 import { site } from '../data/content.js';
 import { divisions, divisionStats } from '../data/organization.js';
 import { follower, pauseOffscreen, still, OUT } from '../effects/motion.js';
@@ -62,10 +62,7 @@ export function heroSection(alt) {
       </div>
 
       <figure class="obj" role="img" aria-label="${alt}">
-        <div class="obj__graphics" aria-hidden="true">
-          ${orbit({ cls: 'obj__orbit', rings: [[290, 120, -24], [236, 236], [170, 290, 32]] })}
-          <i class="obj__hatch" style="--silhouette: url('${asset('assets/v8/castle-night.webp')}')"></i>
-        </div>
+        <i class="obj__acquire" aria-hidden="true"></i>
         <div class="obj__hud" aria-hidden="true">
           ${leader({ label: html`HQ // <b>${t('home2.org.hqSub')}</b>`, value: '1129.40', cls: 'obj__leader' })}
           ${termlog(LOG, { cls: 'obj__log' })}
@@ -104,6 +101,7 @@ export function mountHero(root) {
   let tm = 0; let stopScramble = null;
   if (!played && !still()) {
     played = true;
+    hero.classList.add('hero--acquiring');
     const o = { easing: OUT, fill: 'backwards' };
     const q = (s) => hero.querySelectorAll(s);
     q('.poster__wipe').forEach((n) => n.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 560, easing: SNAP, fill: 'both', delay: 120 }));

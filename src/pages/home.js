@@ -2,6 +2,7 @@
  * Home (v8): headquarters hero → 01 world → 02 organization → 03 timeline → 04 recruitment.
  */
 import { html, render, disposer } from '../utils/dom.js';
+import { asset } from '../utils/asset.js';
 import { t, L } from '../i18n/index.js';
 import { icons, insignia } from '../components/icons.js';
 import { ctaButton } from '../components/navigation.js';
@@ -29,6 +30,10 @@ function orgMap() {
   const teams = open.reduce((n, d) => n + divisionStats(d.id).teams, 0);
   return html`<div class="orgmap">
     <div class="orgmap__hq">
+      <div class="orgmap__specimen" aria-hidden="true">
+        <img src="${asset('assets/v8/castle-day-sm.webp')}" alt="" loading="lazy" decoding="async" />
+        <i class="orgmap__scan"></i>
+      </div>
       <span class="oseal">${sealRing}${insignia({ title: '', cls: 'oseal__mark' })}</span>
       <span class="orgmap__hqtxt"><strong>${t('home2.org.hq')}</strong><span class="label">${t('home2.org.hqSub')}</span>
         <span class="orgmap__code" aria-hidden="true">NODE_00 // ${divisions.length} DIV // ${teams} TEAM</span></span>
@@ -78,7 +83,7 @@ export default function homePage(root, { setTitle }) {
             <dl class="world__facts">${['eras', 'rifts', 'tsa'].map((k) => html`<div data-fact="${k}"><dt>${t(`home2.world.${k}.t`)}</dt><dd>${t(`home2.world.${k}.b`)}</dd></div>`)}</dl>
             <a class="link" href="#/world">${t('home2.world.link')} ${icons.arrow}</a>
           </div>
-          ${eraRift(t('home2.world.fractureAlt'))}
+          <div class="world__plate">${eraRift(t('home2.world.fractureAlt'))}</div>
         </div>
       </div>
     </section>
@@ -101,12 +106,17 @@ export default function homePage(root, { setTitle }) {
           <h2 class="t-section" id="tl-title">${t('home2.timeline.title')}</h2>
           <a class="link" href="#/timeline">${t('home2.timeline.link')} ${icons.arrow}</a>
         </div>
-        <div class="reveal">${track()}</div>
-        <p class="home-note">${t('home2.timeline.sample')}</p>
+        <div class="timeline-field reveal">
+          ${track()}
+          <p class="home-note">${t('home2.timeline.sample')}</p>
+        </div>
       </div>
     </section>
 
     <section class="enlist" id="recruitment" aria-labelledby="recruit-title">
+      <div class="enlist__field" aria-hidden="true" data-loop>
+        <div class="enlist__radar"><i></i></div>
+      </div>
       <div class="container">
         ${mark(4, t('home2.marks.recruit'))}
         <div class="enlist__grid">

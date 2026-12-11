@@ -27,5 +27,9 @@ initClickPrism();
 initLockedHover();
 applyStatic();
 
-startRouter({ onRoute: (id) => { nav.refreshBar(); hud.route(id); } });
+startRouter({ onRoute: (id) => {
+  document.documentElement.classList.remove('is-booting');
+  nav.refreshBar();
+  hud.route(id);
+} });
 probePerformance();
