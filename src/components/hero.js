@@ -1,8 +1,8 @@
 /**
  * Hero (v11): a GFX data-poster (STYLE-RULE ref 08/09/12), in three depth layers:
  *   1. atmosphere (soft): perspective grid floor, contour lines, dot grid, fog;
- *   2. one hero object (sharp): Subject 00 (three/subject.js). A backlit silhouette sealed by a
- *      gold tape, a clock face keeping real time behind it, panes of other eras floating around;
+ *   2. one hero object (sharp): the citadel (three/citadel.js). The TSA headquarters, void black
+ *      with gold edges, converging from scattered tiles above a stack of 3D map layers;
  *   3. flat HUD (aria-hidden): registry code in brackets, barcode, coordinates, a terminal log,
  *      corner brackets. The log ends in ACCESS // DENIED.
  * Real content (title, mission, actions, the four Divisions) sits on flat, readable ground.
@@ -21,7 +21,7 @@ import { follower, pauseOffscreen, still, OUT } from '../effects/motion.js';
 
 const SNAP = 'cubic-bezier(0.7, 0, 0.2, 1)';
 const CODE = 'ETMI-00·01';
-const LOG = ['C:\\TSA> SCAN SUBJECT_00', '[SYS] SUBJECT DETECTED', '[SYS] RECONSTRUCTING REALITY...', '[ERR] IDENTITY UNRESOLVABLE', '[ERR] TEMPORAL SIGNATURE UNKNOWN', '// ACCESS DENIED'];
+const LOG = ['C:\\TSA> LOCATE HQ', '[SYS] SIGNAL FRAGMENTED', '[SYS] RECONSTRUCTING CITADEL...', '[SYS] MAP LAYERS 4/4 LOCKED', '[OK] CORE SYNCHRONISED', '// NODE_00 ONLINE'];
 let played = false;
 function unit(d, i) {
   const s = divisionStats(d.id);
@@ -109,12 +109,12 @@ export function mountHero(root) {
     const stopLog = typeLog(hero.querySelector('.gfx-log'), { delay: 700 });
     tm = setTimeout(() => { const stops = [...hero.querySelectorAll('[data-scramble]')].map((n) => scramble(n)); stopScramble = () => { stops.forEach((f) => f()); stopLog(); }; }, 420);
   }
-  // Subject 00 loads with Three.js, after the text
+  // the citadel loads with Three.js, after the text
   let map = null; let gone = false;
   const stage = hero.querySelector('[data-core]');
-  import('../three/subject.js').then(({ createSubject }) => {
+  import('../three/citadel.js').then(({ createCitadel }) => {
     if (gone) return;
-    map = createSubject(stage, { figure: asset('assets/v8/subject-00.webp'), still });
+    map = createCitadel(stage, { picture: asset('assets/v8/castle-night.webp'), still });
     stage.classList.add('is-ready');
   }).catch(() => {});
   return () => { gone = true; map?.dispose(); clearTimeout(tm); stopScramble?.(); off(); f.stop(); removeEventListener('pointermove', onMove); };

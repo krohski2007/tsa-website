@@ -178,7 +178,7 @@ export default {
     recruitQ: 'Muốn trở thành đặc vụ TSA?',
     recruitA: 'Tạo nhân vật của bạn cho vũ trụ ETERNAL MISSION.',
     yourApplication: 'Hồ sơ của bạn',
-    hqAlt: 'Đối tượng 00: một bóng người bị băng niêm phong vàng của TSA quấn quanh, phía sau là mặt đồng hồ, xung quanh là những mảnh kính lơ lửng mở ra các thời đại khác.',
+    hqAlt: 'Tổng hành dinh TSA: một tòa thành đen viền vàng đang ghép lại từ những mảnh vỡ, phía dưới là các lớp bản đồ phát sáng chồng lên nhau.',
     index: { label: 'Các phần của trang chủ', hq: 'Trụ sở', agency: 'Agency', personnel: 'Nhân sự chủ chốt', divisions: G.divisions, archive: 'Lưu trữ niêm phong', recruitment: 'Tuyển chọn' },
     agency: {
       title: 'Một tổ chức đứng ngoài dòng thời gian.',

@@ -176,7 +176,7 @@ export default {
     recruitQ: 'Want to become a TSA agent?',
     recruitA: 'Create your character for the ETERNAL MISSION universe.',
     yourApplication: 'Your application',
-    hqAlt: 'Subject 00: a silhouette bound by a gold TSA seal tape, a clock face behind it, floating panes of glass opening onto other eras around it.',
+    hqAlt: 'The TSA headquarters: a black citadel with gold edges, reassembling from scattered pieces above a stack of glowing map layers.',
     index: { label: 'Homepage sections', hq: 'Headquarters', agency: 'The Agency', personnel: 'Key Personnel', divisions: G.divisions, archive: 'Sealed archive', recruitment: 'Recruitment' },
     agency: {
       title: 'An agency that stands outside the hours.',
