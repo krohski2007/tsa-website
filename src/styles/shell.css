@@ -41,14 +41,10 @@
 .curtain.is-on { visibility: visible; will-change: transform; }
 .curtain__edge { position: absolute; top: 0; bottom: 0; right: -18px; width: 18px; background: var(--hazard); }
 .curtain__code { position: absolute; left: var(--margin); bottom: var(--s4); font: 800 clamp(48px, 9vw, 140px)/0.85 var(--display); letter-spacing: 0.02em; color: var(--accent); }
-/* press feedback (effects/burst.js): HUD lock + vector shard burst, drawn in code */
-.fx-spr { position: fixed; left: 0; top: 0; z-index: 140; width: 320px; height: 320px; margin: -160px 0 0 -160px; pointer-events: none; opacity: 0; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1.4; }
-.fx-spr :is(g, circle) { transform-box: view-box; transform-origin: center; }
-.fx-node { fill: var(--ink); stroke: none; }
-.fx-cross { stroke: var(--accent); stroke-width: 1.6; }
-.fx-orbit { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 3 7; } .fx-orbit--in { stroke: var(--accent); stroke-dasharray: none; stroke-width: 1.6; }
-.fx-core { fill: var(--accent); stroke: none; }
-.fx-sh--gold { fill: var(--accent); stroke: none; } .fx-sh--ink { fill: var(--ink); stroke: none; } .fx-sh--line { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+/* press feedback (effects/burst.js): corner brackets close in; primary actions add a gold square */
+.fx-spr { position: fixed; left: 0; top: 0; z-index: 140; width: 160px; height: 160px; margin: -80px 0 0 -80px; pointer-events: none; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2; }
+.fx-spr > * { transform-box: view-box; transform-origin: 0 0; opacity: 0; } /* the viewBox is centred on 0,0 */
+.fx-sq { stroke: var(--accent); stroke-width: 2; }
 
 /* legacy hooks: the RGB split and conic ring are retired in this world */
 .rgb-text::before, .rgb-text::after, .rgb-ring::before, .rgb-ring::after { content: none; }

@@ -1,4 +1,4 @@
-/** Press feedback: primary actions answer with a shard burst, everything else with a target lock. */
+/** Press feedback: brackets close in on every press; primary actions add a gold square. */
 import { burst, ring } from './burst.js';
 
 export function initClickPrism() {
