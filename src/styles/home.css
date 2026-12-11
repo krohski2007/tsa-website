@@ -41,23 +41,24 @@
 /* layer 2: the hero object, sharp */
 .obj { grid-area: 1 / 2 / 3 / 3; position: relative; margin: 96px -2% 0 -10%; min-height: 380px; }
 .obj__body { position: absolute; inset: 14% -4% -4% -12%; }
-@media (max-width: 1100px) { .obj__body { left: 0; } .topo__tag:not(.topo__tag--hq) :is(.topo__txt em, .topo__txt b span) { display: none; } }
-@media (max-width: 640px) { .obj__body { inset: 0; } .topo__tag:not(.topo__tag--hq) .topo__txt { display: none; } .topo__seal { width: 52px; } .topo__tag--hq { margin: -26px 0 0 -26px; } }
-/* the topo map (three/topo-map.js): a canvas, and HTML tags moved over its pins */
-.topo__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; mask-image: radial-gradient(ellipse 54% 58% at 52% 52%, #000 70%, transparent 100%); opacity: 0; transition: opacity 700ms var(--ease-out); }
-.topo.is-ready .topo__canvas { opacity: 1; }
-.topo__tags { position: absolute; inset: 0; pointer-events: none; }
-.topo:not(.is-ready) .topo__tags { visibility: hidden; }
-.topo__tag { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; margin: -5px 0 0 -5px; will-change: transform; }
-.topo__dot { flex: none; width: 10px; height: 10px; background: var(--bg); border: 1.5px solid var(--div-ink); rotate: 45deg; }
-.topo__txt { display: grid; gap: 3px; padding: 5px 9px; background: color-mix(in srgb, var(--bg) 82%, transparent); border-left: 2px solid var(--div-ink); font: 700 10px/1.25 var(--mono); letter-spacing: 0.12em; white-space: nowrap; translate: 0 -100%; }
-.topo__txt b { color: var(--ink); } .topo__txt em { font-style: normal; color: var(--ink-3); text-transform: uppercase; }
-.topo__tag.is-left { flex-direction: row-reverse; translate: -100% 0; margin-left: 5px; } .topo__tag.is-left .topo__txt { border-left: 0; border-right: 2px solid var(--div-ink); text-align: right; } .topo__tag--hq.is-left .topo__txt { border-color: var(--accent); }
-.topo__tag.is-sealed .topo__dot { border-style: dashed; }
-.topo__redact { display: inline-block; width: 9ch; height: 0.9em; vertical-align: -0.1em; background: var(--ink-3); }
-.topo__tag--hq { margin: -34px 0 0 -34px; }
-.topo__tag--hq .topo__txt { border-color: var(--accent); translate: 0 -60%; } .topo__tag--hq .topo__txt em { color: var(--accent-ink); }
-.topo__seal { position: relative; flex: none; width: 68px; aspect-ratio: 1; display: grid; place-items: center; }
+@media (max-width: 1100px) { .obj__body { left: 0; } .core__tag:not(.core__tag--hq) :is(.core__txt em, .core__txt b span) { display: none; } }
+@media (max-width: 640px) { .obj__body { inset: 0; } .core__tag:not(.core__tag--hq) .core__txt { display: none; } }
+/* the time core (three/time-core.js): a canvas, the seal at its heart, HTML tags on the ring nodes */
+.core__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; mask-image: radial-gradient(closest-side at 50% 50%, #000 82%, transparent 100%); opacity: 0; transition: opacity 700ms var(--ease-out); }
+.core.is-ready .core__canvas { opacity: 1; }
+.core__tags { position: absolute; inset: 0; pointer-events: none; }
+.core:not(.is-ready) .core__tags { visibility: hidden; }
+.core__tag { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; margin: -5px 0 0 -5px; will-change: transform; }
+.core__dot { flex: none; width: 10px; height: 10px; background: var(--bg); border: 1.5px solid var(--div-ink); rotate: 45deg; }
+.core__txt { display: grid; gap: 3px; padding: 5px 9px; background: color-mix(in srgb, var(--bg) 82%, transparent); border-left: 2px solid var(--div-ink); font: 700 10px/1.25 var(--mono); letter-spacing: 0.12em; white-space: nowrap; translate: 0 -100%; }
+.core__txt b { color: var(--ink); } .core__txt em { font-style: normal; color: var(--ink-3); text-transform: uppercase; }
+.core__tag.is-left { flex-direction: row-reverse; translate: -100% 0; margin-left: 5px; } .core__tag.is-left .core__txt { border-left: 0; border-right: 2px solid var(--div-ink); text-align: right; } .core__tag--hq.is-left .core__txt { border-color: var(--accent); }
+.core__tag.is-sealed .core__dot { border-style: dashed; }
+.core__redact { display: inline-block; width: 9ch; height: 0.9em; vertical-align: -0.1em; background: var(--ink-3); }
+.core__tag--hq { margin: -46px 0 0 -46px; }
+.core__tag--hq .core__txt { border-color: var(--accent); translate: 0 -60%; } .core__tag--hq .core__txt em { color: var(--accent-ink); }
+.core__seal { position: relative; flex: none; width: 92px; aspect-ratio: 1; display: grid; place-items: center; }
+@media (max-width: 640px) { .core__seal { width: 56px; } .core__tag--hq { margin: -28px 0 0 -28px; } }
 .seal__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; stroke: var(--accent); stroke-width: 1.5; animation: seal-turn 90s linear infinite; }
 .seal__ring text { fill: var(--accent); stroke: none; font: 700 11px var(--mono); letter-spacing: 0.06em; }
 .seal__ring circle:first-of-type { fill: var(--void); stroke-width: 2.5; }
@@ -68,8 +69,8 @@
 
 /* layer 3: flat HUD around the object */
 .obj__hud { position: absolute; inset: 0; pointer-events: none; color: var(--ink-2); }
-.obj__log { position: absolute; left: 5%; bottom: 3%; opacity: 0.85; }
-.obj__x { position: absolute; font: 400 14px/1 var(--mono); color: var(--ink-2); } .obj__x--a { left: 4%; top: 36%; } .obj__x--b { right: 8%; bottom: 22%; }
+.obj__log { position: absolute; right: 0; bottom: 2%; opacity: 0.85; }
+.obj__x { position: absolute; font: 400 14px/1 var(--mono); color: var(--ink-2); } .obj__x--a { left: 4%; top: 36%; } .obj__x--b { right: 6%; top: 30%; }
 .obj__px { position: absolute; right: 2%; top: 8%; color: var(--ink); }
 /* wide-tracked tagline with a long arrow */
 .poster__wide { grid-area: 3 / 1 / 4 / 3; display: flex; align-items: center; gap: 18px; margin-top: 18px; font: 700 12px/1 var(--mono); text-transform: uppercase; color: var(--ink-2); }

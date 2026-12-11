@@ -175,7 +175,7 @@ export default {
     recruitQ: 'Want to become a TSA agent?',
     recruitA: 'Create your character for the ETERNAL MISSION universe.',
     yourApplication: 'Your application',
-    hqAlt: 'A contour map of the Intermedia: the sealed TSA headquarters on the central plateau, the Divisions on the hills around it.',
+    hqAlt: 'The TSA time core: a great dial keeping real time, four Division rings each turning on its own timeline, the sealed ones frozen; the TSA seal at the heart.',
     index: { label: 'Homepage sections', hq: 'Headquarters', agency: 'The Agency', personnel: 'Key Personnel', divisions: G.divisions, archive: 'Sealed archive', recruitment: 'Recruitment' },
     agency: {
       title: 'An agency that stands outside the hours.',
