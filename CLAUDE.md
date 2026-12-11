@@ -31,6 +31,9 @@ Frontend prototype of the TSA (Temporal Security Agency) portal. Vanilla JS + Vi
 - `postprocessing` — bloom, noise and other Three.js effects
 - `@playwright/test` — tests and screenshots
 
+## Creative references
+Before design, visual, animation or interaction work, read `CREATIVE-REFERENCES.md` (reference library + rules for using it). Open only the sources relevant to the task.
+
 ## Project skills (`.claude/skills/`)
 - Emil Kowalski's skills (`emil-design-eng`, `animate`, `review-animations`, ...) — motion and UI polish. Use freely.
 - `impeccable` — design commands (`/impeccable audit`, `critique`, `polish`, `typeset`, `layout`...). Treat work on TSA as refinement, not redesign, unless the user asks. On Windows call `scripts/impeccable.cmd`; its engine (~27 MB) downloads to `~/.impeccable` on first run. Do not turn on its edit hooks without asking.
