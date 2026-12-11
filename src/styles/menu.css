@@ -53,14 +53,23 @@
 .mitem.is-active .mitem__num::before { background: var(--accent); } .mitem.is-active .mitem__num span { color: var(--on-accent); }
 .mitem.is-locked .mitem__name { opacity: 0.75; }
 
-/* side: orbits, ghost code and the info card (decoration) */
+/* side: sector dial, ghost code and the info card (decoration) */
 .mside { position: relative; z-index: 0; align-self: stretch; min-height: 420px; margin-right: var(--pl); pointer-events: none; }
-.mside__orbit { position: absolute; left: 50%; top: 50%; width: 112%; translate: -50% -50%; }
+.mdial { position: absolute; right: 0; top: 46%; height: min(560px, 86%); width: auto; translate: 0 -50%; overflow: visible; stroke-width: 1; }
+.mdial__faint { stroke: var(--hud); } .mdial__tick { stroke: var(--hud); } .mdial__cross { stroke: var(--line-2); }
+.mdial__seg { stroke: var(--hud); stroke-width: 10; }
+.mdial__num { fill: var(--ink-3); stroke: none; font: 700 11px var(--mono); letter-spacing: 0.08em; text-anchor: middle; dominant-baseline: central; }
+.mdial__core { fill: var(--ink); } .mdial__here { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
+.mdial__arm { transform-box: view-box; transform-origin: 0 0; transform: rotate(calc(var(--a, 0) * 22.5deg)); transition: transform 460ms cubic-bezier(0.16, 1, 0.3, 1); }
+.mdial__hit { stroke: var(--accent); stroke-width: 14; } .mdial__needle { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
+@media (prefers-reduced-motion: reduce) { .mdial__arm { transition: none; } }
 .mside__ghost { position: absolute; right: -2%; bottom: 4%; font: 800 clamp(80px, 9vw, 156px)/0.8 var(--display); letter-spacing: 0.01em; color: transparent; -webkit-text-stroke: 1px var(--hud); white-space: nowrap; }
-.mcard { position: absolute; left: 10%; top: 50%; width: min(340px, 82%); translate: 0 -50%; display: grid; gap: 8px; padding: 24px 24px 20px; background: var(--surface); box-shadow: var(--shadow); }
+.mcard { position: absolute; left: 0; top: 50%; width: min(340px, 82%); translate: 0 -50%; display: grid; gap: 8px; padding: 24px 24px 20px; background: var(--surface); box-shadow: var(--shadow); }
 .mcard__strip { display: flex; align-items: center; gap: 10px; font: 700 10.5px/1 var(--mono); letter-spacing: 0.14em; color: var(--ink-2); }
 .mcard__strip b { padding: 4px 7px; background: var(--accent); color: var(--on-accent); }
 .mcard__px { margin-left: auto; color: var(--ink); } .mcard__px .gfx-px { width: 12px; height: 12px; }
+.mcard__hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.mcard__glyph { width: 84px; height: 84px; margin-bottom: 4px; color: var(--tint); } .mcard__glyph svg { width: 100%; height: 100%; }
 .mcard__big { font: 800 clamp(96px, 9vw, 140px)/0.8 var(--display); letter-spacing: -0.02em; color: var(--ink); }
 .mcard__name { font: 800 28px/1 var(--display); text-transform: uppercase; }
 .mcard__desc { color: var(--ink-2); font-size: 14px; line-height: 1.45; min-height: 2.9em; }
@@ -73,7 +82,7 @@
 .mpanel__who, .mpanel__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .mpanel__keys { display: inline-flex; gap: 8px; color: var(--ink-2); }
 
-@media (max-width: 1100px) { .mitem__code { display: none; } .mitem__text { grid-template-columns: minmax(0, 1fr); } .mitem::after { width: 80px; } }
+@media (max-width: 1100px) { .mdial { display: none; } .mitem__code { display: none; } .mitem__text { grid-template-columns: minmax(0, 1fr); } .mitem::after { width: 80px; } }
 @media (max-width: 900px), (max-height: 560px) {
   .mpanel__body { grid-template-columns: minmax(0, 1fr); align-items: start; padding-top: 10px; }
   .mside, .mitem::after, .mpanel__keys { display: none; }

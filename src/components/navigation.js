@@ -17,7 +17,7 @@ import { burstAt } from '../effects/burst.js';
 import { openLogin } from './login-modal.js';
 import { logout } from '../services/auth.js';
 import { initials } from '../utils/format.js';
-import { atmo, barcode, bits, pixels, brackets, orbit, scribble } from '../gfx/index.js';
+import { atmo, barcode, bits, pixels, brackets, scribble } from '../gfx/index.js';
 
 let current = 'home';
 let menuEl, topbarEl, untrap, opener;
@@ -83,7 +83,7 @@ const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
  * is a navy bar running in from the left edge, shorter than the one above, ending in a numbered
  * diamond with a dotted leader. Pointing at a bar (hover or keyboard) lifts it and updates the
  * side card: big number, name, description and the section's Latin code as a ghost word, all
- * beside orbit rings. The links are the bars; the side is decoration,
+ * beside a sector dial whose arm turns to the pointed section. The links are the bars; the side is decoration,
  * so the menu works the same without it (and on phones, where it is hidden).
  */
 const GLYPH = [
@@ -97,17 +97,35 @@ const GLYPH = [
   '<rect x="14" y="14" width="12" height="12"/><path d="M14 20h12"/>',
 ];
 const ring = (i) => raw(`<svg class="mitem__ring" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="14" stroke-dasharray="2 3" opacity=".6"/>${GLYPH[i % GLYPH.length]}</svg>`);
+/** Sector dial: one arc per section, a gold arm that turns to the pointed one, a dot on the current page. */
+const P = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return [(r * Math.cos(a)).toFixed(1), (r * Math.sin(a)).toFixed(1)]; };
+const arc = (r, a0, a1) => { const [x0, y0] = P(r, a0); const [x1, y1] = P(r, a1); return `M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}`; };
+function dial(at, n) {
+  const step = 180 / n; // a half dial on the right of the card, so no sector hides behind it
+  const segs = Array.from({ length: n }, (_, i) => `<path class="mdial__seg" d="${arc(150, i * step + 3, (i + 1) * step - 3)}"/>`).join('');
+  const nums = Array.from({ length: n }, (_, i) => { const [x, y] = P(184, (i + 0.5) * step); return `<text x="${x}" y="${y}">${String(i + 1).padStart(2, '0')}</text>`; }).join('');
+  const ticks = Array.from({ length: 37 }, (_, i) => { const [x0, y0] = P(124, i * 5); const [x1, y1] = P(i % 9 ? 130 : 138, i * 5); return `M${x0} ${y0}L${x1} ${y1}`; }).join('');
+  const [hx, hy] = P(168, (at + 0.5) * step);
+  return raw(`<svg class="mdial" viewBox="-40 -215 255 430" fill="none" aria-hidden="true">
+    <path class="mdial__faint" d="${arc(200, -8, 188)}"/><path class="mdial__faint" d="${arc(96, 0, 180)}" stroke-dasharray="2 5"/>
+    <path class="mdial__tick" d="${ticks}"/>${segs}<g class="mdial__num">${nums}</g>
+    <path class="mdial__cross" d="M0 0H60M0 -210V210"/><rect class="mdial__core" x="-5" y="-5" width="10" height="10" transform="rotate(45)"/>
+    <rect class="mdial__here" x="${hx - 4}" y="${hy - 4}" width="8" height="8"/>
+    <g class="mdial__arm"><path class="mdial__hit" d="${arc(150, 3, step - 3)}"/><path class="mdial__needle" d="${(() => { const [x, y] = P(140, step / 2); return `M0 0L${x} ${y}`; })()}"/></g>
+  </svg>`);
+}
+const glyph = (i) => `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="20" cy="20" r="18" stroke-dasharray="1 2.4"/>${GLYPH[i % GLYPH.length]}</svg>`;
 const chev = raw('<svg class="mitem__chev" viewBox="0 0 54 20" fill="currentColor" aria-hidden="true"><path d="M10 0h8L8 10l10 10h-8L0 10z"/><path d="M28 0h8L26 10l10 10h-8L18 10z"/><path d="M46 0h8L44 10l10 10h-8L36 10z"/></svg>');
 
 function side(active) {
   const it = nav[active] || nav[0];
-  return html`<div class="mside" aria-hidden="true">
-    ${orbit({ rings: [[120, 286, -34], [70, 250, -34], [200, 200, 0, true]], cls: 'mside__orbit' })}
+  return html`<div class="mside" aria-hidden="true" style="--a:${active}">
+    ${dial(active, nav.length)}
     <span class="mside__ghost" data-mghost>${it.code}</span>
     <div class="mcard">
       ${brackets()}
       <span class="mcard__strip"><span>// SECTOR</span><b data-mcode>${it.code}</b><span class="mcard__px">${pixels('menu', 4)}</span></span>
-      <span class="mcard__big" data-mbig>${it.num}</span>
+      <span class="mcard__hero"><span class="mcard__big" data-mbig>${it.num}</span><span class="mcard__glyph" data-mglyph>${raw(glyph(active))}</span></span>
       <span class="mcard__name" data-mname>${t(it.key)}</span>
       <span class="mcard__desc" data-mdesc>${t(it.descKey)}</span>
       <span class="mcard__bar">${barcode('TSA-MENU', { h: 18, bars: 40 })}<span>${bits('menu', 12)}</span></span>
@@ -162,9 +180,12 @@ function point(i) {
   set('mbig', it.num); set('mcode', it.code); set('mname', t(it.key)); set('mghost', it.code);
   const locked = it.gated && profileAccess().locked;
   set('mdesc', locked ? t('nav.lockedDesc') : t(it.descKey));
+  d.style.setProperty('--a', String(i));
+  const g = d.querySelector('[data-mglyph]'); if (g) g.innerHTML = glyph(i);
   if (still()) return;
   d.querySelector('[data-mbig]').animate([{ transform: 'translateY(30%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: OUT });
   d.querySelector('[data-mname]').animate([{ transform: 'translateX(-12px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: OUT });
+  g?.animate([{ transform: 'rotate(-45deg) scale(0.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: OUT });
   d.querySelector('[data-mghost]').animate([{ transform: 'translateX(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: OUT });
 }
 
@@ -186,7 +207,7 @@ export function openMenu() {
   const panel = menuEl.querySelector('.mpanel');
   panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
   menuEl.querySelectorAll('.mitem').forEach((el, i) => el.animate([{ transform: 'translateX(-105%)' }, { transform: 'none' }], { duration: 460, delay: 30 + i * 40, easing: 'cubic-bezier(0.7, 0, 0.2, 1)', fill: 'backwards' }));
-  menuEl.querySelectorAll('.mcard, .mside__ghost, .mside__orbit, .mside__sign').forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 220 + i * 70, easing: OUT, fill: 'backwards' }));
+  menuEl.querySelectorAll('.mdial, .mcard, .mside__ghost, .mside__sign').forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 220 + i * 70, easing: OUT, fill: 'backwards' }));
 }
 
 export function closeMenu(restore = true) {
