@@ -14,7 +14,7 @@ import { t, L } from '../i18n/index.js';
 import { icons, insignia } from './icons.js';
 import { asset } from '../utils/asset.js';
 import { ctaButton } from './navigation.js';
-import { atmo, barcode, bits, pixels, brackets, termlog, typeLog, scramble } from '../gfx/index.js';
+import { atmo, barcode, bits, pixels, brackets, ghost, leader, orbit, termlog, typeLog, scramble } from '../gfx/index.js';
 import { site } from '../data/content.js';
 import { divisions, divisionStats } from '../data/organization.js';
 import { follower, pauseOffscreen, still, OUT } from '../effects/motion.js';
@@ -37,6 +37,7 @@ function unit(d, i) {
 export function heroSection(alt) {
   return html`<section class="hero" aria-labelledby="hero-title">
     ${atmo('tsa-hero', { lines: 18 })}
+    ${ghost('ETERNAL', { cls: 'hero__ghost' })}
 
     <div class="container poster">
       <div class="poster__stamp" aria-hidden="true">
@@ -61,7 +62,12 @@ export function heroSection(alt) {
       </div>
 
       <figure class="obj" role="img" aria-label="${alt}">
+        <div class="obj__graphics" aria-hidden="true">
+          ${orbit({ cls: 'obj__orbit', rings: [[290, 120, -24], [236, 236], [170, 290, 32]] })}
+          <i class="obj__hatch" style="--silhouette: url('${asset('assets/v8/castle-night.webp')}')"></i>
+        </div>
         <div class="obj__hud" aria-hidden="true">
+          ${leader({ label: html`HQ // <b>${t('home2.org.hqSub')}</b>`, value: '1129.40', cls: 'obj__leader' })}
           ${termlog(LOG, { cls: 'obj__log' })}
           <span class="obj__x obj__x--a">✕</span><span class="obj__x obj__x--b">✕</span>
           <span class="obj__px">${pixels('obj-a', 7)}</span>

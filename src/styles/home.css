@@ -8,6 +8,8 @@
 /* layer 1 (atmosphere) comes from the GFX kit: .atmo in gfx.css */
 
 /* giant ghost word behind everything, cropped by the edge */
+.hero__ghost { position: absolute; left: -1.5vw; top: 30%; z-index: -2; font-size: clamp(220px, 31vw, 560px); opacity: 0.6; }
+.day .hero__ghost { opacity: 0.32; mask-image: linear-gradient(90deg, #0003 0 25%, #0007 38%, #000 60%); }
 
 /* the poster grid */
 .poster { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: clamp(24px, 3vw, 48px); padding-block: 22px 26px; }
@@ -49,9 +51,13 @@
 .obj__log span:last-child { color: var(--accent-ink); }
 
 /* layer 3: flat HUD around the object */
+.obj__graphics { position: absolute; inset: 0; pointer-events: none; }
+.obj__orbit { position: absolute; left: 50%; top: 50%; width: 92%; translate: -50% -50%; opacity: 0.45; }
+.obj__hatch { position: absolute; inset: 9% 0 0 4%; background: repeating-linear-gradient(-45deg, var(--accent) 0 1.5px, transparent 1.5px 6px); mask: var(--silhouette) center / contain no-repeat; translate: 16px 12px; opacity: 0.55; }
 .obj__hud { position: absolute; z-index: 1; inset: 0; pointer-events: none; color: var(--ink-2); }
-.obj__log { position: absolute; right: 0; bottom: 2%; opacity: 0.85; }
-.obj__x { position: absolute; font: 400 14px/1 var(--mono); color: var(--ink-2); } .obj__x--a { left: 4%; top: 36%; } .obj__x--b { right: 6%; top: 30%; }
+.obj__leader { position: absolute; top: 17%; right: 2%; --lead: clamp(24px, 8vw, 150px); }
+.obj__log { position: absolute; left: 14%; bottom: 4%; opacity: 0.85; }
+.obj__x { position: absolute; font: 400 14px/1 var(--mono); color: var(--ink-2); } .obj__x--a { left: 14%; top: 18%; } .obj__x--b { right: 8%; bottom: 22%; }
 .obj__px { position: absolute; right: 2%; top: 8%; color: var(--ink); }
 /* wide-tracked tagline with a long arrow */
 .poster__wide { grid-area: 3 / 1 / 4 / 3; display: flex; align-items: center; gap: 18px; margin-top: 18px; font: 700 12px/1 var(--mono); text-transform: uppercase; color: var(--ink-2); }
@@ -82,6 +88,8 @@
 @media (max-width: 1240px) { .dstrip__code { display: none; } }
 @media (max-width: 1100px) and (min-width: 901px) { .stamp__bar, .stamp__bits, .obj__log { display: none; } .obj { margin-top: 120px; } }
 @media (max-width: 900px) {
+  .hero__ghost { top: 38%; font-size: 58vw; }
+  .day .hero__ghost { opacity: 0.18; mask-image: linear-gradient(transparent, #000 55%); }
   .poster { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .poster__stamp, .poster__id, .poster__text, .obj, .poster__wide { grid-area: auto; }
   .poster__id { justify-self: start; justify-items: start; text-align: left; order: 3; margin-top: 8px; }
@@ -89,6 +97,9 @@
   .dstrip__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dstrip__item { border-top: 1px solid var(--panel-line); }
 }
 @media (max-width: 640px) {
+  .obj__leader { top: 4%; }
+  .obj__leader em { display: none; }
+  .obj__hatch { translate: 8px 6px; }
   .poster__stamp, .id__strip { display: none; } .obj__log { display: none; }
   .id__num { font-size: 46px; }
   .poster__title { font-size: clamp(110px, 36vw, 160px); }
