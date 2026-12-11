@@ -1,0 +1,52 @@
+/* GFX kit (src/gfx): shared decoration for the shattered-HUD language. Colours only from tokens.
+   Each piece is positioned by its host; these rules give it its look. */
+
+/* atmosphere: soft background layer */
+.atmo { position: absolute; inset: 0; z-index: -3; pointer-events: none; overflow: hidden; }
+.atmo__floor { position: absolute; left: -30%; right: -30%; bottom: 0; height: 62%; overflow: hidden; transform: perspective(700px) rotateX(64deg); transform-origin: 50% 100%; mask-image: linear-gradient(to top, #000 5%, transparent 80%); }
+.atmo__floor-in { position: absolute; left: 0; right: 0; top: -80px; bottom: 0; background-image: linear-gradient(var(--hud) 1px, transparent 1px), linear-gradient(90deg, var(--hud) 1px, transparent 1px); background-size: 80px 80px; opacity: 0.55; animation: atmo-floor 9s linear infinite; }
+@keyframes atmo-floor { to { transform: translateY(80px); } }
+.atmo__dots { position: absolute; right: 0; top: 0; width: 46%; height: 70%; background: radial-gradient(circle, var(--ink-3) 1px, transparent 1.5px) 0 0 / 18px 18px; opacity: 0.4; mask-image: linear-gradient(225deg, #000, transparent 70%); }
+.atmo__fog { position: absolute; inset: 0; background: radial-gradient(40% 50% at 66% 46%, color-mix(in srgb, var(--fog) 90%, transparent), transparent 70%), radial-gradient(50% 40% at 10% 100%, color-mix(in srgb, var(--fog) 70%, transparent), transparent); }
+.gfx-contour { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--hud); stroke-width: 1; opacity: 0.32; mask-image: radial-gradient(70% 70% at 70% 40%, #000, transparent); }
+.gfx-contour path { vector-effect: non-scaling-stroke; }
+
+/* data stamps */
+.gfx-bar { display: block; width: 150px; height: 30px; }
+.gfx-px { display: block; }
+.gfx-hatch { display: block; width: var(--w); height: var(--h); background: var(--hazard); }
+
+/* corner brackets with node squares */
+.gfx-brs { position: absolute; inset: 0; pointer-events: none; }
+.gfx-br { position: absolute; width: var(--br, 18px); height: var(--br, 18px); border: 0 solid var(--ink); }
+.gfx-br::after { content: ''; position: absolute; width: 5px; height: 5px; background: var(--ink); }
+.gfx-br--tl { left: 0; top: 0; border-width: 1px 0 0 1px; } .gfx-br--tl::after { left: -3px; top: -3px; }
+.gfx-br--tr { right: 0; top: 0; border-width: 1px 1px 0 0; } .gfx-br--tr::after { right: -3px; top: -3px; }
+.gfx-br--bl { left: 0; bottom: 0; border-width: 0 0 1px 1px; } .gfx-br--bl::after { left: -3px; bottom: -3px; }
+.gfx-br--br { right: 0; bottom: 0; border-width: 0 1px 1px 0; } .gfx-br--br::after { right: -3px; bottom: -3px; }
+
+/* orbit rings */
+.gfx-orbit { display: block; aspect-ratio: 1; fill: none; stroke: var(--hud); stroke-width: 1; overflow: visible; pointer-events: none; }
+.gfx-orbit ellipse { vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; transform: rotate(var(--rot, 0deg)); }
+.gfx-orbit .is-dash { stroke-dasharray: 2 10; animation: gfx-orbit 80s linear infinite; }
+@keyframes gfx-orbit { from { transform: rotate(var(--rot, 0deg)); } to { transform: rotate(calc(var(--rot, 0deg) + 360deg)); } }
+
+/* giant ghost word */
+.gfx-ghost { display: block; font: 800 1em/0.8 var(--display); letter-spacing: -0.01em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px var(--hud); pointer-events: none; }
+.gfx-ghost--hatch { background: repeating-linear-gradient(-45deg, var(--hud) 0 1px, transparent 1px 8px); -webkit-background-clip: text; background-clip: text; }
+
+/* leader line: node, line, label + number */
+.gfx-lead { display: flex; align-items: center; gap: 10px; pointer-events: none; }
+.gfx-lead::before { content: ''; width: 8px; height: 8px; border: 2px solid var(--accent); background: var(--bg); flex: none; }
+.gfx-lead__line { width: var(--lead, clamp(60px, 9vw, 150px)); height: 1px; background: var(--ink); transform-origin: left; }
+.gfx-lead__label { display: grid; font: 700 11px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
+.gfx-lead__label b { color: var(--accent-ink); }
+.gfx-lead__label em { font: italic 800 26px/1 var(--display); letter-spacing: 0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* terminal log as texture */
+.gfx-log { display: grid; margin: 0; font: 700 10px/1.7 var(--mono); letter-spacing: 0.08em; color: var(--ink-3); white-space: pre; pointer-events: none; }
+
+/* hand-drawn trace */
+.gfx-sign { display: block; width: 140px; color: var(--ink-2); opacity: 0.8; pointer-events: none; }
+
+.perf-lite :is(.atmo__floor-in, .gfx-orbit .is-dash) { animation: none; }

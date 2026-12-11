@@ -14,7 +14,7 @@ import { asset } from '../utils/asset.js';
 import { t, L } from '../i18n/index.js';
 import { icons, insignia } from './icons.js';
 import { ctaButton } from './navigation.js';
-import { barcode, bits, contours, pixels, brackets } from './gfx.js';
+import { atmo, barcode, bits, pixels, brackets, orbit, ghost, leader, termlog, typeLog, scramble } from '../gfx/index.js';
 import { site } from '../data/content.js';
 import { divisions, divisionStats } from '../data/organization.js';
 import { follower, pauseOffscreen, still, OUT } from '../effects/motion.js';
@@ -41,12 +41,8 @@ export function heroSection(alt) {
   const set = `${A('castle-night-sm')} 760w, ${img} 1545w`;
   const shot = (cls) => html`<img class="obj__img ${cls}" alt="" data-src="${img}" data-srcset="${set}" sizes="(max-width: 900px) 92vw, 58vw">`;
   return html`<section class="hero" aria-labelledby="hero-title" style="--obj:url('${new URL(img, document.baseURI).href}')">
-    <div class="atmo" aria-hidden="true">
-      <div class="atmo__floor"><i class="atmo__floor-in"></i></div>
-      ${contours(18, 'tsa-hero')}
-      <i class="atmo__dots"></i><i class="atmo__fog"></i>
-    </div>
-    <div class="ghost" aria-hidden="true"><span>ETERNAL</span></div>
+    ${atmo('tsa-hero', { lines: 18 })}
+    ${ghost('ETERNAL', { cls: 'hero__ghost' })}
 
     <div class="container poster">
       <div class="poster__stamp" aria-hidden="true">
@@ -72,10 +68,10 @@ export function heroSection(alt) {
 
       <figure class="obj" role="img" aria-label="${alt}">
         <div class="obj__hud" aria-hidden="true">
-          <svg class="obj__orbit" viewBox="0 0 600 600"><ellipse cx="300" cy="300" rx="290" ry="120"/><ellipse cx="300" cy="300" rx="236" ry="236" class="is-dash"/><ellipse cx="300" cy="300" rx="170" ry="290"/></svg>
-          <pre class="obj__log">${LOG.join('\n')}</pre>
+          ${orbit({ cls: 'obj__orbit' })}
+          ${termlog(LOG, { cls: 'obj__log' })}
           <span class="obj__x obj__x--a">✕</span><span class="obj__x obj__x--b">✕</span>
-          <span class="obj__lead"><i class="obj__lead-line"></i><span class="obj__lead-label">HQ // <b>${t('home2.org.hqSub')}</b><em>1129.40</em></span></span>
+          ${leader({ label: html`HQ // <b>${t('home2.org.hqSub')}</b>`, value: '1129.40', cls: 'obj__lead' })}
           <span class="obj__px">${pixels('obj-a', 7)}</span>
         </div>
         <div class="obj__body" data-drift>
@@ -95,19 +91,6 @@ export function heroSection(alt) {
       </div>
     </div>
   </section>`;
-}
-
-/** Text that settles from random glyphs into its final value. Returns a stopper. */
-function scramble(node, ms = 640) {
-  const final = node.textContent; const pool = '0123456789ABCDEF#/';
-  const t0 = performance.now(); let raf = 0;
-  const step = (now) => {
-    const k = Math.min(1, (now - t0) / ms); const keep = Math.floor(final.length * k);
-    node.textContent = final.slice(0, keep) + [...final.slice(keep)].map((c) => (c === '-' || c === '·' ? c : pool[(Math.random() * pool.length) | 0])).join('');
-    if (k < 1) raf = requestAnimationFrame(step); else node.textContent = final;
-  };
-  raf = requestAnimationFrame(step);
-  return () => { cancelAnimationFrame(raf); node.textContent = final; };
 }
 
 export function mountHero(root) {
@@ -134,11 +117,11 @@ export function mountHero(root) {
     q('.poster__wipe').forEach((n) => n.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 560, easing: SNAP, fill: 'both', delay: 120 }));
     q('.poster__text > :not(.poster__title)').forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { ...o, duration: 420, delay: 300 + i * 70 }));
     q('.obj__body').forEach((n) => n.animate([{ opacity: 0, transform: 'translateX(40px) scale(0.98)' }, { opacity: 1, transform: 'none' }], { ...o, duration: 700, delay: 160 }));
-    q('.obj__lead-line, .id__bar, .poster__wide i').forEach((n, i) => n.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 520, easing: SNAP, fill: 'backwards', delay: 380 + i * 90 }));
-    q('.poster__stamp > *, .poster__id > *, .obj__log, .obj__lead-label, .obj__x, .gfx-br').forEach((n, i) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'steps(3)', fill: 'backwards', delay: 260 + i * 45 }));
+    q('.gfx-lead__line, .id__bar, .poster__wide i').forEach((n, i) => n.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 520, easing: SNAP, fill: 'backwards', delay: 380 + i * 90 }));
+    q('.poster__stamp > *, .poster__id > *, .gfx-lead__label, .obj__x, .gfx-br').forEach((n, i) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'steps(3)', fill: 'backwards', delay: 260 + i * 45 }));
     q('.dstrip__item').forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { ...o, duration: 380, delay: 520 + i * 70 }));
-    const code = hero.querySelector('[data-scramble]');
-    tm = setTimeout(() => { stopScramble = scramble(code); }, 420);
+    const stopLog = typeLog(hero.querySelector('.gfx-log'), { delay: 700 });
+    tm = setTimeout(() => { const stops = [...hero.querySelectorAll('[data-scramble]')].map((n) => scramble(n)); stopScramble = () => { stops.forEach((f) => f()); stopLog(); }; }, 420);
   }
   return () => { clearTimeout(tm); stopScramble?.(); off(); f.stop(); removeEventListener('pointermove', onMove); };
 }

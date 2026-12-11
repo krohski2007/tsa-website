@@ -5,20 +5,10 @@
 /* ---------- hero: GFX data-poster (STYLE-RULE 08/09/12) ---------- */
 .hero { position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column; min-height: max(100svh, 780px); padding-top: var(--topbar-h); }
 
-/* layer 1: atmosphere, soft */
-.atmo { position: absolute; inset: 0; z-index: -3; pointer-events: none; overflow: hidden; }
-.atmo__floor { position: absolute; left: -30%; right: -30%; bottom: 0; height: 62%; overflow: hidden; transform: perspective(700px) rotateX(64deg); transform-origin: 50% 100%; mask-image: linear-gradient(to top, #000 5%, transparent 80%); }
-.atmo__floor-in { position: absolute; left: 0; right: 0; top: -80px; bottom: 0; background-image: linear-gradient(var(--hud) 1px, transparent 1px), linear-gradient(90deg, var(--hud) 1px, transparent 1px); background-size: 80px 80px; opacity: 0.55; animation: atmo-floor 9s linear infinite; }
-@keyframes atmo-floor { to { transform: translateY(80px); } }
-.gfx-contour { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--hud); stroke-width: 1; opacity: 0.32; mask-image: radial-gradient(70% 70% at 70% 40%, #000, transparent); }
-.gfx-contour path { vector-effect: non-scaling-stroke; }
-.atmo__dots { position: absolute; right: 0; top: 0; width: 46%; height: 70%; background: radial-gradient(circle, var(--ink-3) 1px, transparent 1.5px) 0 0 / 18px 18px; opacity: 0.4; mask-image: linear-gradient(225deg, #000, transparent 70%); }
-.atmo__fog { position: absolute; inset: 0; background: radial-gradient(40% 50% at 66% 46%, color-mix(in srgb, var(--fog) 90%, transparent), transparent 70%), radial-gradient(50% 40% at 10% 100%, color-mix(in srgb, var(--fog) 70%, transparent), transparent); }
+/* layer 1 (atmosphere) comes from the GFX kit: .atmo in gfx.css */
 
-/* giant ghost word, hatched outline, cropped by the edge */
-.ghost { position: absolute; left: -1.5vw; top: 30%; z-index: -2; pointer-events: none; white-space: nowrap; }
-.ghost span { display: block; font: 800 clamp(220px, 31vw, 560px)/0.8 var(--display); letter-spacing: -0.01em; color: transparent; -webkit-text-stroke: 1px var(--hud);
-  background: repeating-linear-gradient(-45deg, var(--hud) 0 1px, transparent 1px 8px); -webkit-background-clip: text; background-clip: text; opacity: 0.6; }
+/* giant ghost word behind everything, cropped by the edge */
+.hero__ghost { position: absolute; left: -1.5vw; top: 30%; z-index: -2; font-size: clamp(220px, 31vw, 560px); opacity: 0.6; }
 
 /* the poster grid */
 .poster { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: clamp(24px, 3vw, 48px); padding-block: 22px 26px; }
@@ -27,7 +17,7 @@
 .stamp__code { position: relative; padding-left: 16px; font: 800 26px/1 var(--display); letter-spacing: 0.02em; }
 .stamp__corner { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-left: 2px solid currentColor; border-top: 2px solid currentColor; }
 .stamp__coord { padding-left: 16px; font: 700 12px/1.4 var(--mono); letter-spacing: 0.08em; }
-.stamp__bar { margin: 4px 0 0 16px; color: var(--ink); } .gfx-bar { display: block; width: 150px; height: 30px; }
+.stamp__bar { margin: 4px 0 0 16px; color: var(--ink); }
 .stamp__bits { padding-left: 16px; font: 700 11px/1 var(--mono); letter-spacing: 0.12em; color: var(--ink-2); }
 
 .poster__id { grid-area: 1 / 2; justify-self: end; display: grid; justify-items: end; gap: 6px; z-index: 2; text-align: right; }
@@ -62,27 +52,11 @@
 
 /* layer 3: flat HUD around the object */
 .obj__hud { position: absolute; inset: 0; pointer-events: none; color: var(--ink-2); }
-.obj__orbit { position: absolute; left: 50%; top: 50%; width: 92%; translate: -50% -50%; aspect-ratio: 1; fill: none; stroke: var(--hud); stroke-width: 1; overflow: visible; }
-.obj__orbit ellipse { vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; }
-.obj__orbit ellipse:first-child { transform: rotate(-24deg); } .obj__orbit ellipse:last-child { transform: rotate(32deg); }
-.obj__orbit .is-dash { stroke-dasharray: 2 10; animation: orbit 80s linear infinite; }
-@keyframes orbit { to { transform: rotate(360deg); } }
-.obj__log { position: absolute; left: 14%; bottom: 4%; margin: 0; font: 700 10px/1.7 var(--mono); letter-spacing: 0.08em; color: var(--ink-3); opacity: 0.85; }
+.obj__orbit { position: absolute; left: 50%; top: 50%; width: 92%; translate: -50% -50%; }
+.obj__log { position: absolute; left: 14%; bottom: 4%; opacity: 0.85; }
 .obj__x { position: absolute; font: 400 14px/1 var(--mono); color: var(--ink-2); } .obj__x--a { left: 14%; top: 18%; } .obj__x--b { right: 8%; bottom: 22%; }
-.obj__lead { position: absolute; left: 58%; top: 16%; display: flex; align-items: center; gap: 10px; }
-.obj__lead::before { content: ''; width: 8px; height: 8px; border: 2px solid var(--accent); background: var(--bg); flex: none; }
-.obj__lead-line { order: 0; width: clamp(60px, 9vw, 150px); height: 1px; background: var(--ink); transform-origin: left; }
-.obj__lead-label { display: grid; font: 700 11px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
-.obj__lead-label b { color: var(--accent-ink); } .obj__lead-label em { font: italic 800 26px/1 var(--display); letter-spacing: 0.02em; color: var(--ink); }
+.obj__lead { position: absolute; left: 58%; top: 16%; }
 .obj__px { position: absolute; right: 2%; top: 8%; color: var(--ink); }
-/* corner brackets with node squares */
-.gfx-br { position: absolute; width: 18px; height: 18px; border: 0 solid var(--ink); pointer-events: none; }
-.gfx-br::after { content: ''; position: absolute; width: 5px; height: 5px; background: var(--ink); }
-.gfx-br--tl { left: 0; top: 0; border-width: 1px 0 0 1px; } .gfx-br--tl::after { left: -3px; top: -3px; }
-.gfx-br--tr { right: 0; top: 0; border-width: 1px 1px 0 0; } .gfx-br--tr::after { right: -3px; top: -3px; }
-.gfx-br--bl { left: 0; bottom: 0; border-width: 0 0 1px 1px; } .gfx-br--bl::after { left: -3px; bottom: -3px; }
-.gfx-br--br { right: 0; bottom: 0; border-width: 0 1px 1px 0; } .gfx-br--br::after { right: -3px; bottom: -3px; }
-
 /* wide-tracked tagline with a long arrow */
 .poster__wide { grid-area: 3 / 1 / 4 / 3; display: flex; align-items: center; gap: 18px; margin-top: 18px; font: 700 12px/1 var(--mono); text-transform: uppercase; color: var(--ink-2); }
 .poster__wide span { letter-spacing: 0.5em; white-space: nowrap; }
@@ -116,16 +90,16 @@
   .poster__stamp, .poster__id, .poster__text, .obj, .poster__wide { grid-area: auto; }
   .poster__id { justify-self: start; justify-items: start; text-align: left; order: 3; margin-top: 8px; }
   .poster__text { order: 1; } .obj { order: 2; margin: 0 -4%; min-height: 0; aspect-ratio: 1766 / 1200; } .poster__wide { order: 4; }
-  .ghost { top: 46%; }
+  .hero__ghost { top: 46%; }
   .dstrip__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dstrip__item { border-top: 1px solid var(--panel-line); }
 }
 @media (max-width: 640px) {
-  .poster__stamp, .id__strip { display: none; } .obj__log, .obj__lead-label em { display: none; }
+  .poster__stamp, .id__strip { display: none; } .obj__log, .obj__lead .gfx-lead__label em { display: none; }
   .id__num { font-size: 46px; }
   .poster__title { font-size: clamp(110px, 36vw, 160px); }
   .poster__ctas { display: grid; width: 100%; }
   .poster__wide span { letter-spacing: 0.24em; white-space: normal; }
-  .ghost span { font-size: 58vw; }
+  .hero__ghost { font-size: 58vw; }
   .obj__lead { left: 50%; top: 6%; }
   .dstrip__item a { grid-template-columns: 1fr; padding: 16px 12px 18px; row-gap: 4px; }
   .dstrip__mark { grid-row: auto; width: 34px; height: 40px; }

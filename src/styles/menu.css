@@ -60,10 +60,7 @@
   border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line-2); }
 .mside__blade i { position: absolute; left: 6%; right: 0; top: calc(100% + 10px); border-top: 1px dashed var(--ink-2); }
 .mside__blade-label { position: absolute; left: 2%; top: 74%; transform: rotate(-34deg); transform-origin: 0 50%; font: 700 10px/1 var(--mono); letter-spacing: 0.22em; color: var(--ink-2); white-space: nowrap; }
-.mside__orbit { position: absolute; left: 50%; top: 50%; width: 112%; aspect-ratio: 1; translate: -50% -50%; fill: none; stroke: var(--hud); stroke-width: 1; overflow: visible; }
-.mside__orbit ellipse { vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; }
-.mside__orbit ellipse:first-child { transform: rotate(-34deg); } .mside__orbit ellipse:nth-child(2) { transform: rotate(-34deg); }
-.mside__orbit .is-dash { stroke-dasharray: 2 10; animation: orbit 80s linear infinite; }
+.mside__orbit { position: absolute; left: 50%; top: 50%; width: 112%; translate: -50% -50%; }
 .mside__ghost { position: absolute; right: -2%; bottom: 4%; font: 800 clamp(80px, 9vw, 156px)/0.8 var(--display); letter-spacing: 0.01em; color: transparent; -webkit-text-stroke: 1px var(--hud); white-space: nowrap; }
 .mcard { position: absolute; left: 10%; top: 50%; width: min(340px, 82%); translate: 0 -50%; display: grid; gap: 8px; padding: 24px 24px 20px; background: var(--surface); box-shadow: var(--shadow); }
 .mcard__strip { display: flex; align-items: center; gap: 10px; font: 700 10.5px/1 var(--mono); letter-spacing: 0.14em; color: var(--ink-2); }
@@ -75,7 +72,7 @@
 .mcard__bar { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line-2); color: var(--ink); font: 700 10px/1 var(--mono); letter-spacing: 0.12em; }
 .mcard__bar .gfx-bar { width: 96px; height: 18px; } .mcard__bar span { color: var(--ink-3); }
 .mside__px { position: absolute; right: 2%; top: 4%; color: var(--ink); }
-.mside__sign { position: absolute; right: 4%; bottom: 0; width: 140px; color: var(--ink-2); opacity: 0.8; }
+.mside__sign { position: absolute; right: 4%; bottom: 0; }
 
 .mpanel__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px 22px; border-top: 1px solid var(--line-2); }
 .mpanel__who, .mpanel__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }

@@ -17,7 +17,7 @@ import { burstAt } from '../effects/burst.js';
 import { openLogin } from './login-modal.js';
 import { logout } from '../services/auth.js';
 import { initials } from '../utils/format.js';
-import { barcode, bits, contours, pixels, brackets } from './gfx.js';
+import { atmo, barcode, bits, pixels, brackets, orbit, scribble } from '../gfx/index.js';
 
 let current = 'home';
 let menuEl, topbarEl, untrap, opener;
@@ -98,14 +98,13 @@ const GLYPH = [
 ];
 const ring = (i) => raw(`<svg class="mitem__ring" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="14" stroke-dasharray="2 3" opacity=".6"/>${GLYPH[i % GLYPH.length]}</svg>`);
 const chev = raw('<svg class="mitem__chev" viewBox="0 0 54 20" fill="currentColor" aria-hidden="true"><path d="M10 0h8L8 10l10 10h-8L0 10z"/><path d="M28 0h8L26 10l10 10h-8L18 10z"/><path d="M46 0h8L44 10l10 10h-8L36 10z"/></svg>');
-const SCRIBBLE = raw('<svg class="mside__sign" viewBox="0 0 160 60" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 44c10-20 18-34 22-30s-10 30-4 32 16-28 22-26-4 22 2 22 10-14 16-14 2 10 8 10 14-18 22-18"/><path d="M98 30c6 2 4 18 10 16s8-26 16-24 0 20 8 20 14-6 18-10"/><path d="M40 52c30-4 70-6 110-4"/></svg>');
 
 function side(active) {
   const it = nav[active] || nav[0];
   return html`<div class="mside" aria-hidden="true">
     <i class="mside__blade"><i></i></i>
     <span class="mside__blade-label">TSA // SECTOR INDEX ${'—'.repeat(4)} ${nav.length} ENTRIES</span>
-    <svg class="mside__orbit" viewBox="0 0 600 600"><ellipse cx="300" cy="300" rx="120" ry="286"/><ellipse cx="300" cy="300" rx="70" ry="250"/><ellipse cx="300" cy="300" rx="200" ry="200" class="is-dash"/></svg>
+    ${orbit({ rings: [[120, 286, -34], [70, 250, -34], [200, 200, 0, true]], cls: 'mside__orbit' })}
     <span class="mside__ghost" data-mghost>${it.code}</span>
     <div class="mcard">
       ${brackets()}
@@ -116,7 +115,7 @@ function side(active) {
       <span class="mcard__bar">${barcode('TSA-MENU', { h: 18, bars: 40 })}<span>${bits('menu', 12)}</span></span>
     </div>
     <span class="mside__px">${pixels('menu-b', 6)}</span>
-    ${SCRIBBLE}
+    ${scribble(0, { cls: 'mside__sign' })}
   </div>`;
 }
 
@@ -126,7 +125,7 @@ function renderMenu() {
   const at = Math.max(0, nav.findIndex(isActive));
   menuEl.innerHTML = String(html`
     <div class="mpanel" role="dialog" aria-modal="true" aria-label="${t('nav.siteMenu')}" id="site-menu">
-      <div class="mpanel__bg" data-close-menu aria-hidden="true"><div class="atmo"><div class="atmo__floor"><i class="atmo__floor-in"></i></div>${contours(14, 'tsa-menu')}<i class="atmo__dots"></i><i class="atmo__fog"></i></div></div>
+      <div class="mpanel__bg" data-close-menu aria-hidden="true">${atmo('tsa-menu', { lines: 14 })}</div>
       <div class="mpanel__bar container">
         <a class="menu__brand" href="#/" aria-label="${t('nav.homeAria')}">${insignia({ cls: 'menu__insignia', title: '' })}<span>${site.name}</span><span class="menu__brand-code" aria-hidden="true">// INDEX</span></a>
         <button class="menu__close" type="button" data-close-menu><span class="menu__close-x" aria-hidden="true"></span><span>${t('nav.close')}</span><kbd aria-hidden="true">Esc</kbd><span class="sr-only">${t('nav.closeMenu')}</span></button>

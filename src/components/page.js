@@ -30,8 +30,8 @@ export function shell({ num = '', eyebrow, title, lead = '', sections = [], cls 
 }
 
 /** A numbered section inside the console. */
-export const sec = (id, n, label, inner, cls = '') => html`<section class="cxs ${cls}" id="sec-${id}" data-sec="${id}">
-  <h2 class="cxs__h"><span class="cxs__n">${String(n).padStart(2, '0')}</span><span>${label}</span><i aria-hidden="true"></i></h2>
+export const sec = (id, n, label, inner, cls = '') => html`<section class="cxs ${cls}" id="sec-${id}" data-sec="${id}" aria-labelledby="sec-${id}-h">
+  <h2 class="cxs__h" id="sec-${id}-h"><span class="cxs__n">${String(n).padStart(2, '0')}</span><span>${label}</span><i aria-hidden="true"></i></h2>
   ${inner}
 </section>`;
 

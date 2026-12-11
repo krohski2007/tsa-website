@@ -9,6 +9,7 @@ import { probePerformance } from './state/perf.js';
 import { initLockedHover } from './effects/locked.js';
 import { initNavigation, bindCTA } from './components/navigation.js';
 import { initFooter } from './components/footer.js';
+import { initHud } from './components/hud-frame.js';
 import { initDemoPanel } from './components/demo-panel.js'; // DEMO — remove with backend
 import { startRouter } from './router.js';
 import { effectsOn } from './state/prefs.js';
@@ -18,6 +19,7 @@ document.documentElement.classList.add('js');
 
 const nav = initNavigation();
 initFooter();
+const hud = initHud();
 initDemoPanel(); // DEMO — remove with backend
 bindCTA();
 initSprites();
@@ -25,5 +27,5 @@ initClickPrism();
 initLockedHover();
 applyStatic();
 
-startRouter({ onRoute: () => nav.refreshBar() });
+startRouter({ onRoute: (id) => { nav.refreshBar(); hud.route(id); } });
 probePerformance();
