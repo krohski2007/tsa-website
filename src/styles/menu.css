@@ -14,8 +14,8 @@
 .menu__close-x { position: relative; width: 16px; height: 16px; } .menu__close-x::before, .menu__close-x::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; background: currentColor; rotate: 45deg; } .menu__close-x::after { rotate: -45deg; }
 .menu__close:hover { color: var(--accent-ink); }
 
-.mpanel__body { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: 24px; padding-block: 14px 20px; overflow: clip; }
-.mpanel__nav { position: relative; z-index: 1; padding-left: var(--pl); min-width: 0; }
+.mpanel__body { position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 24px; padding-block: 14px 20px; overflow: clip; }
+.mpanel__nav { position: relative; z-index: 1; padding-left: var(--pl); min-width: 0; clip-path: inset(-40px -64px -40px -100vw); } /* leaders end in the gap before the card */
 .mpanel__title { margin-bottom: 14px; color: var(--ink-3); }
 
 /* the stepped bars: each one runs in from the left edge, shorter than the one above */
@@ -54,35 +54,42 @@
 .mitem.is-locked .mitem__name { opacity: 0.75; }
 
 /* side: sector dial, ghost code and the info card (decoration) */
-.mside { position: relative; z-index: 0; align-self: stretch; min-height: 420px; margin-right: var(--pl); pointer-events: none; }
-.mdial { position: absolute; right: 0; top: 46%; height: min(560px, 86%); width: auto; translate: 0 -50%; overflow: visible; stroke-width: 1; }
+/* Fixed zones, so nothing overlaps at any width: the card at the left (after the space the
+   pointed bar and its diamond swing into), the dial centred on the card's right edge so all its
+   sectors show, the ghost word in its own band at the bottom. The dial drops out when it can't fit. */
+.mside { position: relative; z-index: 0; align-self: stretch; min-height: 420px; margin-right: var(--pl); pointer-events: none; container-type: size;
+  --x0: 48px; --cw: min(300px, 100cqw - var(--x0)); --cy: calc(50% - 44px);
+  --dh: min(540px, 100cqh - 200px, (100cqw - var(--x0) - var(--cw) - 12px) * 2.1); }
+.mdial { position: absolute; left: calc(var(--x0) + var(--cw) - var(--dh) * 0.093); top: var(--cy); height: var(--dh); width: auto; translate: 0 -50%; overflow: visible; stroke-width: 1; }
+@container (max-width: 560px) { .mcard, .mdial { --cw: 252px; } .mcard { padding: 18px 18px 16px; } .mcard__glyph { width: 56px; height: 56px; } }
+@container (max-width: 440px) { .mdial { display: none; } }
 .mdial__faint { stroke: var(--hud); } .mdial__tick { stroke: var(--hud); } .mdial__cross { stroke: var(--line-2); }
 .mdial__seg { stroke: var(--hud); stroke-width: 10; }
-.mdial__num { fill: var(--ink-3); stroke: none; font: 700 11px var(--mono); letter-spacing: 0.08em; text-anchor: middle; dominant-baseline: central; }
+.mdial__num { fill: var(--ink-3); stroke: none; font: 700 15px var(--mono); letter-spacing: 0.08em; text-anchor: middle; dominant-baseline: central; }
 .mdial__core { fill: var(--ink); } .mdial__here { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
 .mdial__arm { transform-box: view-box; transform-origin: 0 0; transform: rotate(calc(var(--a, 0) * 22.5deg)); transition: transform 460ms cubic-bezier(0.16, 1, 0.3, 1); }
 .mdial__hit { stroke: var(--accent); stroke-width: 14; } .mdial__needle { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
 @media (prefers-reduced-motion: reduce) { .mdial__arm { transition: none; } }
-.mside__ghost { position: absolute; right: -2%; bottom: 4%; font: 800 clamp(80px, 9vw, 156px)/0.8 var(--display); letter-spacing: 0.01em; color: transparent; -webkit-text-stroke: 1px var(--hud); white-space: nowrap; }
-.mcard { position: absolute; left: 0; top: 50%; width: min(340px, 82%); translate: 0 -50%; display: grid; gap: 8px; padding: 24px 24px 20px; background: var(--surface); box-shadow: var(--shadow); }
+.mside__ghost { position: absolute; left: var(--x0); bottom: 6px; font: 800 clamp(56px, 16cqw, 104px)/0.8 var(--display); letter-spacing: 0.01em; color: transparent; -webkit-text-stroke: 1px var(--hud); white-space: nowrap; }
+.mcard { position: absolute; left: var(--x0); top: var(--cy); width: var(--cw); translate: 0 -50%; display: grid; gap: 8px; padding: 22px 22px 18px; background: var(--surface); box-shadow: var(--shadow); }
 .mcard__strip { display: flex; align-items: center; gap: 10px; font: 700 10.5px/1 var(--mono); letter-spacing: 0.14em; color: var(--ink-2); }
 .mcard__strip b { padding: 4px 7px; background: var(--accent); color: var(--on-accent); }
 .mcard__px { margin-left: auto; color: var(--ink); } .mcard__px .gfx-px { width: 12px; height: 12px; }
 .mcard__hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.mcard__glyph { width: 84px; height: 84px; margin-bottom: 4px; color: var(--tint); } .mcard__glyph svg { width: 100%; height: 100%; }
-.mcard__big { font: 800 clamp(96px, 9vw, 140px)/0.8 var(--display); letter-spacing: -0.02em; color: var(--ink); }
-.mcard__name { font: 800 28px/1 var(--display); text-transform: uppercase; }
+.mcard__glyph { width: 72px; height: 72px; margin-bottom: 4px; color: var(--tint); } .mcard__glyph svg { width: 100%; height: 100%; }
+.mcard__big { font: 800 clamp(84px, 8vw, 124px)/0.8 var(--display); letter-spacing: -0.02em; color: var(--ink); }
+.mcard__name { font: 800 26px/1 var(--display); text-transform: uppercase; }
 .mcard__desc { color: var(--ink-2); font-size: 14px; line-height: 1.45; min-height: 2.9em; }
 .mcard__bar { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line-2); color: var(--ink); font: 700 10px/1 var(--mono); letter-spacing: 0.12em; }
 .mcard__bar .gfx-bar { width: 96px; height: 18px; } .mcard__bar span { color: var(--ink-3); }
-.mside__px { position: absolute; right: 2%; top: 4%; color: var(--ink); }
-.mside__sign { position: absolute; right: 4%; bottom: 0; }
+.mside__px { position: absolute; right: 0; top: 0; color: var(--ink); }
+.mside__sign { position: absolute; right: 0; bottom: 0; }
 
 .mpanel__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px 22px; border-top: 1px solid var(--line-2); }
 .mpanel__who, .mpanel__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .mpanel__keys { display: inline-flex; gap: 8px; color: var(--ink-2); }
 
-@media (max-width: 1100px) { .mdial { display: none; } .mitem__code { display: none; } .mitem__text { grid-template-columns: minmax(0, 1fr); } .mitem::after { width: 80px; } }
+@media (max-width: 1100px) { .mitem__code { display: none; } .mitem__text { grid-template-columns: minmax(0, 1fr); } .mitem::after { width: 80px; } }
 @media (max-width: 900px), (max-height: 560px) {
   .mpanel__body { grid-template-columns: minmax(0, 1fr); align-items: start; padding-top: 10px; }
   .mside, .mitem::after, .mpanel__keys { display: none; }
