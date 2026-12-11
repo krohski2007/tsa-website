@@ -14,15 +14,16 @@ export const site = {
 };
 
 /** Navigation (v8): the eight sections agreed for the rebuild. Order = board number in the menu. */
+/** code: a Latin sector name, shown only as decoration (aria-hidden) beside the real label. */
 export const nav = [
-  { id: 'home', num: '01', key: 'nav.home', descKey: 'nav.homeDesc', href: '#/' },
-  { id: 'world', num: '02', key: 'nav.world', descKey: 'nav.worldDesc', href: '#/world' },
-  { id: 'organization', num: '03', key: 'nav.organization', descKey: 'nav.organizationDesc', href: '#/organization' },
-  { id: 'divisions', num: '04', key: 'nav.divisions', descKey: 'nav.divisionsDesc', href: '#/divisions' },
-  { id: 'timeline', num: '05', key: 'nav.timeline', descKey: 'nav.timelineDesc', href: '#/timeline' },
-  { id: 'apply', num: '06', key: 'nav.apply', descKey: 'nav.applyDesc', href: '#/apply' },
-  { id: 'status', num: '07', key: 'nav.status', descKey: 'nav.statusDesc', href: '#/status' },
-  { id: 'profile', num: '08', key: 'nav.agentProfile', descKey: 'nav.agentProfileDesc', href: '#/profile', gated: true },
+  { id: 'home', num: '01', code: 'ATRIUM', key: 'nav.home', descKey: 'nav.homeDesc', href: '#/' },
+  { id: 'world', num: '02', code: 'MUNDUS', key: 'nav.world', descKey: 'nav.worldDesc', href: '#/world' },
+  { id: 'organization', num: '03', code: 'ORDO', key: 'nav.organization', descKey: 'nav.organizationDesc', href: '#/organization' },
+  { id: 'divisions', num: '04', code: 'LEGIONES', key: 'nav.divisions', descKey: 'nav.divisionsDesc', href: '#/divisions' },
+  { id: 'timeline', num: '05', code: 'CHRONICA', key: 'nav.timeline', descKey: 'nav.timelineDesc', href: '#/timeline' },
+  { id: 'apply', num: '06', code: 'VOCATIO', key: 'nav.apply', descKey: 'nav.applyDesc', href: '#/apply' },
+  { id: 'status', num: '07', code: 'STATUS', key: 'nav.status', descKey: 'nav.statusDesc', href: '#/status' },
+  { id: 'profile', num: '08', code: 'DOSSIER', key: 'nav.agentProfile', descKey: 'nav.agentProfileDesc', href: '#/profile', gated: true },
 ];
 
 /**

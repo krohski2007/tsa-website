@@ -17,6 +17,7 @@ import { burstAt } from '../effects/burst.js';
 import { openLogin } from './login-modal.js';
 import { logout } from '../services/auth.js';
 import { initials } from '../utils/format.js';
+import { barcode, bits, contours, pixels, brackets } from './gfx.js';
 
 let current = 'home';
 let menuEl, topbarEl, untrap, opener;
@@ -78,18 +79,44 @@ const still = () => !effectsOn() || matchMedia('(prefers-reduced-motion: reduce)
 const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 /**
- * Menu (v10): a dossier selector and an index. Pointing at a section (hover or keyboard)
- * flips the slab to that section's number and name. The links are the plain list on the
- * right, so the slab is decoration and the menu works the same without it (and on phones).
+ * Menu (v11): a stepped index (STYLE-RULE: game menu + stepped infographic bars). Each section
+ * is a navy bar running in from the left edge, shorter than the one above, ending in a numbered
+ * diamond with a dotted leader. Pointing at a bar (hover or keyboard) lifts it and updates the
+ * side card: big number, name, description and the section's Latin code as a ghost word, all
+ * beside a diagonal blade and orbit rings. The links are the bars; the side is decoration,
+ * so the menu works the same without it (and on phones, where it is hidden).
  */
-function dial(active) {
+const GLYPH = [
+  '<path d="M20 11v18M11 20h18"/>',
+  '<path d="M20 11l9 9-9 9-9-9z"/>',
+  '<path d="M13 27L27 13M18 30L30 18"/>',
+  '<path d="M20 12l8 15H12z"/>',
+  '<path d="M20 12v8l6 4"/>',
+  '<path d="M12 20h14M21 15l5 5-5 5"/>',
+  '<circle cx="20" cy="20" r="4"/><path d="M20 10v4M20 26v4M10 20h4M26 20h4"/>',
+  '<rect x="14" y="14" width="12" height="12"/><path d="M14 20h12"/>',
+];
+const ring = (i) => raw(`<svg class="mitem__ring" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="14" stroke-dasharray="2 3" opacity=".6"/>${GLYPH[i % GLYPH.length]}</svg>`);
+const chev = raw('<svg class="mitem__chev" viewBox="0 0 54 20" fill="currentColor" aria-hidden="true"><path d="M10 0h8L8 10l10 10h-8L0 10z"/><path d="M28 0h8L26 10l10 10h-8L18 10z"/><path d="M46 0h8L44 10l10 10h-8L36 10z"/></svg>');
+const SCRIBBLE = raw('<svg class="mside__sign" viewBox="0 0 160 60" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 44c10-20 18-34 22-30s-10 30-4 32 16-28 22-26-4 22 2 22 10-14 16-14 2 10 8 10 14-18 22-18"/><path d="M98 30c6 2 4 18 10 16s8-26 16-24 0 20 8 20 14-6 18-10"/><path d="M40 52c30-4 70-6 110-4"/></svg>');
+
+function side(active) {
   const it = nav[active] || nav[0];
-  return html`<div class="mdial" aria-hidden="true">
-    <i class="hazard"></i>
-    <span class="mdial__code reg">TSA // <b data-mcode>${it.num}</b> // INDEX</span>
-    <span class="mdial__big" data-mbig>${it.num}</span>
-    <span class="mdial__name" data-mname>${t(it.key)}</span>
-    <span class="mdial__core">${insignia({ title: '', strokeWidth: 1.4 })}</span>
+  return html`<div class="mside" aria-hidden="true">
+    <i class="mside__blade"><i></i></i>
+    <span class="mside__blade-label">TSA // SECTOR INDEX ${'—'.repeat(4)} ${nav.length} ENTRIES</span>
+    <svg class="mside__orbit" viewBox="0 0 600 600"><ellipse cx="300" cy="300" rx="120" ry="286"/><ellipse cx="300" cy="300" rx="70" ry="250"/><ellipse cx="300" cy="300" rx="200" ry="200" class="is-dash"/></svg>
+    <span class="mside__ghost" data-mghost>${it.code}</span>
+    <div class="mcard">
+      ${brackets()}
+      <span class="mcard__strip"><span>// SECTOR</span><b data-mcode>${it.code}</b><span class="mcard__px">${pixels('menu', 4)}</span></span>
+      <span class="mcard__big" data-mbig>${it.num}</span>
+      <span class="mcard__name" data-mname>${t(it.key)}</span>
+      <span class="mcard__desc" data-mdesc>${t(it.descKey)}</span>
+      <span class="mcard__bar">${barcode('TSA-MENU', { h: 18, bars: 40 })}<span>${bits('menu', 12)}</span></span>
+    </div>
+    <span class="mside__px">${pixels('menu-b', 6)}</span>
+    ${SCRIBBLE}
   </div>`;
 }
 
@@ -99,44 +126,49 @@ function renderMenu() {
   const at = Math.max(0, nav.findIndex(isActive));
   menuEl.innerHTML = String(html`
     <div class="mpanel" role="dialog" aria-modal="true" aria-label="${t('nav.siteMenu')}" id="site-menu">
-      <div class="mpanel__bg" data-close-menu aria-hidden="true"></div>
+      <div class="mpanel__bg" data-close-menu aria-hidden="true"><div class="atmo"><div class="atmo__floor"><i class="atmo__floor-in"></i></div>${contours(14, 'tsa-menu')}<i class="atmo__dots"></i><i class="atmo__fog"></i></div></div>
       <div class="mpanel__bar container">
-        <a class="menu__brand" href="#/" aria-label="${t('nav.homeAria')}">${insignia({ cls: 'menu__insignia', title: '' })}<span>${site.name}</span></a>
+        <a class="menu__brand" href="#/" aria-label="${t('nav.homeAria')}">${insignia({ cls: 'menu__insignia', title: '' })}<span>${site.name}</span><span class="menu__brand-code" aria-hidden="true">// INDEX</span></a>
         <button class="menu__close" type="button" data-close-menu><span class="menu__close-x" aria-hidden="true"></span><span>${t('nav.close')}</span><kbd aria-hidden="true">Esc</kbd><span class="sr-only">${t('nav.closeMenu')}</span></button>
       </div>
-      <div class="mpanel__body container">
-        ${dial(at)}
-        <nav class="mpanel__nav" aria-label="${t('nav.primary')}"><p class="label mpanel__title">${t('p8.menu.title')}</p>
+      <div class="mpanel__body">
+        <nav class="mpanel__nav" aria-label="${t('nav.primary')}"><p class="label mpanel__title">${t('p8.menu.title')}<span aria-hidden="true"> // ${String(at + 1).padStart(2, '0')} / ${String(nav.length).padStart(2, '0')}</span></p>
           <ol class="mlist">${nav.map((n, i) => {
             const locked = n.gated && access.locked;
-            return html`<li class="mitem ${isActive(n) ? 'is-active' : ''}" style="--i:${i}"><a href="${n.href}" data-i="${i}" ${isActive(n) ? html`aria-current="page"` : ''}>
-              <span class="mitem__num">${n.num}</span><span class="mitem__name">${t(n.key)}${locked ? html`<span class="mitem__lock">${icons.lock}</span><span class="sr-only">${t('nav.locked')}</span>` : ''}</span>
-              <span class="mitem__desc">${locked ? t('nav.lockedDesc') : t(n.descKey)}</span></a></li>`;
+            return html`<li class="mitem ${isActive(n) ? 'is-active' : ''} ${locked ? 'is-locked' : ''}" style="--i:${i}"><a href="${n.href}" data-i="${i}" ${isActive(n) ? html`aria-current="page"` : ''}>
+              ${ring(i)}
+              <span class="mitem__text"><span class="mitem__code" aria-hidden="true">${n.code}</span><span class="mitem__name">${t(n.key)}${locked ? html`<span class="mitem__lock">${icons.lock}</span><span class="sr-only">${t('nav.locked')}</span>` : ''}</span>
+              <span class="mitem__desc">${locked ? t('nav.lockedDesc') : t(n.descKey)}</span></span>
+              ${chev}
+              <span class="mitem__num"><span>${n.num}</span></span></a></li>`;
           })}</ol>
         </nav>
+        ${side(at)}
       </div>
       <div class="mpanel__foot container">
         <div class="mpanel__who">${user
           ? html`<span class="identity identity--static">${avatar(user, false)}<span class="identity__name"><strong>${user.displayName}</strong><span>@${user.username}</span></span></span><button class="link" type="button" data-logout>${t('nav.logout')}</button>`
           : html`<button class="login-btn" type="button" data-login>${icons.discord}<span>${t('nav.loginDiscord')}</span></button>`}</div>
+        <span class="mpanel__keys" aria-hidden="true"><kbd>↑↓</kbd><kbd>↵</kbd><kbd>Esc</kbd></span>
         <div class="mpanel__tools"><button class="theme-btn" type="button" data-theme-toggle aria-label="${t('nav.theme')}" title="${t('nav.theme')}"><i></i></button>${langSwitch()}<button class="switch" type="button" role="switch" aria-checked="${String(effectsOn())}" data-fx><span class="switch__track" aria-hidden="true"></span><span>${t('nav.effects')}</span></button></div>
       </div>
     </div>`);
 }
 
-/** Flip the selector slab to item i. */
-let turn = 0; // kept: openMenu still resets it
+/** Point the side card at item i. */
 function point(i) {
-  const d = menuEl.querySelector('.mdial');
+  const d = menuEl.querySelector('.mside');
   const it = nav[i];
   if (!d || !it || d.dataset.at === String(i)) return;
   d.dataset.at = String(i);
-  d.querySelector('[data-mbig]').textContent = it.num;
-  d.querySelector('[data-mcode]').textContent = it.num;
-  d.querySelector('[data-mname]').textContent = t(it.key);
+  const set = (k, v) => { const n = d.querySelector(`[data-${k}]`); if (n) n.textContent = v; };
+  set('mbig', it.num); set('mcode', it.code); set('mname', t(it.key)); set('mghost', it.code);
+  const locked = it.gated && profileAccess().locked;
+  set('mdesc', locked ? t('nav.lockedDesc') : t(it.descKey));
   if (still()) return;
   d.querySelector('[data-mbig]').animate([{ transform: 'translateY(30%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: OUT });
-  d.querySelector('[data-mname]').animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 300, easing: 'cubic-bezier(0.7, 0, 0.2, 1)' });
+  d.querySelector('[data-mname]').animate([{ transform: 'translateX(-12px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: OUT });
+  d.querySelector('[data-mghost]').animate([{ transform: 'translateX(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: OUT });
 }
 
 let closing = null;
@@ -145,7 +177,6 @@ export function openMenu() {
   if (closing) { closing.cancel(); closing = null; }
   opener = document.activeElement;
   renderMenu();
-  turn = (Math.max(0, nav.findIndex(isActive)) / nav.length) * 360;
   void menuEl.offsetWidth;
   menuEl.classList.add('is-open');
   menuEl.removeAttribute('inert');
@@ -156,9 +187,10 @@ export function openMenu() {
   if (still()) return;
   burstAt(topbarEl.querySelector('.brand-trigger__insignia'), { size: 'sm' });
   const panel = menuEl.querySelector('.mpanel');
-  panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
-  menuEl.querySelector('.mdial')?.animate([{ transform: 'translateX(-40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: OUT });
-  menuEl.querySelectorAll('.mitem').forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateX(32px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: 40 + i * 30, easing: OUT, fill: 'backwards' }));
+  panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+  menuEl.querySelectorAll('.mitem').forEach((el, i) => el.animate([{ transform: 'translateX(-105%)' }, { transform: 'none' }], { duration: 460, delay: 30 + i * 40, easing: 'cubic-bezier(0.7, 0, 0.2, 1)', fill: 'backwards' }));
+  menuEl.querySelector('.mside__blade')?.animate([{ transform: 'rotate(-34deg) scaleX(0)' }, { transform: 'rotate(-34deg) scaleX(1)' }], { duration: 620, delay: 120, easing: 'cubic-bezier(0.7, 0, 0.2, 1)', fill: 'backwards' });
+  menuEl.querySelectorAll('.mcard, .mside__ghost, .mside__orbit, .mside__sign').forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 220 + i * 70, easing: OUT, fill: 'backwards' }));
 }
 
 export function closeMenu(restore = true) {
@@ -266,7 +298,7 @@ export function initNavigation() {
     const i = all.indexOf(document.activeElement);
     all[i < 0 ? 0 : (i + step + all.length) % all.length].focus({ preventScroll: true });
   });
-  // pointing at an entry swings the dial hand to it
+  // pointing at an entry updates the side card
   const aim = (e) => { const a = e.target.closest?.('.mitem a'); if (a && menuEl.contains(a)) point(Number(a.dataset.i)); };
   menuEl.addEventListener('pointerover', aim);
   menuEl.addEventListener('focusin', aim);
