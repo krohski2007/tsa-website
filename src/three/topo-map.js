@@ -85,7 +85,7 @@ void main() {
 const SHARD_F = /* glsl */`
 uniform vec2 uPoly[${POLY_N}];
 uniform vec3 uBase, uLine, uHot, uAccent, uBg;
-uniform float uGlow, uPulse, uDim, uFogNear, uFogFar, uHQ;
+uniform float uGlow, uPulse, uScan, uDim, uFogNear, uFogFar, uHQ;
 varying vec3 vPos; varying vec3 vW; varying vec3 vN; varying float vDepth; varying float vFade;
 float dist(float v) { float f = fract(v); return min(f, 1.0 - f) / max(fwidth(v), 1e-4); }
 float aaLine(float v, float w) { return 1.0 - smoothstep(w - 0.5, w + 0.5, dist(v)); }
@@ -103,32 +103,34 @@ void main() {
   if (!inside) discard;
   rim = 1.0 - smoothstep(0.0, 0.05, edge);
 #endif
-  vec3 n = normalize(vN);
-  float lam = clamp(dot(n, normalize(vec3(-0.45, 0.85, 0.35))), 0.0, 1.0);
+  // hologram: nothing is filled. Only light: contour lines, a faint dot lattice on the ground,
+  // strata on the cliffs, the cut rim, a scan band rising through, the radar pulse from HQ.
   float h = vPos.y * 9.0;
-  float minor = aaLine(h, 0.4), major = aaLine(h / 5.0, 1.0);
+  float minor = aaLine(h, 0.35), major = aaLine(h / 5.0, 0.9);
   // a sealed dimension: contours broken into dashes
   float dash = mix(1.0, step(0.42, fract((vPos.x - vPos.z) * 2.4)), uDim);
-  float lit = (minor * 0.55 + major) * dash;
+  float lit = (minor * 0.5 + major) * dash;
   float r = length(vW.xz);
   float ring = uPulse > 0.0 ? exp(-pow((r - uPulse) * 1.3, 2.0)) : 0.0;
-
-  vec3 col = uBase * (0.42 + 0.8 * lam);
+  float scan = exp(-pow((vW.y - uScan) * 2.2, 2.0));
+  float halo = exp(-dist(h) * 0.35) * uGlow * 0.32;
+  float a = lit * (1.0 - 0.45 * uDim) + halo * (1.0 - 0.6 * uDim) + ring * (minor * 0.9 + 0.06) + scan * (minor * 0.7 + 0.04);
 #ifdef WALL
-  col *= 0.7;
-#endif
-  vec3 lineCol = mix(uLine, uHot, clamp(major * 0.35 + ring * 0.7, 0.0, 1.0));
-  col = mix(col, lineCol, clamp(lit * (1.0 - 0.45 * uDim) + ring * minor * 0.8, 0.0, 1.0));
-  col += uLine * exp(-dist(h) * 0.3) * uGlow * 0.16 * (1.0 - 0.6 * uDim);
-  col = mix(col, uHot, rim * 0.9);
-#ifndef WALL
+  a *= 0.55 * vFade * vFade;
+#else
+  vec2 q = vPos.xz * 3.0; vec2 dq = abs(fract(q) - 0.5) / max(fwidth(q), vec2(1e-4));
+  a += (1.0 - smoothstep(0.7, 1.5, length(dq))) * 0.28;
+  a += rim * 0.95;
   // the site marker at the shard's heart: gold on HQ
   float d = length(vPos.xz);
   float sr = 1.0 - smoothstep(0.6, 1.8, abs(d - (uHQ > 0.5 ? 0.32 : 0.42)) / max(fwidth(d), 1e-4));
-  col = mix(col, uHQ > 0.5 ? uAccent : uLine, sr * 0.95);
 #endif
-  col = mix(col, uBg, smoothstep(uFogNear, uFogFar, vDepth));
-  gl_FragColor = vec4(col, vFade * (1.0 - 0.25 * uDim));
+  vec3 col = mix(uLine, uHot, clamp(major * 0.4 + rim * 0.8 + ring * 0.7 + scan * 0.4, 0.0, 1.0));
+#ifndef WALL
+  col = mix(col, uHQ > 0.5 ? uAccent : uHot, sr); a += sr;
+#endif
+  a *= (1.0 - smoothstep(uFogNear, uFogFar, vDepth)) * (1.0 - 0.3 * uDim);
+  gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
 }`;
 const LINK_V = /* glsl */`attribute float aT; varying float vT; void main() { vT = aT; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const LINK_F = /* glsl */`
@@ -208,7 +210,7 @@ export function createTopoMap(el, { tags = [], realms = [], still = () => false 
   grid.position.y = -4.2; grid.material.transparent = true; grid.material.opacity = 0.16; grid.material.fog = true;
   map.add(grid);
 
-  const pulse = { value: 0 };
+  const pulse = { value: 0 }; const scanY = { value: -9 };
   const shards = SHARDS.map((s, i) => {
     const realm = i === 0 ? null : realms[i - 1] || {};
     const ground = GROUND[s.g];
@@ -218,7 +220,7 @@ export function createTopoMap(el, { tags = [], realms = [], still = () => false 
     map.add(group);
     const uniforms = {
       uPoly: { value: poly }, uBase: { value: new THREE.Color() }, uLine: { value: new THREE.Color() }, uHot: { value: new THREE.Color() },
-      uAccent: { value: new THREE.Color() }, uBg: { value: new THREE.Color() }, uGlow: { value: 1 }, uPulse: pulse,
+      uAccent: { value: new THREE.Color() }, uBg: { value: new THREE.Color() }, uGlow: { value: 1 }, uPulse: pulse, uScan: scanY,
       uDim: { value: realm?.sealed ? 1 : 0 }, uFogNear: { value: 18 }, uFogFar: { value: 32 }, uHQ: { value: i === 0 ? 1 : 0 },
     };
     const SEG = lite ? 70 : 120; const size = s.R * 2.3;
@@ -226,12 +228,12 @@ export function createTopoMap(el, { tags = [], realms = [], still = () => false 
     const tp = top.attributes.position;
     for (let v = 0; v < tp.count; v++) tp.setY(v, ground(tp.getX(v), tp.getZ(v)));
     top.computeVertexNormals();
-    const topMat = new THREE.ShaderMaterial({ vertexShader: SHARD_V, fragmentShader: SHARD_F, uniforms, transparent: true });
-    const wallMat = new THREE.ShaderMaterial({ vertexShader: SHARD_V, fragmentShader: SHARD_F, uniforms, transparent: true, side: THREE.DoubleSide, defines: { WALL: '' } });
+    const topMat = new THREE.ShaderMaterial({ vertexShader: SHARD_V, fragmentShader: SHARD_F, uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    const wallMat = new THREE.ShaderMaterial({ vertexShader: SHARD_V, fragmentShader: SHARD_F, uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide, defines: { WALL: '' } });
     group.add(new THREE.Mesh(top, topMat), new THREE.Mesh(wallGeometry(poly, ground, i), wallMat));
     group.updateMatrix();
     const base = new THREE.Vector3(0, ground(0, 0), 0).applyMatrix4(group.matrix);
-    return { s, realm, uniforms, group, base };
+    return { s, realm, uniforms, group, base, mats: [topMat, wallMat] };
   });
 
   // rift links from HQ to each Division's shard, arcing over the void
@@ -284,6 +286,7 @@ export function createTopoMap(el, { tags = [], realms = [], still = () => false 
     };
     shards.forEach((sh) => {
       const u = sh.uniforms;
+      sh.mats.forEach((m) => { m.blending = day ? THREE.NormalBlending : THREE.AdditiveBlending; m.needsUpdate = true; });
       u.uBase.value.copy(base); u.uLine.value.copy(own(sh)); u.uHot.value.copy(ink); u.uAccent.value.copy(gold); u.uBg.value.copy(bg); u.uGlow.value = day ? 0 : 1;
     });
     const blend = day ? THREE.NormalBlending : THREE.AdditiveBlending;
@@ -306,11 +309,13 @@ export function createTopoMap(el, { tags = [], realms = [], still = () => false 
   });
   const draw = () => { renderer.render(scene, camera); place(); };
 
-  // a low, cinematic camera; pulled back on narrow stages so every shard stays in frame
+  // a low, cinematic camera, pulled back as far as the stage needs to hold every shard
+  const DIR = new THREE.Vector3(0, 9.2, 18.2); const BASE_D = DIR.length(); DIR.normalize();
   const frame = () => {
-    const narrow = w / h < 1.3;
-    camera.fov = narrow ? 40 : 31;
-    camera.position.set(0, narrow ? 13 : 10.5, narrow ? 23 : 21);
+    camera.fov = 31;
+    const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const d = Math.max(BASE_D, 7.6 / (half * (w / h)), 6.2 / half);
+    camera.position.copy(DIR).multiplyScalar(d);
     camera.lookAt(0, -0.2, 1.4);
     camera.updateProjectionMatrix();
   };
@@ -331,7 +336,7 @@ export function createTopoMap(el, { tags = [], realms = [], still = () => false 
   const start = () => {
     loop?.dispose(); loop = null;
     if (still() || document.documentElement.classList.contains('perf-lite')) {
-      map.rotation.set(0, BASE, 0); map.updateMatrixWorld(); pulse.value = 6; draw(); return;
+      map.rotation.set(0, BASE, 0); map.updateMatrixWorld(); pulse.value = 6; scanY.value = -9; draw(); return;
     }
     loop = createLoop(el, (t, dt) => {
       lx += (px - lx) * Math.min(1, dt * 2.5); ly += (py - ly) * Math.min(1, dt * 2.5);
@@ -341,6 +346,7 @@ export function createTopoMap(el, { tags = [], realms = [], still = () => false 
       map.updateMatrixWorld();
       const c = (t % 6) / 6; pulse.value = c < 0.85 ? (c / 0.85) * 14 : 0;
       links.forEach((l) => { l.mat.uniforms.uTime.value = t; });
+      scanY.value = -2.5 + ((t * 0.55) % 6);
       moteMat.uniforms.uTime.value = t;
       draw();
     }, { fps: 50 });
