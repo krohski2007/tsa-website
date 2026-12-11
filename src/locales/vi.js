@@ -177,7 +177,7 @@ export default {
     recruitQ: 'Muốn trở thành đặc vụ TSA?',
     recruitA: 'Tạo nhân vật của bạn cho vũ trụ ETERNAL MISSION.',
     yourApplication: 'Hồ sơ của bạn',
-    hqAlt: 'Trụ sở TSA: một toà thành trắng bồng bềnh giữa sương, với các tháp nhọn, vòm cung và chiếc đồng hồ ở trung tâm.',
+    hqAlt: 'Bản đồ địa hình của vùng trung gian: trụ sở TSA bị niêm phong ở cao nguyên trung tâm, các Division nằm trên những ngọn đồi xung quanh.',
     index: { label: 'Các phần của trang chủ', hq: 'Trụ sở', agency: 'Agency', personnel: 'Nhân sự chủ chốt', divisions: G.divisions, archive: 'Lưu trữ niêm phong', recruitment: 'Tuyển chọn' },
     agency: {
       title: 'Một tổ chức đứng ngoài dòng thời gian.',

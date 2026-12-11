@@ -1,11 +1,11 @@
 /**
  * Hero (v11): a GFX data-poster (STYLE-RULE ref 08/09/12), in three depth layers:
  *   1. atmosphere (soft): perspective grid floor, contour lines, dot grid, fog;
- *   2. one hero object (sharp): the headquarters, SEALED. A drawn silhouette of the citadel in
- *      total darkness with an offset outline of light; a thin gold ribbon runs across it and a
- *      seal is struck on the ribbon over the clock core, like a sealed letter;
+ *   2. one hero object (sharp): a 3D contour map of the Intermedia (three/topo-map.js), lines
+ *      only. The sealed headquarters on the central plateau, the Divisions on the hills around
+ *      it, each with a pin and an HTML tag that follows it;
  *   3. flat HUD (aria-hidden): registry code in brackets, barcode, coordinates, a terminal log,
- *      a redacted leader line, corner brackets. The log ends in ACCESS // DENIED.
+ *      corner brackets. The log ends in ACCESS // DENIED.
  * Real content (title, mission, actions, the four Divisions) sits on flat, readable ground.
  * Motion: a one-time boot (lines extend, code scrambles, object uncovers) and a small pointer
  * parallax. Transforms and opacity only; nothing runs with effects off or reduced motion.
@@ -14,7 +14,7 @@ import { html, raw } from '../utils/dom.js';
 import { t, L } from '../i18n/index.js';
 import { icons, insignia } from './icons.js';
 import { ctaButton } from './navigation.js';
-import { atmo, barcode, bits, pixels, brackets, leader, termlog, typeLog, scramble } from '../gfx/index.js';
+import { atmo, barcode, bits, pixels, brackets, termlog, typeLog, scramble } from '../gfx/index.js';
 import { site } from '../data/content.js';
 import { divisions, divisionStats } from '../data/organization.js';
 import { follower, pauseOffscreen, still, OUT } from '../effects/motion.js';
@@ -25,15 +25,14 @@ const LOG = ['C:\\TSA> HANDSHAKE NODE_00', '[SYS] CLEARANCE LEVEL ...... INSUFFI
 /** The seal: a ring of Latin around the TSA insignia (unchanged), struck over the clock core. */
 const SEAL_TXT = 'SIGILLUM TEMPORIS · ACCESSUS NEGATUR · NODE 00 · ';
 const sealRing = raw(`<svg class="seal__ring" viewBox="-100 -100 200 200" fill="none"><defs><path id="seal-path" d="M0 -78a78 78 0 1 1 0 156a78 78 0 1 1 0 -156"/></defs><circle r="96"/><circle r="90" stroke-dasharray="1 4"/><circle r="66"/><text><textPath href="#seal-path" textLength="486">${SEAL_TXT.repeat(2).trim()}</textPath></text></svg>`);
-/** The citadel, drawn (symmetric, crisp edges): clock tower, spires, hall, floating rock. */
-const CITADEL = 'M300 0L292 64L284 64L284 104L250 112L250 214L232 214L232 132L216 52L200 132L200 236L166 236L166 196L148 128L130 196L130 268L102 268L102 252L88 252L88 282L72 282L72 360L112 378L134 408L172 424L192 452L240 468L262 498L300 520L338 498L360 468L408 452L428 424L466 408L488 378L528 360L528 282L512 282L512 252L498 252L498 268L470 268L470 196L452 128L434 196L434 236L400 236L400 132L384 52L368 132L368 214L350 214L350 112L316 104L316 64L308 64Z';
-const citadel = raw(`<svg class="obj__citadel" viewBox="-20 -20 640 560" fill="none">
-  <defs><pattern id="cit-scan" width="8" height="5" patternUnits="userSpaceOnUse"><path d="M0 4.5h8"/></pattern><clipPath id="cit-clip"><path d="${CITADEL}"/></clipPath></defs>
-  <path class="cit__edge" d="${CITADEL}" transform="translate(-5 -4)"/>
-  <path class="cit__mass" d="${CITADEL}"/>
-  <g clip-path="url(#cit-clip)"><rect class="cit__scan" x="0" y="0" width="600" height="520" fill="url(#cit-scan)"/><path class="cit__line" d="M60 282H540M60 360H540M250 214H350M112 392H488M150 418H450M196 446H404M244 474H356"/><path class="cit__win" d="M96 298v34M118 298v34M140 298v34M162 298v34M184 298v34M206 298v34M228 298v34M250 298v34M338 298v34M360 298v34M382 298v34M404 298v34M426 298v34M448 298v34M470 298v34M492 298v34M216 148v52M148 206v40M384 148v52M452 206v40M292 236v36M308 236v36"/></g>
-</svg>`);
 let played = false;
+
+/** Map tags, one per site in topo-map SITES order: HQ first, then the Divisions. */
+function tags() {
+  const hq = html`<span class="topo__tag topo__tag--hq"><span class="topo__seal">${sealRing}${insignia({ cls: 'seal__mark', title: '' })}</span><span class="topo__txt"><b>HQ // NODE_00</b><em>&lt;${t('p8.hero.seal')}&gt;</em></span></span>`;
+  const div = (d, i) => html`<span class="topo__tag ${d.sealed ? 'is-sealed' : ''}" style="--div:${d.accent}"><i class="topo__dot"></i><span class="topo__txt"><b>0${i + 1}<span> // ${d.name}</span></b><em>${d.sealed ? html`<i class="topo__redact"></i>` : (d.specialization ? L(d.specialization) : '')}</em></span></span>`;
+  return html`${hq}${divisions.slice(0, 4).map(div)}`;
+}
 
 function unit(d, i) {
   const s = divisionStats(d.id);
@@ -76,13 +75,9 @@ export function heroSection(alt) {
         <div class="obj__hud" aria-hidden="true">
           ${termlog(LOG, { cls: 'obj__log' })}
           <span class="obj__x obj__x--a">✕</span><span class="obj__x obj__x--b">✕</span>
-          ${leader({ label: html`HQ // <i class="obj__redact"></i>`, value: 'CLASSIFIED', cls: 'obj__lead' })}
           <span class="obj__px">${pixels('obj-a', 7)}</span>
         </div>
-        <div class="obj__body" data-drift>
-          ${citadel}
-          <span class="obj__ribbon"><i></i><span>${t('p8.hero.seal')} // 00</span></span>
-          <span class="obj__seal">${sealRing}${insignia({ cls: 'seal__mark', title: '' })}</span>
+        <div class="obj__body topo" data-topo><div class="topo__tags" aria-hidden="true">${tags()}</div>
         </div>
         ${brackets()}
       </figure>
@@ -103,11 +98,9 @@ export function mountHero(root) {
   const hero = root.querySelector('.hero');
   if (!hero) return () => {};
 
-  const body = hero.querySelector('[data-drift]');
   const hud = hero.querySelector('.obj__hud');
   const off = pauseOffscreen([hero]);
   const f = follower((x, y) => {
-    body.style.transform = `translate(${(x * -16).toFixed(1)}px, ${(y * -10).toFixed(1)}px)`;
     hud.style.transform = `translate(${(x * 8).toFixed(1)}px, ${(y * 5).toFixed(1)}px)`;
   }, { speed: 4 });
   const onMove = (e) => { if (!still() && scrollY < innerHeight) f.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5); };
@@ -122,13 +115,21 @@ export function mountHero(root) {
     q('.poster__wipe').forEach((n) => n.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 560, easing: SNAP, fill: 'both', delay: 120 }));
     q('.poster__text > :not(.poster__title)').forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { ...o, duration: 420, delay: 300 + i * 70 }));
     q('.obj__body').forEach((n) => n.animate([{ opacity: 0, transform: 'translateX(40px) scale(0.98)' }, { opacity: 1, transform: 'none' }], { ...o, duration: 700, delay: 160 }));
-    q('.obj__ribbon i').forEach((n) => n.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 620, easing: SNAP, fill: 'backwards', delay: 760 }));
-    q('.obj__seal').forEach((n) => n.animate([{ opacity: 0, transform: 'scale(1.6)' }, { opacity: 1, transform: 'scale(0.94)', offset: 0.7 }, { opacity: 1, transform: 'none' }], { duration: 420, easing: SNAP, fill: 'backwards', delay: 1040 }));
+    q('.topo__tag').forEach((n, i) => n.firstElementChild.animate([{ opacity: 0, transform: 'scale(1.4)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: SNAP, fill: 'backwards', delay: 900 + i * 110 }));
+    q('.topo__txt').forEach((n, i) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'steps(3)', fill: 'backwards', delay: 980 + i * 110 }));
     q('.gfx-lead__line, .id__bar, .poster__wide i').forEach((n, i) => n.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 520, easing: SNAP, fill: 'backwards', delay: 380 + i * 90 }));
     q('.poster__stamp > *, .poster__id > *, .gfx-lead__label, .obj__x, .gfx-br').forEach((n, i) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'steps(3)', fill: 'backwards', delay: 260 + i * 45 }));
     q('.dstrip__item').forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { ...o, duration: 380, delay: 520 + i * 70 }));
     const stopLog = typeLog(hero.querySelector('.gfx-log'), { delay: 700 });
     tm = setTimeout(() => { const stops = [...hero.querySelectorAll('[data-scramble]')].map((n) => scramble(n)); stopScramble = () => { stops.forEach((f) => f()); stopLog(); }; }, 420);
   }
-  return () => { clearTimeout(tm); stopScramble?.(); off(); f.stop(); removeEventListener('pointermove', onMove); };
+  // the map loads with Three.js, after the text; the tags are already in place
+  let map = null; let gone = false;
+  const stage = hero.querySelector('[data-topo]');
+  import('../three/topo-map.js').then(({ createTopoMap }) => {
+    if (gone) return;
+    map = createTopoMap(stage, { tags: [...stage.querySelectorAll('.topo__tag')], still });
+    stage.classList.add('is-ready');
+  }).catch(() => {});
+  return () => { gone = true; map?.dispose(); clearTimeout(tm); stopScramble?.(); off(); f.stop(); removeEventListener('pointermove', onMove); };
 }
