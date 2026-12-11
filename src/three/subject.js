@@ -8,7 +8,9 @@
  * panes of glass, each showing another era (three/eras.js). Embers rise, mist hides the feet.
  *
  * Everything is drawn with ShaderMaterials so colours stay the raw token values: additive light
- * in the dark theme, ink and paper in the day theme. Effects off, reduced motion or perf-lite:
+ * in the dark theme, ink and paper in the day theme. The dark theme also runs a cinematic pass
+ * (postprocessing): bloom on the light, a faint colour fringe, film grain; it renders onto the
+ * page colour, so the canvas mask still melts it into the hero. Day theme and perf-lite: plain. Effects off, reduced motion or perf-lite:
  * one still frame. No WebGL: the canvas stays empty and the hero still reads.
  */
 import * as THREE from 'three';
@@ -16,6 +18,7 @@ import { createLoop, pixelRatio, hasWebGL } from './scene-manager.js';
 import { onTheme, isDay } from '../utils/theme.js';
 import { prefsStore } from '../state/prefs.js';
 import { drawEra } from './eras.js';
+import { EffectComposer, RenderPass, EffectPass, BloomEffect, NoiseEffect, ChromaticAberrationEffect, BlendFunction } from 'postprocessing';
 
 const TAU = Math.PI * 2;
 const CSS = () => getComputedStyle(document.documentElement);
@@ -212,6 +215,7 @@ export function createSubject(el, { figure, still = () => false } = {}) {
   renderer.domElement.className = 'core__canvas';
   renderer.domElement.setAttribute('aria-hidden', 'true');
   el.prepend(renderer.domElement);
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // the shaders write raw token values: keep them as they are
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -316,8 +320,28 @@ export function createSubject(el, { figure, still = () => false } = {}) {
   const mist = new THREE.Mesh(new THREE.PlaneGeometry(34, 4.2), new THREE.ShaderMaterial({ vertexShader: UV_V, fragmentShader: MIST_F, uniforms: mistU, transparent: true, depthWrite: false, depthTest: false }));
   mist.position.set(0, FIG_Y + 0.35, 1.2); mist.renderOrder = 10; scene.add(mist);
 
+  let w = 0, h = 0, k = 1;
+  // the cinematic pass, dark theme only
+  let composer = null;
+  const cinema = () => !lite && !isDay();
+  const buildComposer = () => {
+    composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType });
+    composer.addPass(new RenderPass(scene, camera));
+    const bloom = new BloomEffect({ intensity: 0.95, luminanceThreshold: 0.5, luminanceSmoothing: 0.3, mipmapBlur: true, radius: 0.7 });
+    const grain = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false }); grain.blendMode.opacity.value = 0.22;
+    composer.addPass(new EffectPass(camera, bloom, grain));
+    composer.addPass(new EffectPass(camera, new ChromaticAberrationEffect({ offset: new THREE.Vector2(0.0011, 0.0007), radialModulation: true, modulationOffset: 0.3 })));
+    if (w && h) composer.setSize(w, h, false);
+  };
+  const draw = () => {
+    if (!cinema()) { renderer.render(scene, camera); return; }
+    if (!composer) buildComposer();
+    composer.render();
+  };
+
   const paint = () => {
     const day = isDay();
+    scene.background = cinema() ? token('--bg') : null; // the cinematic pass needs an opaque frame
     const ink = token('--ink'), ink2 = token('--ink-2'), tint = token('--tint'), gold = token('--accent'), bg = token('--bg');
     const line = day ? ink2 : tint;
     mats.forEach(({ m, glow: g }) => { m.blending = day || !g ? THREE.NormalBlending : THREE.AdditiveBlending; m.needsUpdate = true; });
@@ -338,8 +362,6 @@ export function createSubject(el, { figure, still = () => false } = {}) {
   };
   paint();
 
-  let w = 0, h = 0, k = 1;
-  const draw = () => renderer.render(scene, camera);
   const CAM_Y = 0.7, LOOK_Y = 0.45;
   const frame = () => {
     camera.fov = 30;
@@ -349,7 +371,7 @@ export function createSubject(el, { figure, still = () => false } = {}) {
     const d = Math.max(16, Math.max(3.4, 5.8 * k) / (half * asp), 4.3 / half);
     camera.position.set(0, CAM_Y, d); camera.lookAt(0, LOOK_Y, 0); camera.updateProjectionMatrix();
   };
-  const resize = () => { w = el.clientWidth; h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; frame(); draw(); };
+  const resize = () => { w = el.clientWidth; h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); composer?.setSize(w, h, false); camera.aspect = w / h; frame(); draw(); };
   const ro = new ResizeObserver(resize); ro.observe(el);
 
   // motion: the camera drifts toward the pointer (the layers part), panes float, the tape and the
@@ -388,7 +410,7 @@ export function createSubject(el, { figure, still = () => false } = {}) {
       removeEventListener('pointermove', onMove);
       scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
       textures.forEach((t) => t.dispose());
-      renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove();
+      composer?.dispose(); renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove();
     },
   };
 }

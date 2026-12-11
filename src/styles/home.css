@@ -49,7 +49,7 @@
 .obj__log span:last-child { color: var(--accent-ink); }
 
 /* layer 3: flat HUD around the object */
-.obj__hud { position: absolute; inset: 0; pointer-events: none; color: var(--ink-2); }
+.obj__hud { position: absolute; z-index: 1; inset: 0; pointer-events: none; color: var(--ink-2); }
 .obj__log { position: absolute; right: 0; bottom: 2%; opacity: 0.85; }
 .obj__x { position: absolute; font: 400 14px/1 var(--mono); color: var(--ink-2); } .obj__x--a { left: 4%; top: 36%; } .obj__x--b { right: 6%; top: 30%; }
 .obj__px { position: absolute; right: 2%; top: 8%; color: var(--ink); }
