@@ -1,28 +1,31 @@
-/* TSA v10 — tactical dossier. html.day = light field (default), plain :root = night field.
-   One accent (hazard orange), dossier panels, condensed display caps. Every colour used
-   anywhere on the site is named here; no other file writes a hex for UI. */
+/* TSA v11 — shattered HUD dossier. html.day = cold white field (default), plain :root = deep navy field.
+   Near-monochrome blue-white base + ONE accent (gold), used sparingly. Every UI colour is named here;
+   no other file writes a hex for UI. See STYLE-RULE/STYLE_PROMPT.md. */
 :root {
   color-scheme: dark;
   /* field and surfaces */
-  --bg: #0d0e10; --bg-2: #141518; --surface: #18191c; --surface-2: #222328;
-  --ink: #e9e9e4; --ink-2: #b4b5bb; --ink-3: #8c8e96;
-  --line: rgba(233, 233, 228, 0.12); --line-2: rgba(233, 233, 228, 0.28);
+  --bg: #070c16; --bg-2: #0b1220; --surface: #0f1828; --surface-2: #162235;
+  --ink: #eaf0fa; --ink-2: #b3c0d6; --ink-3: #8593ad;
+  --line: rgba(180, 200, 235, 0.13); --line-2: rgba(180, 200, 235, 0.3);
+  /* HUD layer: thin blue-white lines and the atmosphere tint (not an accent: it is the base family) */
+  --hud: rgba(150, 182, 240, 0.5); --tint: #6f9cff; --fog: #13213a;
   /* dossier panel: the black slab that carries art and data on both themes */
-  --panel: #1c1d21; --panel-2: #26272c; --panel-ink: #e9e9e4; --panel-ink-2: #9a9ba2; --panel-line: rgba(233, 233, 228, 0.14);
-  /* the one accent; --accent-ink is the orange that may sit as text on this field */
-  --accent: #ff6a13; --accent-ink: #ff6a13; --on-accent: #111214;
-  --ok: #7fd49b; --warn: #ffc15a; --danger: #ff7a8a; --gold: #ffc15a;
-  --hazard: repeating-linear-gradient(-45deg, var(--on-accent) 0 10px, var(--accent) 10px 20px);
-  --shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.9);
-  --deep: #070809; --deep-ink: #e9e9e4; --deep-ink-2: #9a9ba2;
-  --enlist-bg: #070809; --enlist-halo: #1d1e22;
+  --panel: #0f1a2e; --panel-2: #172540; --panel-ink: #eaf0fa; --panel-ink-2: #9dabc5; --panel-line: rgba(180, 200, 235, 0.16);
+  /* the one accent: gold. --accent-ink is the gold that may sit as text on this field */
+  --accent: #e2bd5a; --accent-ink: #e2bd5a; --on-accent: #0a111e;
+  --ok: #7fd4b0; --warn: #f0c46a; --danger: #ff8a9a; --gold: var(--accent);
+  /* hatch band: fine gold diagonal stripes on the field (the old hazard band, made lighter) */
+  --hazard: repeating-linear-gradient(-45deg, var(--accent) 0 2px, transparent 2px 7px);
+  --shadow: 0 24px 48px -28px rgba(0, 4, 14, 0.9);
+  --deep: #050a13; --deep-ink: #eaf0fa; --deep-ink-2: #9dabc5;
+  --enlist-bg: #050a13; --enlist-halo: #13213a;
   /* legacy names still read by a few components; they resolve into this world */
   --glass: var(--surface); --glass-edge: var(--line-2); --glass-hi: transparent;
   --glow: transparent; --glow-2: transparent; --halo: 0;
-  --rose: var(--accent); --amber: var(--accent); --ice: var(--ink); --cyan: var(--accent); --violet: var(--accent);
+  --rose: var(--accent); --amber: var(--accent); --ice: var(--ink); --cyan: var(--tint); --violet: var(--tint);
   --spectrum: linear-gradient(90deg, var(--accent), var(--accent));
   --conic: conic-gradient(var(--accent), var(--accent));
-  --cube-top: #2a2b31; --cube-l: #141518; --cube-r: #1d1e22; --cube-edge: rgba(255, 106, 19, 0.6);
+  --cube-top: #22345a; --cube-l: #0c1628; --cube-r: #15233f; --cube-edge: rgba(226, 189, 90, 0.6);
 
   --display: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
   --sans: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -38,16 +41,17 @@
 }
 .day {
   color-scheme: light;
-  --bg: #e6e6e1; --bg-2: #dcdcd6; --surface: #f1f1ee; --surface-2: #d3d3cd;
-  --ink: #111214; --ink-2: #3a3b40; --ink-3: #55575e;
-  --line: rgba(17, 18, 20, 0.14); --line-2: rgba(17, 18, 20, 0.32);
-  --panel: #111214; --panel-2: #1d1e22; --panel-ink: #e6e6e1; --panel-ink-2: #9a9ba2; --panel-line: rgba(230, 230, 225, 0.14);
-  --accent-ink: #a83f00;
-  --ok: #2f6a45; --warn: #8a5a00; --danger: #9b2335; --gold: #8a5a00;
-  --shadow: 0 24px 48px -30px rgba(17, 18, 20, 0.55);
-  --deep: #111214; --deep-ink: #e6e6e1; --deep-ink-2: #9a9ba2;
-  --enlist-bg: #111214; --enlist-halo: #1d1e22;
-  --cube-top: #f1f1ee; --cube-l: #b9bab5; --cube-r: #d3d3cd; --cube-edge: rgba(17, 18, 20, 0.5);
+  --bg: #edf1f7; --bg-2: #e3e9f2; --surface: #f8fafd; --surface-2: #d9e1ee;
+  --ink: #0b1424; --ink-2: #33415a; --ink-3: #536079;
+  --line: rgba(11, 20, 36, 0.13); --line-2: rgba(11, 20, 36, 0.3);
+  --hud: rgba(47, 95, 208, 0.45); --tint: #2f5fd0; --fog: #d5e0f0;
+  --panel: #0c1628; --panel-2: #15233f; --panel-ink: #eaf0fa; --panel-ink-2: #9dabc5; --panel-line: rgba(180, 200, 235, 0.16);
+  --accent: #c9a23a; --accent-ink: #7a5c12; --on-accent: #0b1424;
+  --ok: #1f6a52; --warn: #7a5c12; --danger: #9b2335; --gold: var(--accent);
+  --shadow: 0 24px 48px -30px rgba(11, 20, 36, 0.45);
+  --deep: #0c1628; --deep-ink: #eaf0fa; --deep-ink-2: #9dabc5;
+  --enlist-bg: #0c1628; --enlist-halo: #15233f;
+  --cube-top: #f8fafd; --cube-l: #b6c3d8; --cube-r: #d5deec; --cube-edge: rgba(11, 20, 36, 0.45);
   --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
 }
 @media (max-width: 1100px) { :root { --margin: 32px; --topbar-h: 64px; } }
