@@ -37,6 +37,12 @@
 .avatar__dot--inline { position: static; }
 /* theme switch: a square half-filled panel, sun/moon are not part of this world */
 .theme-btn { display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--ink); } .theme-btn:hover { background: var(--ink); }
+.music-controls { display: flex; border: 2px solid var(--ink); }
+.music-btn { display: grid; place-items: center; width: 36px; height: 36px; }
+.music-btn--next { border-inline-start: 1px solid var(--ink); }
+.music-btn:hover { color: var(--bg); background: var(--ink); }
+.music-btn svg { width: 20px; height: 20px; }
+.music-btn[aria-pressed='true'] .music-btn__off, .music-btn[aria-pressed='false'] .music-btn__on { display: none; }
 .theme-btn i { width: 16px; height: 16px; border: 2px solid var(--ink); background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); transition: transform 300ms var(--ease-out); }
 .theme-btn:hover i { border-color: var(--bg); background: linear-gradient(90deg, var(--bg) 50%, transparent 50%); transform: rotate(180deg); }
 

@@ -17,6 +17,7 @@ import { burstAt } from '../effects/burst.js';
 import { openLogin } from './login-modal.js';
 import { logout } from '../services/auth.js';
 import { initials } from '../utils/format.js';
+import { musicButton } from './background-music.js';
 import { atmo, barcode, bits, pixels, brackets, scribble } from '../gfx/index.js';
 
 let current = 'home';
@@ -61,6 +62,7 @@ function renderTopbar() {
         <span class="sr-only">${t('nav.openMenu')}</span>
       </button>
       <div class="topbar__right">
+        ${musicButton()}
         <button class="theme-btn" type="button" data-theme-toggle aria-label="${t('nav.theme')}" title="${t('nav.theme')}"><i></i></button>
         ${langSwitch('topbar__lang')}
         ${user

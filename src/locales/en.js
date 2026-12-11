@@ -133,7 +133,7 @@ export default {
     locked: 'Locked', lockedDesc: 'Opens once your character is accepted',
     recruitment: 'Recruitment',
     login: 'Login', loginDiscord: 'Log in with Discord', logout: 'Log out',
-    effects: 'Effects', newUpdate: 'New application update',
+    effects: 'Effects', music: 'Background music', nextTrack: 'Next track', newUpdate: 'New application update',
     signedInSimulated: 'Signed in with Discord (simulated)',
   },
 

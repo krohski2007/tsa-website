@@ -13,11 +13,13 @@ import { initHud } from './components/hud-frame.js';
 import { initDemoPanel } from './components/demo-panel.js'; // DEMO — remove with backend
 import { startRouter } from './router.js';
 import { effectsOn } from './state/prefs.js';
+import { initBackgroundMusic } from './components/background-music.js';
 
 document.documentElement.classList.toggle('fx-off', !effectsOn());
 document.documentElement.classList.add('js');
 
 const nav = initNavigation();
+initBackgroundMusic();
 initFooter();
 const hud = initHud();
 initDemoPanel(); // DEMO — remove with backend

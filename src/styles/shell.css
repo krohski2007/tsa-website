@@ -21,6 +21,14 @@
 .user-menu a, .user-menu button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 12px; font-size: 15px; font-weight: 500; text-align: left; }
 .user-menu a:hover, .user-menu button:hover { background: var(--ink); color: var(--bg); }
 @media (max-width: 640px) { .brand-trigger__hint, .identity__name { display: none; } .brand-trigger__word { font-size: 26px; } .topbar__right { gap: 6px; } .login-btn span { display: none; } .login-btn { padding: 0 10px; } }
+@media (max-width: 400px) {
+  .topbar__inner { gap: 8px; }
+  .brand-trigger { gap: 5px; }
+  .topbar__right { gap: 4px; }
+  .topbar__right .theme-btn { width: 36px; }
+  .topbar__right .music-btn { width: 28px; }
+  .topbar__lang .lang__btn { min-width: 34px; padding-inline: 4px; }
+}
 
 /* footer: the closing dossier slab */
 .footer { position: relative; padding: calc(var(--s5) + 10px) 0 var(--s3); background: var(--deep); color: var(--deep-ink); --ink: var(--deep-ink); --ink-2: var(--deep-ink-2); --ink-3: var(--deep-ink-2); --bg: var(--deep); --line: var(--panel-line); --line-2: rgba(230, 230, 225, 0.3); --accent-ink: var(--accent); }

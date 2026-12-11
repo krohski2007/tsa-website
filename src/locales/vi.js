@@ -135,7 +135,7 @@ export default {
     locked: 'Đã khoá', lockedDesc: 'Mở khi hồ sơ được duyệt',
     recruitment: 'Tuyển chọn',
     login: 'Đăng nhập', loginDiscord: 'Đăng nhập bằng Discord', logout: 'Đăng xuất',
-    effects: 'Hiệu ứng', newUpdate: 'Có cập nhật mới về hồ sơ',
+    effects: 'Hiệu ứng', music: 'Nhạc nền', nextTrack: 'Bài tiếp theo', newUpdate: 'Có cập nhật mới về hồ sơ',
     signedInSimulated: 'Đăng nhập Discord (mô phỏng)',
   },
 
