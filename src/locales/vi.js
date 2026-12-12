@@ -6,6 +6,7 @@
 import { G } from './glossary.js';
 
 export default {
+  adminFlow: { submit: 'Gửi hồ sơ TSA', sent: 'TSA đã nhận hồ sơ', submitted: 'Đã gửi TSA', waiting: 'Hồ sơ đang chờ TSA xem xét.', lorePolicy: 'TSA có thể điều chỉnh nhân vật để phù hợp với lore khi duyệt hồ sơ.', official: 'Bản lore chính thức' },
   meta: { description: `${G.tsaFull} — gìn giữ sự liên tục của thời gian. Cổng thông tin ${G.tsa}, ${G.universe}.` },
   site: { documentTitle: `${G.tsa} — ${G.tsaFull}`, slogan: 'Vì sự ổn định xuyên suốt thời gian.' },
   a11y: { skip: 'Chuyển đến nội dung', closeDialog: 'Đóng hộp thoại', insignia: `Huy hiệu ${G.tsa}`, breadcrumb: 'Đường dẫn' },

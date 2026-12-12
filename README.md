@@ -55,3 +55,14 @@ Chỉ animate `transform` và `opacity`. Vòng mặt số tạm dừng khi ra kh
 - Timeline: `src/data/timeline.js`.
 - Chữ: `src/locales/vi.js`, `src/locales/en.js` (khối `p8`).
 - Trạng thái demo: **Shift + D**.
+## Admin và duyệt hồ sơ thật
+
+Bản GitHub Pages hiện chạy ở chế độ demo. Chế độ Admin dùng Node.js 24, SQLite và Discord OAuth2.
+
+1. Tạo ứng dụng Discord và thêm redirect URI `http://127.0.0.1:5173/api/tsa/callback` khi chạy local.
+2. Điền `TSA_DISCORD_CLIENT_ID`, `TSA_DISCORD_CLIENT_SECRET` và `TSA_OWNER_DISCORD_ID` vào `.env`. Đặt `VITE_TSA_LIVE=true` và dùng đúng hostname trong `TSA_SITE_URL`.
+3. Chạy `npm run dev:api` và `npm run dev` ở hai terminal, sau đó mở `http://127.0.0.1:5173/#/admin`. Owner cấp hoặc gỡ quyền bằng Discord User ID. Tên Discord được cập nhật khi tài khoản đăng nhập.
+
+Khi triển khai thật, host bản build và chuyển tiếp `/api/tsa/` đến API trên cùng origin HTTPS. Đăng ký redirect URI theo origin công khai và đặt `TSA_DB_PATH` trên ổ lưu trữ bền vững cùng với các file SQLite liên quan. `TSA_DISCORD_CLIENT_SECRET` chỉ dùng ở máy chủ. Thay dữ liệu tổ chức mẫu trong `src/data/org/official.js` khi TSA có cơ cấu chính thức.
+
+Admin có thể duyệt, yêu cầu bổ sung, từ chối, chỉnh hồ sơ lore rồi phân hoặc chuyển ứng viên giữa các Team hiện có. Ứng viên xem bản đã duyệt trên hồ sơ đặc vụ. Bản nộp ban đầu và lịch sử thay đổi được lưu trên máy chủ để đối chiếu.

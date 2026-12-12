@@ -15,6 +15,7 @@ import { getDivision, getTeamByNumber } from '../../data/organization.js';
 import { getUser } from '../../state/session.js';
 import { getApplication, hasUnread, markSeen } from '../../state/application.js';
 import { withdraw, reply, canEdit, canWithdraw } from '../../services/applications.js';
+import { live, syncLiveApplication } from '../../services/live.js';
 import { applicationSummary } from './summary.js';
 import { pad } from '../../utils/format.js';
 
@@ -26,7 +27,7 @@ function timeline(app) {
   const decision = app.statusHistory.find((h) => ['approved', 'not_selected'].includes(h.status));
   const info = app.statusHistory.filter((h) => h.status === 'info_requested');
   const nodes = [
-    { label: t('status.submitted.label'), at: at('submitted') },
+    { label: t(app.managed ? 'adminFlow.submitted' : 'status.submitted.label'), at: at('submitted') },
     { label: t('status.pending_review.label'), at: at('pending_review'), sub: info },
     { label: decision ? t(`status.${decision.status}.label`) : t('status.decision'), at: decision?.at },
   ];
@@ -45,17 +46,17 @@ function letter(app) {
   return html`<article class="letter" data-letter aria-labelledby="letter-t">
     <header class="letter__head">
       ${insignia({ cls: 'letter__insignia', title: t('a11y.insignia') })}
-      <p class="label">${t('status.letter.eyebrow')}</p>
+      <p class="label">${t(app.managed ? 'adminFlow.official' : 'status.letter.eyebrow')}</p>
       <h2 class="t-page" id="letter-t">${t('status.approved.title')}</h2>
-      ${statusStamp('approved', { demo: true })}
+      ${statusStamp('approved', { demo: !app.managed })}
     </header>
-    <div class="letter__message"><p>${msg(app.welcomeMessage)}</p><p class="label">— ${t('status.letter.staff')}</p></div>
+    <div class="letter__message"><p>${app.managed ? app.reviewerMessage : msg(app.welcomeMessage)}</p><p class="label">— ${t('status.letter.staff')}</p></div>
     <dl class="kv kv--one">
       <div class="kv__item"><dt class="kv__k">${t('org.division')}</dt><dd class="kv__v">${d ? html`<a class="text-link" href="#/divisions/${d.id}">${L(d.name)}</a>` : '—'}</dd></div>
       <div class="kv__item"><dt class="kv__k">Team</dt><dd class="kv__v">${tm ? html`<a class="text-link" href="#/divisions/${d?.id ?? ''}">Team ${pad(tm.number)}</a>` : '—'}</dd></div>
       <div class="kv__item"><dt class="kv__k">${t('profile.personnelId')}</dt><dd class="kv__v mono-v">${app.personnelId ?? '—'}</dd></div>
     </dl>
-    <p class="note"><span>${t('status.letter.assignedNote')}</span></p>
+    ${app.managed ? (app.loreNote ? html`<p class="note"><span>${app.loreNote}</span></p>` : '') : html`<p class="note"><span>${t('status.letter.assignedNote')}</span></p>`}
     <a class="btn" href="#/profile">${t('cta.record')} ${icons.arrow}</a>
   </article>`;
 }
@@ -64,25 +65,26 @@ function panel(app) {
   const s = app.status;
   if (s === 'approved') return letter(app);
   return html`<div class="spanel">
-    <h2 class="t-section">${t(`status.${s}.title`)}</h2>
-    <p class="t-body">${t(`status.${s}.body`)}</p>
-    ${app.reviewerMessage ? html`<blockquote class="reviewer"><p>${msg(app.reviewerMessage)}</p><footer class="label">${t('status.reviewerNote')} · ${t('common.demo')}</footer></blockquote>` : ''}
+    <h2 class="t-section">${t(app.managed && s === 'submitted' ? 'adminFlow.submitted' : `status.${s}.title`)}</h2>
+    <p class="t-body">${t(app.managed && s === 'submitted' ? 'adminFlow.waiting' : `status.${s}.body`)}</p>
+    ${app.reviewerMessage ? html`<blockquote class="reviewer"><p>${app.managed ? app.reviewerMessage : msg(app.reviewerMessage)}</p><footer class="label">${t('status.reviewerNote')}${app.managed ? '' : ` · ${t('common.demo')}`}</footer></blockquote>` : ''}
     ${s === 'info_requested' ? html`
       ${(app.replies || []).map((r) => html`<div class="reply"><p class="label">${t('status.yourReply')} · ${fmtDateTime(r.at)}</p><p>${r.text}</p></div>`)}
       <form class="field" data-reply novalidate>
         <label class="field__label" for="reply">${t('status.yourReply')}</label>
         <textarea class="textarea" id="reply" rows="4" maxlength="1000" placeholder="${t('status.replyPlaceholder')}"></textarea>
         <div><button class="btn btn--sm" type="submit">${t('status.sendReply')} ${icons.arrow}</button></div>
-        <p class="field__hint">${t('status.replyLocal')}</p>
+        ${app.managed ? '' : html`<p class="field__hint">${t('status.replyLocal')}</p>`}
       </form>` : ''}
     ${s === 'not_selected' ? html`<div class="spanel__links"><a class="link" href="#/world">${t('status.exploreArchive')} ${icons.arrow}</a></div>` : ''}
   </div>`;
 }
 
-export default function statusPage(root, { setTitle }) {
+export default async function statusPage(root, { setTitle }) {
   setTitle(t('status.pageTitle'));
   const add = disposer();
   const user = getUser();
+  if (live && user && getApplication()?.status !== 'draft') await syncLiveApplication().catch((error) => toast(error.message));
   const app = getApplication();
 
   if (!user) {
@@ -106,7 +108,7 @@ export default function statusPage(root, { setTitle }) {
     return () => add.run();
   }
 
-  const isDemo = !!app.demo || !LOCAL_STATUSES.includes(app.status);
+  const isDemo = !app.managed && (!!app.demo || !LOCAL_STATUSES.includes(app.status));
   const unread = hasUnread();
   const last = app.statusHistory[app.statusHistory.length - 1];
   render(root, html`
@@ -114,14 +116,14 @@ export default function statusPage(root, { setTitle }) {
       <div class="page-head__eyebrow"><span class="label">${t('status.record')}</span><span class="mono">${app.id}</span>${isDemo ? html`<span class="tag-placeholder">${t('common.demo')}</span>` : ''}</div>
       <h1 class="t-page" data-rgb-title>${t('status.pageTitle')}</h1>
       ${unread ? html`<p class="notice" role="status"><span class="avatar__dot avatar__dot--inline" aria-hidden="true"></span>${t('status.updated', { status: t(`status.${app.status}.label`), date: fmtDate(last?.at) })}</p>` : ''}
-      <p class="note note--warn"><span><strong>${t('status.honestTitle')}</strong> ${t(isDemo ? 'status.honestDemo' : 'status.honestLocal')}</span></p>
+      ${app.managed ? '' : html`<p class="note note--warn"><span><strong>${t('status.honestTitle')}</strong> ${t(isDemo ? 'status.honestDemo' : 'status.honestLocal')}</span></p>`}
     </div></section>
     <div class="container srecord">
       <aside class="srecord__side">
         <dl class="srecord__meta">
           <div><dt class="label">${t('status.appId')}</dt><dd class="mono-v">${app.id}</dd></div>
           <div><dt class="label">${t('status.savedOn')}</dt><dd>${fmtDate(app.submittedAt)}</dd></div>
-          <div><dt class="label">${t('status.current')}</dt><dd>${statusStamp(app.status, { demo: isDemo && app.status !== 'submitted' })}</dd></div>
+          <div><dt class="label">${t('status.current')}</dt><dd>${app.managed && app.status === 'submitted' ? t('adminFlow.submitted') : statusStamp(app.status, { demo: isDemo && app.status !== 'submitted' })}</dd></div>
         </dl>
         <div class="marker"><span class="marker__num">—</span><span class="marker__title">${t('status.timeline')}</span></div>
         ${timeline(app)}
@@ -145,9 +147,11 @@ export default function statusPage(root, { setTitle }) {
     e.preventDefault();
     const ta = f.querySelector('textarea');
     if (!ta.value.trim()) { ta.focus(); return; }
-    await reply(ta.value.trim());
-    toast(t('status.replySaved'));
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    try {
+      await reply(ta.value.trim());
+      if (!live) toast(t('status.replySaved'));
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } catch (error) { toast(error.message); }
   }));
   add(delegate(root, 'click', '[data-withdraw]', () => {
     const m = openModal({
@@ -156,7 +160,10 @@ export default function statusPage(root, { setTitle }) {
         <p class="modal__body">${t('status.withdrawBody', { id: app.id })}</p>
         <div class="modal__actions"><button class="btn" type="button" data-confirm>${t('status.withdraw')}</button><button class="btn btn--ghost" type="button" data-close>${t('status.keep')}</button></div>`,
     });
-    m.content.querySelector('[data-confirm]').addEventListener('click', async () => { await withdraw(); m.close(); toast(t('status.withdrawn')); location.hash = '#/'; });
+    m.content.querySelector('[data-confirm]').addEventListener('click', async () => {
+      try { await withdraw(); m.close(); toast(t('status.withdrawn')); location.hash = '#/'; }
+      catch (error) { toast(error.message); }
+    });
   }));
   return () => add.run();
 }

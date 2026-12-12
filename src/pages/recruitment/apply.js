@@ -15,6 +15,7 @@ import { burstAt } from '../../effects/burst.js';
 import { getUser } from '../../state/session.js';
 import { getApplication, applicationStore } from '../../state/application.js';
 import { saveDraft, submitLocal, blankCharacter, canEdit } from '../../services/applications.js';
+import { live } from '../../services/live.js';
 import { putFile, deleteFile } from '../../services/local-files.js';
 import { clampAccent } from '../../utils/color.js';
 import { limits } from '../../data/content.js';
@@ -31,7 +32,7 @@ function guest(root, add) {
       <span class="label">${t('apply.eyebrow')}</span>
       <h1 class="t-page" data-rgb-title>${t('apply.title')}</h1>
       <p class="page-head__intro">${t('apply.guestIntro')}</p>
-      <p class="note note--warn"><span><strong>${t('login.simTitle')}</strong> ${t('login.simBody')}</span></p>
+      ${live ? '' : html`<p class="note note--warn"><span><strong>${t('login.simTitle')}</strong> ${t('login.simBody')}</span></p>`}
       <div><button class="btn" type="button" data-start-login>${icons.discord}<span>${t('apply.guestButton')}</span></button></div>
     </div></section>
     <section class="section section--tight"><div class="container">
@@ -56,9 +57,8 @@ function confirmation(root, app, edited) {
     <section class="received"><div class="container received__inner">
       ${insignia({ cls: 'received__insignia', title: t('a11y.insignia') })}
       <p class="label">${app.id} · ${fmtDate(app.updatedAt)}</p>
-      <h1 class="t-page" data-rgb-title>${t(edited ? 'apply.done.titleEdited' : 'apply.done.title')}</h1>
-      <span class="stamp">${t('apply.done.stamp')}</span>
-      <p class="note note--warn"><span><strong>${t('apply.done.noteTitle')}</strong> ${t('apply.done.noteBody')}</span></p>
+      <h1 class="t-page" data-rgb-title>${t(live ? 'adminFlow.sent' : edited ? 'apply.done.titleEdited' : 'apply.done.title')}</h1>
+      ${live ? '' : html`<span class="stamp">${t('apply.done.stamp')}</span><p class="note note--warn"><span><strong>${t('apply.done.noteTitle')}</strong> ${t('apply.done.noteBody')}</span></p>`}
       <div class="received__actions"><a class="btn" href="#/status">${t('cta.status')} ${icons.arrow}</a><a class="btn btn--ghost" href="#/">${t('common.home')}</a></div>
     </div></section>`);
   pulse(root.querySelector('[data-rgb-title]'), { duration: 1000, strength: 8 });
@@ -113,10 +113,10 @@ export default async function applyPage(root, { setTitle }) {
         </section>
         <div class="capply__submit">
           <p class="note"><span><strong>${t('apply.assignTitle')}</strong> ${t('apply.assignBody')}</span></p>
-          <p class="note note--warn"><span><strong>${t('apply.localTitle')}</strong> ${t('apply.localBody')}</span></p>
+          <p class="note note--warn"><span>${live ? t('adminFlow.lorePolicy') : html`<strong>${t('apply.localTitle')}</strong> ${t('apply.localBody')}`}</span></p>
           <div class="capply__actions">
             <p class="apply__saved label" aria-live="polite" data-saved>${existing ? t('apply.savedFrom', { date: fmtDate(existing.updatedAt) }) : t('apply.autosave')}</p>
-            <button type="submit" class="btn" data-submit>${t(editingSubmitted ? 'apply.saveChanges' : 'apply.submit')} ${icons.arrow}</button>
+            <button type="submit" class="btn" data-submit>${t(live ? 'adminFlow.submit' : editingSubmitted ? 'apply.saveChanges' : 'apply.submit')} ${icons.arrow}</button>
           </div>
         </div>
       </form>
@@ -259,8 +259,17 @@ export default async function applyPage(root, { setTitle }) {
     btn.textContent = t('apply.saving');
     clearTimeout(saveTimer); saveTimer = 0;
     persist();
-    const app = await submitLocal();
-    confirmation(root, app, editingSubmitted);
+    try {
+      const app = await submitLocal();
+      confirmation(root, app, editingSubmitted);
+    } catch (error) {
+      btn.disabled = false;
+      btn.textContent = t(live ? 'adminFlow.submit' : 'apply.submit');
+      const notice = document.createElement('p');
+      notice.setAttribute('role', 'alert');
+      notice.textContent = error.message;
+      btn.after(notice);
+    }
   }));
 
   return () => add.run();

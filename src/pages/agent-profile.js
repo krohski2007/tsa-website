@@ -15,6 +15,7 @@ import { profileAccess } from '../state/cta.js';
 import { getDivision, getTeamByNumber, teamLabel } from '../data/organization.js';
 import { initials } from '../utils/format.js';
 import { DEFAULT_SKIN } from '../three/model-viewer.js';
+import { live, syncLiveApplication } from '../services/live.js';
 
 function lockedView(root, access) {
   const app = getApplication();
@@ -28,6 +29,7 @@ function lockedView(root, access) {
 export default async function profilePage(root, { setTitle }) {
   setTitle(t('nav.agentProfile'));
   const add = disposer();
+  if (live && getUser() && getApplication()?.status !== 'draft') await syncLiveApplication().catch(console.error);
   const access = profileAccess();
   if (access.locked) {
     lockedView(root, access);

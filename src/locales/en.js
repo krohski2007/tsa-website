@@ -4,6 +4,7 @@
 import { G } from './glossary.js';
 
 export default {
+  adminFlow: { submit: 'Submit to TSA', sent: 'TSA received your application', submitted: 'Submitted to TSA', waiting: 'Your application is waiting for TSA review.', lorePolicy: 'TSA may edit your character to fit the lore during review.', official: 'Official lore' },
   meta: { description: `${G.tsaFull} — preserving the continuity of time. Official portal of ${G.tsa}, ${G.universe}.` },
   site: { documentTitle: `${G.tsa} — ${G.tsaFull}`, slogan: 'For the stability across time.' },
   a11y: { skip: 'Skip to content', closeDialog: 'Close dialog', insignia: `${G.tsa} insignia`, breadcrumb: 'Breadcrumb' },

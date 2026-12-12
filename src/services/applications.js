@@ -7,7 +7,8 @@
 import { applicationStore } from '../state/application.js';
 import { emptyCharacter } from '../data/demo-application.js';
 import { policy } from '../data/content.js';
-import { deleteFile } from './local-files.js';
+import { deleteFile, getFile } from './local-files.js';
+import { live, syncLiveApplication } from './live.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Local wall-clock timestamp (no zone), matching the stored format. */
@@ -35,6 +36,21 @@ export function saveDraft(character) {
 
 /** Simulated submission: local status change only. */
 export async function submitLocal() {
+  if (live) {
+    const draft = applicationStore.get();
+    let model;
+    if (draft?.character.model?.stored) {
+      const blob = await getFile(`model:${draft.id}`);
+      if (!blob) throw new Error('Model file unavailable');
+      model = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',', 2)[1]);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+    return syncLiveApplication('POST', { character: draft?.character, model });
+  }
   await wait(500);
   const cur = applicationStore.get();
   if (!cur) throw new Error('none');
@@ -50,6 +66,7 @@ export async function submitLocal() {
 }
 
 export async function withdraw() {
+  if (live) return syncLiveApplication('DELETE');
   await wait(200);
   const cur = applicationStore.get();
   if (cur?.character?.model?.stored) await deleteFile(`model:${cur.id}`).catch(() => {});
@@ -57,6 +74,7 @@ export async function withdraw() {
 }
 
 export async function reply(text) {
+  if (live) return syncLiveApplication('PATCH', { text });
   await wait(200);
   const cur = applicationStore.get();
   applicationStore.set({ ...cur, replies: [...(cur.replies || []), { at: now(), text }] });
