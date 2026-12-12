@@ -135,7 +135,11 @@ async function handle(req, res) {
     return json(res, null);
   }
   if (path === '/application') {
-    if (method === 'GET') return json(res, readApp(user.id));
+    if (method === 'GET') {
+      const application = readApp(user.id);
+      if (url.searchParams.has('revision')) return json(res, application ? { id: application.id, version: application.version } : null);
+      return json(res, application);
+    }
     const input = method === 'DELETE' ? {} : await body(req);
     const current = readApp(user.id);
     if (method === 'POST') {
@@ -211,7 +215,9 @@ async function handle(req, res) {
         officialCharacter.avatar = avatar || '';
       }
       const assignment = team ? { divisionId: team.divisionId, teamNumber: team.number } : null;
-      const next = setStatus({ ...app, character: officialCharacter || app.character, officialCharacter, assignment, reviewerMessage, loreNote: text(input.loreNote ?? '', 4000) }, input.status);
+      const personnelId = officialCharacter ? (app.personnelId || app.id.replace(/^APP-/, 'TSA-')) : null;
+      const next = setStatus({ ...app, character: officialCharacter || app.character, officialCharacter, assignment, personnelId, reviewerMessage, loreNote: text(input.loreNote ?? '', 4000) }, input.status);
+      next.reviewNotice = { version: next.version, status: next.status, at: next.updatedAt };
       change(user.id, input.status === app.status ? 'update' : input.status, subject, { before: app, after: next }, () => storeApp(subject, next));
       return json(res, next);
     }

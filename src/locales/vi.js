@@ -336,6 +336,8 @@ export default {
   status: {
     pageTitle: 'Trạng thái hồ sơ', record: 'Hồ sơ ứng tuyển', appId: 'Mã hồ sơ', savedOn: 'Lưu ngày', current: 'Trạng thái hiện tại', timeline: 'Dòng thời gian',
     pending: 'Đang chờ', decision: 'Quyết định', updated: 'Trạng thái đổi thành {status} ngày {date}.',
+    reviewNotice: 'TSA đã cập nhật kết quả duyệt: {status}.',
+    officialWelcome: 'Chào mừng, đặc vụ. Hồ sơ nhân sự của bạn đã sẵn sàng.',
     honestTitle: 'Lưu ý:', honestLocal: 'hồ sơ này chỉ lưu trên trình duyệt của bạn. Chưa có quy trình duyệt thật.',
     honestDemo: 'đây là trạng thái demo từ bảng chuyển trạng thái. Không có quy trình duyệt thật nào diễn ra.',
     loginTitle: 'Đăng nhập để xem hồ sơ.', loginBody: 'Trạng thái gắn với danh tính Discord (mô phỏng) của bạn.',

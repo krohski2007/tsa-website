@@ -8,12 +8,12 @@ export const migrationResult = migrateStorage();
 export const applicationStore = createStore(KEYS.v3, null);
 export const getApplication = () => applicationStore.get();
 
-/** Unread = the status changed since the user last opened the status page. */
+/** Admin decisions can update a record without changing its status. */
 export function hasUnread() {
   const a = applicationStore.get();
-  return !!a && a.status !== 'draft' && a.seenStatus !== a.status;
+  return !!a && a.status !== 'draft' && (a.seenStatus !== a.status || a.seenReviewVersion !== a.reviewNotice?.version);
 }
 export function markSeen() {
   const a = applicationStore.get();
-  if (a && a.seenStatus !== a.status) applicationStore.set({ ...a, seenStatus: a.status });
+  if (hasUnread()) applicationStore.set({ ...a, seenStatus: a.status, seenReviewVersion: a.reviewNotice?.version });
 }

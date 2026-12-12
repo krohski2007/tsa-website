@@ -48,9 +48,11 @@ export const demoReview = {
       ...app, status, version: version + 1, updatedAt: at, reviewerMessage, loreNote,
       character: status === 'approved' ? official : app.character,
       officialCharacter: status === 'approved' ? official : null,
+      personnelId: status === 'approved' ? (app.personnelId || (app.id === seed.id ? demoPresets.approved().personnelId : `DEMO-${app.id.slice(4)}`)) : null,
       assignment: team ? { divisionId: team.divisionId, teamNumber: team.number } : null,
       statusHistory: status === app.status ? app.statusHistory : [...app.statusHistory, { status, at }],
       history: [{ actor: 'Demo Admin', action: status === app.status ? 'update' : status, at }, ...app.history],
+      reviewNotice: { version: version + 1, status, at },
     };
     if (id === owner) record = next;
     else applicationStore.set({ ...next, demo: true });

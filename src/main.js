@@ -2,7 +2,7 @@
  * TSA portal entry (v8). Boot order: shell (nav, footer) → effects → router.
  */
 import './utils/fonts.js'; // first: declares @font-face via asset()
-import { applyStatic } from './i18n/index.js'; // must load first: sets <html lang>
+import { applyStatic, t } from './i18n/index.js'; // must load first: sets <html lang>
 import { initSprites } from './effects/burst.js';
 import { initClickPrism } from './effects/click-prism.js';
 import { probePerformance } from './state/perf.js';
@@ -14,7 +14,8 @@ import { initDemoPanel } from './components/demo-panel.js'; // DEMO — remove w
 import { startRouter } from './router.js';
 import { effectsOn } from './state/prefs.js';
 import { initBackgroundMusic } from './components/background-music.js';
-import { live, restoreLiveSession } from './services/live.js';
+import { live, restoreLiveSession, watchLiveReviews } from './services/live.js';
+import { toast } from './components/modal.js';
 
 document.documentElement.classList.toggle('fx-off', !effectsOn());
 document.documentElement.classList.add('js');
@@ -37,4 +38,8 @@ restoreLiveSession().then(() => {
     hud.route(id);
   } });
   probePerformance();
+  watchLiveReviews(({ status }) => {
+    if (document.body.dataset.route === 'status') window.dispatchEvent(new HashChangeEvent('hashchange'));
+    else toast(t('status.reviewNotice', { status: t(`status.${status}.label`) }));
+  });
 });

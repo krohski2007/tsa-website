@@ -50,13 +50,14 @@ function letter(app) {
       <h2 class="t-page" id="letter-t">${t('status.approved.title')}</h2>
       ${statusStamp('approved', { demo: !app.managed })}
     </header>
-    <div class="letter__message"><p>${app.managed ? app.reviewerMessage : msg(app.welcomeMessage)}</p><p class="label">— ${t('status.letter.staff')}</p></div>
+    <div class="letter__message"><p>${(app.reviewNotice ? app.reviewerMessage : msg(app.welcomeMessage)) || t(app.managed ? 'status.officialWelcome' : 'demo.welcome')}</p><p class="label">— ${t('status.letter.staff')}</p></div>
     <dl class="kv kv--one">
       <div class="kv__item"><dt class="kv__k">${t('org.division')}</dt><dd class="kv__v">${d ? html`<a class="text-link" href="#/divisions/${d.id}">${L(d.name)}</a>` : '—'}</dd></div>
       <div class="kv__item"><dt class="kv__k">Team</dt><dd class="kv__v">${tm ? html`<a class="text-link" href="#/divisions/${d?.id ?? ''}">Team ${pad(tm.number)}</a>` : '—'}</dd></div>
       <div class="kv__item"><dt class="kv__k">${t('profile.personnelId')}</dt><dd class="kv__v mono-v">${app.personnelId ?? '—'}</dd></div>
     </dl>
-    ${app.managed ? (app.loreNote ? html`<p class="note"><span>${app.loreNote}</span></p>` : '') : html`<p class="note"><span>${t('status.letter.assignedNote')}</span></p>`}
+    ${app.loreNote ? html`<p class="note"><span>${app.loreNote}</span></p>` : ''}
+    ${app.managed ? '' : html`<p class="note"><span>${t('status.letter.assignedNote')}</span></p>`}
     <a class="btn" href="#/profile">${t('cta.record')} ${icons.arrow}</a>
   </article>`;
 }
@@ -115,7 +116,8 @@ export default async function statusPage(root, { setTitle }) {
     <section class="page-head page-head--compact"><div class="container page-head__inner">
       <div class="page-head__eyebrow"><span class="label">${t('status.record')}</span><span class="mono">${app.id}</span>${isDemo ? html`<span class="tag-placeholder">${t('common.demo')}</span>` : ''}</div>
       <h1 class="t-page" data-rgb-title>${t('status.pageTitle')}</h1>
-      ${unread ? html`<p class="notice" role="status"><span class="avatar__dot avatar__dot--inline" aria-hidden="true"></span>${t('status.updated', { status: t(`status.${app.status}.label`), date: fmtDate(last?.at) })}</p>` : ''}
+      ${app.reviewNotice ? html`<p class="notice" role="status">${unread ? html`<span class="avatar__dot avatar__dot--inline" aria-hidden="true"></span>` : ''}${t('status.reviewNotice', { status: t(`status.${app.reviewNotice.status}.label`) })} · ${fmtDateTime(app.reviewNotice.at)}</p>`
+        : unread ? html`<p class="notice" role="status"><span class="avatar__dot avatar__dot--inline" aria-hidden="true"></span>${t('status.updated', { status: t(`status.${app.status}.label`), date: fmtDate(last?.at) })}</p>` : ''}
       ${app.managed ? '' : html`<p class="note note--warn"><span><strong>${t('status.honestTitle')}</strong> ${t(isDemo ? 'status.honestDemo' : 'status.honestLocal')}</span></p>`}
     </div></section>
     <div class="container srecord">

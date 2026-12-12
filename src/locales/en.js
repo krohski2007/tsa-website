@@ -334,6 +334,8 @@ export default {
   status: {
     pageTitle: 'Application status', record: 'Application record', appId: 'Application ID', savedOn: 'Saved on', current: 'Current status', timeline: 'Timeline',
     pending: 'Pending', decision: 'Decision', updated: 'Status changed to {status} on {date}.',
+    reviewNotice: 'TSA updated your review: {status}.',
+    officialWelcome: 'Welcome, agent. Your personnel record is ready.',
     honestTitle: 'Note:', honestLocal: 'this application exists only in your browser. There is no real review process yet.',
     honestDemo: 'this is a demo state from the state switcher. No real review has happened.',
     loginTitle: 'Log in to see your application.', loginBody: 'Your status is tied to your (simulated) Discord identity.',
