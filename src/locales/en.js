@@ -133,6 +133,7 @@ export default {
     agentProfile: 'Agent Profile', agentProfileDesc: 'Your personnel record',
     locked: 'Locked', lockedDesc: 'Opens once your character is accepted',
     sealedDesc: 'This content is temporarily sealed.',
+    adminStatusDesc: 'Review applications, edit lore and assign teams',
     recruitment: 'Recruitment',
     login: 'Login', loginDiscord: 'Log in with Discord', logout: 'Log out',
     effects: 'Effects', music: 'Background music', nextTrack: 'Next track', newUpdate: 'New application update',
@@ -162,6 +163,11 @@ export default {
   },
 
   demo: {
+    tryAdmin: 'Try Admin',
+    exitAdmin: 'Return to applicant view',
+    adminNotice: 'Admin demo. Review, edit lore and assign a team on a sample application. Reloading resets your changes.',
+    reviewStale: 'The application changed. Reopen it before saving.',
+    reviewNeedsMessage: 'Enter a message to request more information.',
     open: 'Demo state panel', title: 'Demo state switcher', close: 'Close demo panel', states: 'Demo states',
     warnTitle: 'Demo state: no real application exists.', warnBody: 'Preview states this frontend cannot produce on its own. Nothing is sent anywhere.',
     shortcut: 'Shortcut: Shift + D',

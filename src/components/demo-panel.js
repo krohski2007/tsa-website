@@ -10,6 +10,7 @@ import { sessionStore } from '../state/session.js';
 import { applicationStore } from '../state/application.js';
 import { demoPresets } from '../data/demo-application.js';
 import { demoUser } from '../data/demo-personnel.js';
+import { setDemoAdmin } from '../state/admin-access.js';
 
 const STATES = ['guest', 'logged_in', 'draft', 'submitted', 'pending_review', 'info_requested', 'approved', 'not_selected'];
 
@@ -21,6 +22,7 @@ function currentState() {
 }
 
 function apply(state) {
+  setDemoAdmin(false);
   if (state === 'guest') { applicationStore.set(null); sessionStore.set(null); return; }
   sessionStore.set({ ...demoUser, simulated: true });
   if (state === 'logged_in') { applicationStore.set(null); return; }
@@ -42,6 +44,7 @@ function draw() {
       <div class="demo__grid" role="group" aria-label="${t('demo.states')}">
         ${STATES.map((id) => html`<button type="button" data-demo-state="${id}" aria-pressed="${String(cur === id)}">${t(`demo.state.${id}`)}</button>`)}
       </div>
+      <a class="btn btn--block" href="#/status" data-demo-admin>${t('demo.tryAdmin')} ${icons.arrow}</a>
       <p class="demo__warn">${t('demo.shortcut')}</p>
     </div>`);
 }
@@ -63,9 +66,20 @@ export function initDemoPanel() {
   onLangChange(draw);
   delegate(document, 'click', '[data-demo-open]', () => { document.querySelector('.user-menu')?.remove(); toggleDemoPanel(true); });
   delegate(document, 'click', '[data-demo-close]', () => toggleDemoPanel(false));
+  const showStatus = (e, enabled) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    setDemoAdmin(enabled);
+    toggleDemoPanel(false);
+    if (location.hash === '#/status') window.dispatchEvent(new HashChangeEvent('hashchange'));
+    else location.hash = '#/status';
+  };
+  delegate(document, 'click', '[data-demo-admin]', (e) => showStatus(e, true));
+  delegate(document, 'click', '[data-demo-exit-admin]', (e) => showStatus(e, false));
   delegate(document, 'click', '[data-demo-state]', (e, b) => {
     apply(b.dataset.demoState);
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    if (location.hash === '#/admin') location.hash = '#/status';
+    else window.dispatchEvent(new HashChangeEvent('hashchange'));
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'D' || !e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;

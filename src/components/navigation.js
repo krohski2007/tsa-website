@@ -17,6 +17,7 @@ import { burstAt } from '../effects/burst.js';
 import { openLogin } from './login-modal.js';
 import { logout } from '../services/auth.js';
 import { live } from '../services/live.js';
+import { canReviewApplications } from '../state/admin-access.js';
 import { initials } from '../utils/format.js';
 import { musicButton } from './background-music.js';
 import { atmo, barcode, bits, pixels, brackets, scribble } from '../gfx/index.js';
@@ -78,6 +79,10 @@ function renderTopbar() {
 }
 
 const isActive = (n) => current === n.id;
+const menuDescription = (item, locked) => {
+  if (item.id === 'status' && canReviewApplications()) return t('nav.adminStatusDesc');
+  return t(item.sealed ? 'nav.sealedDesc' : locked ? 'nav.lockedDesc' : item.descKey);
+};
 const still = () => !effectsOn() || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
@@ -156,7 +161,7 @@ function renderMenu() {
             return html`<li class="mitem ${isActive(n) ? 'is-active' : ''} ${locked ? 'is-locked' : ''}" style="--i:${i}"><a href="${n.href}" data-i="${i}" ${isActive(n) ? html`aria-current="page"` : ''}>
               ${ring(i)}
               <span class="mitem__text"><span class="mitem__code" aria-hidden="true">${n.code}</span><span class="mitem__name">${t(n.key)}${locked ? html`<span class="mitem__lock">${icons.lock}</span><span class="sr-only">${t('nav.locked')}</span>` : ''}</span>
-              <span class="mitem__desc">${t(n.sealed ? 'nav.sealedDesc' : locked ? 'nav.lockedDesc' : n.descKey)}</span></span>
+              <span class="mitem__desc">${menuDescription(n, locked)}</span></span>
               ${chev}
               <span class="mitem__num"><span>${n.num}</span></span></a></li>`;
           })}</ol>
@@ -182,7 +187,7 @@ function point(i) {
   const set = (k, v) => { const n = d.querySelector(`[data-${k}]`); if (n) n.textContent = v; };
   set('mbig', it.num); set('mcode', it.code); set('mname', t(it.key)); set('mghost', it.code);
   const locked = it.gated && profileAccess().locked;
-  set('mdesc', t(it.sealed ? 'nav.sealedDesc' : locked ? 'nav.lockedDesc' : it.descKey));
+  set('mdesc', menuDescription(it, locked));
   d.style.setProperty('--a', String(i));
   const g = d.querySelector('[data-mglyph]'); if (g) g.innerHTML = glyph(i);
   if (still()) return;
@@ -244,7 +249,7 @@ function toggleUserMenu(btn) {
     <span class="label">${live ? getUser()?.username : t('nav.signedInSimulated')}</span>
     <a role="menuitem" href="${cta.href}">${t(cta.key)}${hasUnread() ? html`<span class="avatar__dot avatar__dot--inline" aria-label="${t('nav.newUpdate')}"></span>` : ''}</a>
     ${!access.locked ? html`<a role="menuitem" href="#/profile">${t('nav.agentProfile')}</a>` : ''}
-    ${live ? (['admin', 'owner'].includes(getUser()?.role) ? html`<a role="menuitem" href="#/admin">Admin</a>` : '') : html`<button role="menuitem" type="button" data-demo-open>${t('demo.open')}</button>`}
+    ${live ? (canReviewApplications() && cta.href !== '#/status' ? html`<a role="menuitem" href="#/status">${t('nav.status')}</a>` : '') : html`<button role="menuitem" type="button" data-demo-open>${t('demo.open')}</button>`}
     <button role="menuitem" type="button" data-logout>${t('nav.logout')}</button>`);
   topbarEl.appendChild(m);
   btn.setAttribute('aria-expanded', 'true');

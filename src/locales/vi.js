@@ -135,6 +135,7 @@ export default {
     agentProfile: 'Hồ sơ đặc vụ', agentProfileDesc: 'Hồ sơ nhân sự của bạn',
     locked: 'Đã khoá', lockedDesc: 'Mở khi hồ sơ được duyệt',
     sealedDesc: 'Nội dung tạm thời được niêm phong.',
+    adminStatusDesc: 'Duyệt hồ sơ, chỉnh lore và phân đội',
     recruitment: 'Tuyển chọn',
     login: 'Đăng nhập', loginDiscord: 'Đăng nhập bằng Discord', logout: 'Đăng xuất',
     effects: 'Hiệu ứng', music: 'Nhạc nền', nextTrack: 'Bài tiếp theo', newUpdate: 'Có cập nhật mới về hồ sơ',
@@ -164,6 +165,11 @@ export default {
   },
 
   demo: {
+    tryAdmin: 'Thử làm Admin',
+    exitAdmin: 'Về chế độ người dùng',
+    adminNotice: 'Admin demo. Duyệt, chỉnh lore và phân đội trên hồ sơ mẫu. Tải lại trang sẽ đặt lại thay đổi.',
+    reviewStale: 'Hồ sơ đã thay đổi. Mở lại hồ sơ trước khi lưu.',
+    reviewNeedsMessage: 'Nhập lời nhắn để yêu cầu ứng viên bổ sung.',
     open: 'Bảng trạng thái demo', title: 'Chuyển trạng thái demo', close: 'Đóng bảng demo', states: 'Các trạng thái demo',
     warnTitle: 'Trạng thái demo: không có hồ sơ thật.', warnBody: 'Dùng để xem trước các trạng thái mà giao diện này chưa thể tự tạo ra. Không có gì được gửi đi.',
     shortcut: 'Phím tắt: Shift + D',
