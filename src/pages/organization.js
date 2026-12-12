@@ -10,6 +10,7 @@ import { t, L, tList } from '../i18n/index.js';
 import { icons, insignia } from '../components/icons.js';
 import { shell, sec, mountShell, redacted } from '../components/page.js';
 import { divisions, teams, teamsOf, divisionStats, teamSize, isTeamSealed, getDivision, getTeamByNumber, teamLabel, ORG_IS_SAMPLE } from '../data/organization.js';
+import { loadRoster } from '../services/roster.js';
 import { getApplication } from '../state/application.js';
 import { profileAccess } from '../state/cta.js';
 import { ctaButton } from '../components/navigation.js';
@@ -33,20 +34,21 @@ function tree() {
   </div>`;
 }
 
-const teamBox = (tm) => (tm
-  ? html`<div class="opanel__tt"><p class="label">${t('p9.org.team')}</p><strong>${teamLabel(tm)}</strong></div>${slots(tm)}`
+const teamBox = (tm, roster) => (tm
+  ? html`<div class="opanel__tt"><p class="label">${t('p9.org.team')}</p><strong>${teamLabel(tm)}</strong></div>${slots(tm, roster)}`
   : html`<p class="opanel__hint">${t('p9.org.mapHint')}</p>`);
 
-function slots(tm) {
+function slots(tm, roster) {
   if (isTeamSealed(tm)) return html`<p class="seal">${icons.lock} ${t('p8.org.sealed')}</p>`;
   const cell = (role, filled, w) => html`<li class="slot ${filled ? '' : 'is-empty'}"><span class="slot__role">${role}</span>${filled ? redacted(w, t('p8.org.withheld')) : html`<span class="slot__none">—</span>`}</li>`;
   return html`<ul class="slots" aria-label="${t('p9.org.slots')}">
     ${cell(t('p8.org.captain'), !!tm.captainId, 70)}${cell(t('p8.org.vice'), !!tm.viceCaptainId, 56)}
     ${(tm.memberIds || []).map((_, k) => cell(t('p9.div.agent'), true, 38 + ((k * 23) % 44)))}
+    ${(roster.get(tm.number) || []).map((agent) => html`<li class="slot"><span class="slot__role">${t('p9.div.agent')}</span><strong>${agent.name}</strong>${agent.callsign ? html`<small>${agent.callsign}</small>` : ''}</li>`)}
   </ul>`;
 }
 
-function panel(d, tm) {
+function panel(d, tm, roster) {
   const s = divisionStats(d.id);
   const ts = teamsOf(d.id);
   return html`<div class="opanel ${d.sealed ? 'is-sealed' : ''}" style="--div:${d.accent}">
@@ -56,15 +58,15 @@ function panel(d, tm) {
       <div><p class="label">${pad(d.number)} // Division</p><h3>${d.name}</h3><p class="opanel__role">${d.specialization ? L(d.specialization) : t('p8.divs.unannounced')}</p></div>
     </div>
     ${d.sealed ? html`<div class="opanel__sealed">${hatch({ h: '10px', cls: 'opanel__hatch' })}<span class="seal">${icons.lock} ${t('p8.org.sealed')}</span><span>${t('p8.divs.sealedBody')}</span></div>` : html`
-    <dl class="opanel__stats"><div><dt>${t('p8.divs.stats.teams')}</dt><dd>${pad(s.teams)}</dd></div><div><dt>${t('p8.divs.stats.people')}</dt><dd>${pad(s.personnel)}</dd></div><div><dt>${t('p8.divs.commander')}</dt><dd>${d.commanderId ? redacted(80, t('p8.org.withheld')) : '—'}</dd></div></dl>
+    <dl class="opanel__stats"><div><dt>${t('p8.divs.stats.teams')}</dt><dd>${pad(s.teams)}</dd></div><div><dt>${t('p8.divs.stats.people')}</dt><dd>${pad(s.personnel + ts.reduce((n, team) => n + (roster.get(team.number)?.length || 0), 0))}</dd></div><div><dt>${t('p8.divs.commander')}</dt><dd>${d.commanderId ? redacted(80, t('p8.org.withheld')) : '—'}</dd></div></dl>
     <div class="obus">
       <p class="label obus__label">${t('p8.divs.stats.teams')} <span aria-hidden="true">// ${pad(ts.length)}</span></p>
       <ul class="obus__teams">${ts.map((x) => html`<li><button type="button" class="oteam ${tm?.number === x.number ? 'is-on' : ''} ${isTeamSealed(x) ? 'is-sealed' : ''}" data-pick-team="${x.number}" data-of="${d.id}" aria-pressed="${String(tm?.number === x.number)}">
         <span class="oteam__num" aria-hidden="true"><span>${pad(x.number)}</span></span>
-        <span class="oteam__txt"><strong>${teamLabel(x)}</strong><span>${isTeamSealed(x) ? html`${icons.lock} ${t('home2.org.sealed')}` : html`${teamSize(x)} · ${t('p9.div.agent')}`}</span></span>
+        <span class="oteam__txt"><strong>${teamLabel(x)}</strong><span>${isTeamSealed(x) ? html`${icons.lock} ${t('home2.org.sealed')}` : html`${teamSize(x) + (roster.get(x.number)?.length || 0)} · ${t('p9.div.agent')}`}</span></span>
       </button></li>`)}</ul>
     </div>
-    <div class="opanel__team" data-teambox>${teamBox(tm)}</div>
+    <div class="opanel__team" data-teambox>${teamBox(tm, roster)}</div>
     <a class="link" href="#/divisions/${d.id}">${t('p8.org.open')} ${icons.arrow}</a>`}
   </div>`;
 }
@@ -77,9 +79,10 @@ function where() {
   return html`<p>${t('p8.org.you.placed', { where: [d?.name, tm ? teamLabel(tm) : ''].filter(Boolean).join(' · ') })}</p><a class="btn btn--sm" href="#/profile">${t('cta.record')} ${icons.arrow}</a>`;
 }
 
-export default function organizationPage(root, { setTitle }) {
+export default async function organizationPage(root, { setTitle }) {
   setTitle(t('nav.organization'));
   const add = disposer();
+  const roster = await loadRoster().catch(() => new Map());
   let sel = divisions.find((d) => !d.sealed)?.id ?? divisions[0]?.id;
   let team = null;
 
@@ -88,7 +91,7 @@ export default function organizationPage(root, { setTitle }) {
     sections: [{ id: 'map', label: t('p9.org.map') }, { id: 'roles', label: t('p9.org.roles') }, { id: 'dir', label: t('p9.org.dir') }],
     body: html`
       ${sec('map', 1, t('p9.org.map'), html`<div class="otree">${tree()}<div class="otree__stage" data-panel aria-live="polite"></div></div>
-        ${ORG_IS_SAMPLE ? html`<p class="sample-note">${t('p8.org.sample')}</p>` : ''}`)}
+        ${ORG_IS_SAMPLE ? html`<p class="sample-note">${t(roster.size ? 'roster.sampleStructure' : 'p8.org.sample')}</p>` : ''}`)}
       ${sec('roles', 2, t('p8.org.ranksTitle'), html`<div class="roles">
         <ol class="ladder">${tList('p8.org.ranks').map((r, i) => html`<li style="--lv:${i}"><span class="ladder__n">${String(i + 1).padStart(2, '0')}</span><div><strong>${r.t}</strong><span>${r.b}</span></div></li>`)}</ol>
         <aside class="you frame"><p class="label">${t('p8.org.youTitle')}</p>${where()}</aside>
@@ -101,7 +104,7 @@ export default function organizationPage(root, { setTitle }) {
             <a class="dir__row ${sealed ? 'is-sealed' : ''}" role="row" href="#/divisions/${d?.id}" style="--div:${d?.accent}" data-of="${d?.id}">
               <span role="cell" class="dir__team">${teamLabel(tm)}</span><span role="cell" class="dir__div"><i aria-hidden="true"></i>${d?.name}</span>
               <span role="cell">${sealed ? html`<span class="seal">${icons.lock} ${t('p8.org.sealed')}</span>` : tm.captainId ? redacted(60, t('p8.org.withheld')) : '—'}</span>
-              <span role="cell" class="mono">${sealed ? '—' : teamSize(tm)}</span></a>`; })}
+              <span role="cell" class="mono">${sealed ? '—' : teamSize(tm) + (roster.get(tm.number)?.length || 0)}</span></a>`; })}
         </div>`)}`,
   }));
   add(mountShell(root));
@@ -112,7 +115,7 @@ export default function organizationPage(root, { setTitle }) {
   const draw = (first = false) => {
     const d = getDivision(sel);
     root.querySelectorAll('[data-pick-div]').forEach((b) => { const on = b.dataset.pickDiv === sel; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
-    render(side, panel(d, team));
+    render(side, panel(d, team, roster));
     if (!first) { enter(side.firstElementChild, 'translateX(18px)'); side.querySelectorAll('.oteam').forEach((x, i) => x.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 120 + i * 50, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' })); }
   };
   draw(true);
@@ -123,7 +126,7 @@ export default function organizationPage(root, { setTitle }) {
     team = team?.number === tm.number ? null : tm;
     side.querySelectorAll('.oteam').forEach((x) => { const on = Number(x.dataset.pickTeam) === team?.number; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
     const box = side.querySelector('[data-teambox]');
-    render(box, teamBox(team));
+    render(box, teamBox(team, roster));
     enter(box, 'translateY(10px)');
   }));
 

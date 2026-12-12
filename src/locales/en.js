@@ -4,6 +4,7 @@
 import { G } from './glossary.js';
 
 export default {
+  roster: { addTo: 'Add an agent to {team}', add: 'Add to team', candidate: 'Approved applications', choose: 'Choose an agent', loading: 'Loading applications…', empty: 'No approved applications are available to add.', publishedHint: 'The lore name and callsign will be public in this team. Agents already assigned to another team will be moved here.', added: 'Member added to {team}.', invalid: 'Only approved applications can join an open team.', sampleStructure: 'The organization structure uses sample data. Additional members are published by TSA.' },
   adminFlow: { submit: 'Submit to TSA', sent: 'TSA received your application', submitted: 'Submitted to TSA', waiting: 'Your application is waiting for TSA review.', lorePolicy: 'TSA may edit your character to fit the lore during review.', official: 'Official lore' },
   meta: { description: `${G.tsaFull} — preserving the continuity of time. Official portal of ${G.tsa}, ${G.universe}.` },
   site: { documentTitle: `${G.tsa} — ${G.tsaFull}`, slogan: 'For the stability across time.' },

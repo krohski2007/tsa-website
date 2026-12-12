@@ -3,7 +3,7 @@ import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { limits, policy } from '../src/data/content.js';
 import { REQUIRED } from '../src/pages/recruitment/validation.js';
-import { getTeamByNumber } from '../src/data/organization.js';
+import { getTeamByNumber, isTeamSealed, publishedRosterEntry } from '../src/data/organization.js';
 
 const { TSA_DISCORD_CLIENT_ID: clientId, TSA_DISCORD_CLIENT_SECRET: clientSecret, TSA_OWNER_DISCORD_ID: owner } = process.env;
 const origin = new URL(process.env.TSA_SITE_URL || 'http://127.0.0.1:5173').origin;
@@ -128,6 +128,10 @@ async function handle(req, res) {
     return redirect(res, `/#/${back}`, [cookie('tsa_session', id, 604800), cookie('tsa_oauth', '', 0)]);
   }
   if (method === 'GET' && path === '/session') return json(res, { user, application: user ? readApp(user.id) : null });
+  if (method === 'GET' && path === '/roster') {
+    const rows = db.prepare("SELECT data FROM applications WHERE json_extract(data, '$.rosterPublished') = 1").all();
+    return json(res, rows.map(({ data }) => publishedRosterEntry(JSON.parse(data))).filter(Boolean));
+  }
   if (!user) fail(401, 'Sign in with Discord');
   if (method === 'POST' && path === '/logout') {
     db.prepare('DELETE FROM sessions WHERE id = ?').run(digest(cookies.tsa_session));
@@ -180,12 +184,24 @@ async function handle(req, res) {
   if (path === '/admin/applications' && method === 'GET') {
     const rows = db.prepare('SELECT owner, data FROM applications').all();
     return json(res, rows.map((row) => {
-      const { id, username, status, character: { name }, updatedAt } = JSON.parse(row.data);
-      return { owner: row.owner, id, username, status, name, updatedAt };
+      const { id, username, status, character: { name }, updatedAt, assignment, rosterPublished } = JSON.parse(row.data);
+      return { owner: row.owner, id, username, status, name, updatedAt, assignment, rosterPublished: !!rosterPublished };
     }).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
   }
   if (path.startsWith('/admin/applications/')) {
     const [, , , subject, attachment] = path.split('/');
+    if (attachment === 'roster' && method === 'PATCH') {
+      const input = await body(req);
+      const app = readApp(subject);
+      const team = getTeamByNumber(input.teamNumber);
+      if (!app || app.status !== 'approved') fail(409, 'Only approved applications can join a team roster');
+      if (!team || isTeamSealed(team)) fail(400, 'Select an open team');
+      if (app.rosterPublished && app.assignment?.teamNumber === team.number) return json(res, publishedRosterEntry(app));
+      const next = setStatus({ ...app, assignment: { divisionId: team.divisionId, teamNumber: team.number }, rosterPublished: true }, app.status);
+      next.reviewNotice = { version: next.version, status: next.status, at: next.updatedAt };
+      change(user.id, 'publish_roster', subject, { before: app.assignment, after: next.assignment }, () => storeApp(subject, next));
+      return json(res, publishedRosterEntry(next));
+    }
     if (attachment === 'model' && method === 'GET') {
       const model = db.prepare('SELECT data FROM models WHERE owner = ?').get(subject);
       if (!model) fail(404, 'Model not found');
@@ -216,7 +232,8 @@ async function handle(req, res) {
       }
       const assignment = team ? { divisionId: team.divisionId, teamNumber: team.number } : null;
       const personnelId = officialCharacter ? (app.personnelId || app.id.replace(/^APP-/, 'TSA-')) : null;
-      const next = setStatus({ ...app, character: officialCharacter || app.character, officialCharacter, assignment, personnelId, reviewerMessage, loreNote: text(input.loreNote ?? '', 4000) }, input.status);
+      const rosterPublished = !!(app.rosterPublished && team && app.assignment?.teamNumber === team.number);
+      const next = setStatus({ ...app, character: officialCharacter || app.character, officialCharacter, assignment, rosterPublished, personnelId, reviewerMessage, loreNote: text(input.loreNote ?? '', 4000) }, input.status);
       next.reviewNotice = { version: next.version, status: next.status, at: next.updatedAt };
       change(user.id, input.status === app.status ? 'update' : input.status, subject, { before: app, after: next }, () => storeApp(subject, next));
       return json(res, next);

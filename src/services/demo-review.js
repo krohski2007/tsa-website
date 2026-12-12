@@ -1,5 +1,5 @@
 import { demoPresets } from '../data/demo-application.js';
-import { getTeamByNumber } from '../data/organization.js';
+import { getTeamByNumber, isTeamSealed, publishedRosterEntry } from '../data/organization.js';
 import { validate } from '../pages/recruitment/validation.js';
 import { t } from '../i18n/index.js';
 import { applicationStore } from '../state/application.js';
@@ -23,14 +23,32 @@ function find(id) {
   throw new Error(t('demo.reviewStale'));
 }
 
+function store(id, next) {
+  if (id === owner) record = next;
+  else applicationStore.set({ ...next, demo: true });
+}
+
 export const demoReview = {
   async list() {
     const app = applicantRecord();
     const selected = app || record;
-    return [{ owner: app ? `local:${app.id}` : owner, id: selected.id, name: selected.character.name, status: selected.status }];
+    return [{ owner: app ? `local:${app.id}` : owner, id: selected.id, name: selected.character.name, status: selected.status, assignment: selected.assignment, rosterPublished: selected.rosterPublished }];
   },
 
   get: async (id) => structuredClone(find(id)),
+
+  roster: () => [applicationStore.get(), record].map(publishedRosterEntry).filter(Boolean),
+
+  async publish(id, teamNumber) {
+    const app = find(id);
+    const team = getTeamByNumber(teamNumber);
+    if (app.status !== 'approved' || !team || isTeamSealed(team)) throw new Error(t('roster.invalid'));
+    if (app.rosterPublished && app.assignment?.teamNumber === team.number) return;
+    const at = new Date().toISOString();
+    const version = app.version + 1;
+    store(id, { ...app, version, updatedAt: at, assignment: { divisionId: team.divisionId, teamNumber: team.number }, rosterPublished: true,
+      history: [{ actor: 'Demo Admin', action: 'publish_roster', at }, ...app.history], reviewNotice: { version, status: app.status, at } });
+  },
 
   async save(id, { version, status, teamNumber, character, reviewerMessage, loreNote }) {
     const app = find(id);
@@ -50,11 +68,11 @@ export const demoReview = {
       officialCharacter: status === 'approved' ? official : null,
       personnelId: status === 'approved' ? (app.personnelId || (app.id === seed.id ? demoPresets.approved().personnelId : `DEMO-${app.id.slice(4)}`)) : null,
       assignment: team ? { divisionId: team.divisionId, teamNumber: team.number } : null,
+      rosterPublished: !!(app.rosterPublished && team && app.assignment?.teamNumber === team.number),
       statusHistory: status === app.status ? app.statusHistory : [...app.statusHistory, { status, at }],
       history: [{ actor: 'Demo Admin', action: status === app.status ? 'update' : status, at }, ...app.history],
       reviewNotice: { version: version + 1, status, at },
     };
-    if (id === owner) record = next;
-    else applicationStore.set({ ...next, demo: true });
+    store(id, next);
   },
 };

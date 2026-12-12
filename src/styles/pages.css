@@ -263,6 +263,11 @@ a.dir__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .rboard { display: grid; gap: 18px; align-content: start; padding: 22px; }
 .rboard::after { content: ''; position: absolute; left: 0; top: 0; width: 3px; height: 40px; background: var(--div-ink); }
 .rboard__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } .rboard__head strong { font: 400 28px/1 var(--serif); } .rboard__head .label { color: var(--ink-3); }
+.rboard__add { flex: none; border: 1px solid var(--line-2); color: var(--accent-ink); font: 800 24px/1 var(--display); }
+.rboard__add:hover { background: var(--accent); color: var(--on-accent); }
+.rslot--published .rslot__face { display: grid; place-items: center; font-weight: 700; }
+.rslot--published strong, .rslot--published small { display: block; overflow-wrap: anywhere; }
+.rslot--published small { color: var(--ink-2); }
 .rboard__slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .rslot { display: grid; grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: 'f r' 'f n'; column-gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); }
 .rslot__face { grid-area: f; width: 30px; height: 30px; background: color-mix(in srgb, var(--div) 26%, var(--surface)); } .rslot__role { grid-area: r; } .rslot > :last-child { grid-area: n; }
@@ -422,7 +427,7 @@ a.dir__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .admin__attachments { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .admin__portrait { display: grid; place-items: center; width: 64px; aspect-ratio: 1; background: var(--panel); color: var(--panel-ink); border: 1px solid var(--line-2); font: 800 22px/1 var(--display); overflow: hidden; }
 .admin__portrait img { width: 100%; height: 100%; object-fit: cover; }
-.admin :is(.admin__form, .admin__queue-filter) select { background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); min-height: 44px; padding: 8px; }
+.admin__form select, .admin__queue-filter select { background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); min-height: 44px; padding: 8px; }
 .admin__queue-filter { margin-bottom: var(--s2); }
 .admin__form .btn { justify-self: start; }
 .admin__access { border-top: 1px solid var(--line-2); margin-top: var(--s4); padding-top: var(--s3); }

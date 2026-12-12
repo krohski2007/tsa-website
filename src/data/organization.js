@@ -38,6 +38,12 @@ export function divisionStats(divisionId) {
 /** A Team is sealed by its own status or by a sealed parent Division. */
 export const isTeamSealed = (t) => t?.status === 'sealed' || !!getDivision(t?.divisionId)?.sealed;
 
+export function publishedRosterEntry(app) {
+  const team = getTeamByNumber(app?.assignment?.teamNumber);
+  if (!app?.rosterPublished || app.status !== 'approved' || !team || isTeamSealed(team)) return null;
+  return { teamNumber: team.number, name: app.character.name, callsign: app.character.callsign || '' };
+}
+
 /** Totals over OPEN records only; sealed Divisions are counted separately. */
 export function totals() {
   const open = divisions.filter((d) => !d.sealed);
