@@ -23,6 +23,7 @@ const routes = [
   { path: '/apply', nav: 'apply', load: () => import('./pages/recruitment/apply.js') },
   { path: '/status', nav: 'status', load: () => import('./pages/recruitment/status.js') },
   { path: '/profile', nav: 'profile', load: () => import('./pages/agent-profile.js') },
+  { path: '/admin', nav: 'admin', load: () => import('./pages/admin.js') },
 ];
 
 function match(path) {

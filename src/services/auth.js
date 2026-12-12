@@ -15,6 +15,8 @@
  */
 import { sessionStore } from '../state/session.js';
 import { demoUser } from '../data/demo-personnel.js';
+import { applicationStore } from '../state/application.js';
+import { live, request } from './live.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -26,7 +28,10 @@ export async function login() {
 }
 
 export async function logout() {
-  await wait(150);
+  if (live) {
+    await request('/logout', 'POST');
+    applicationStore.set(null);
+  } else await wait(150);
   sessionStore.set(null);
 }
 

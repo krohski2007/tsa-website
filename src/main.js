@@ -14,6 +14,7 @@ import { initDemoPanel } from './components/demo-panel.js'; // DEMO — remove w
 import { startRouter } from './router.js';
 import { effectsOn } from './state/prefs.js';
 import { initBackgroundMusic } from './components/background-music.js';
+import { live, restoreLiveSession } from './services/live.js';
 
 document.documentElement.classList.toggle('fx-off', !effectsOn());
 document.documentElement.classList.add('js');
@@ -22,16 +23,18 @@ const nav = initNavigation();
 initBackgroundMusic();
 initFooter();
 const hud = initHud();
-initDemoPanel(); // DEMO — remove with backend
+if (!live) initDemoPanel();
 bindCTA();
 initSprites();
 initClickPrism();
 initLockedHover();
 applyStatic();
 
-startRouter({ onRoute: (id) => {
-  document.documentElement.classList.remove('is-booting');
-  nav.refreshBar();
-  hud.route(id);
-} });
-probePerformance();
+restoreLiveSession().then(() => {
+  startRouter({ onRoute: (id) => {
+    document.documentElement.classList.remove('is-booting');
+    nav.refreshBar();
+    hud.route(id);
+  } });
+  probePerformance();
+});

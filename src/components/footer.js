@@ -7,6 +7,7 @@ import { applicationStore } from '../state/application.js';
 import { prefsStore, effectsOn } from '../state/prefs.js';
 import { t, onLangChange } from '../i18n/index.js';
 import { langSwitch } from './navigation.js';
+import { live } from '../services/live.js';
 
 /** Footer: always the deep night colour, in both themes. States the demo status plainly. */
 export function initFooter() {
@@ -22,10 +23,10 @@ export function initFooter() {
           <div class="footer__col"><h2>${t('nav.recruitment')}</h2>
             <a href="${cta.href}" data-cta="${cta.action}">${t(cta.key)}</a><a href="#/status">${t('nav.status')}</a><a href="#/profile">${t('nav.agentProfile')}</a>
             <div class="footer__tools">${langSwitch()}<button type="button" class="switch" role="switch" aria-checked="${String(effectsOn())}" data-fx><span class="switch__track" aria-hidden="true"></span><span>${t('nav.effects')}</span></button></div>
-            <button type="button" data-demo-open>${t('demo.open')}</button>
+            ${live ? '' : html`<button type="button" data-demo-open>${t('demo.open')}</button>`}
           </div>
         </div>
-        <div class="footer__bottom"><span>${t('footer.demoNotice')}</span><span class="mono">© ${new Date().getFullYear()} ${site.universe} · ${site.version}</span></div>
+        <div class="footer__bottom">${live ? '' : html`<span>${t('footer.demoNotice')}</span>`}<span class="mono">© ${new Date().getFullYear()} ${site.universe} · ${site.version}</span></div>
       </div>`);
   };
   draw();

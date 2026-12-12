@@ -16,6 +16,7 @@ import { trapFocus } from './modal.js';
 import { burstAt } from '../effects/burst.js';
 import { openLogin } from './login-modal.js';
 import { logout } from '../services/auth.js';
+import { live } from '../services/live.js';
 import { initials } from '../utils/format.js';
 import { musicButton } from './background-music.js';
 import { atmo, barcode, bits, pixels, brackets, scribble } from '../gfx/index.js';
@@ -240,10 +241,10 @@ function toggleUserMenu(btn) {
   m.className = 'user-menu';
   m.setAttribute('role', 'menu');
   m.innerHTML = String(html`
-    <span class="label">${t('nav.signedInSimulated')}</span>
+    <span class="label">${live ? getUser()?.username : t('nav.signedInSimulated')}</span>
     <a role="menuitem" href="${cta.href}">${t(cta.key)}${hasUnread() ? html`<span class="avatar__dot avatar__dot--inline" aria-label="${t('nav.newUpdate')}"></span>` : ''}</a>
     ${!access.locked ? html`<a role="menuitem" href="#/profile">${t('nav.agentProfile')}</a>` : ''}
-    <button role="menuitem" type="button" data-demo-open>${t('demo.open')}</button>
+    ${live ? (['admin', 'owner'].includes(getUser()?.role) ? html`<a role="menuitem" href="#/admin">Admin</a>` : '') : html`<button role="menuitem" type="button" data-demo-open>${t('demo.open')}</button>`}
     <button role="menuitem" type="button" data-logout>${t('nav.logout')}</button>`);
   topbarEl.appendChild(m);
   btn.setAttribute('aria-expanded', 'true');

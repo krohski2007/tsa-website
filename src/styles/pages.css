@@ -396,3 +396,15 @@ a.dir__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 @media (max-width: 960px) { .capply, .srecord { grid-template-columns: 1fr; } .capply__aside, .srecord__side { position: static; } .capply__aside { order: -1; } .apply-overview { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .kv__item { grid-template-columns: 1fr; gap: 2px; } .aprog { position: static; } }
 .page-head + :is(.container, .section) { padding-top: var(--s4); }
+.admin__layout { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr); gap: var(--s4); align-items: start; margin-block: var(--s3); }
+.admin__queue, .admin__form, .admin__record { display: grid; gap: var(--s2); min-width: 0; }
+.admin__queue button { display: grid; gap: 4px; text-align: left; background: var(--surface); border: 1px solid var(--line-2); padding: var(--s2); }
+.admin__queue button[aria-current='true'] { border-color: var(--accent-ink); }
+.admin__record { border-top: 2px solid var(--accent); padding-top: var(--s2); }
+.admin__decision { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.admin__form select { background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); min-height: 44px; padding: 8px; }
+.admin__form .btn { justify-self: start; }
+.admin__images { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.admin__images img { width: 84px; height: 84px; object-fit: contain; image-rendering: pixelated; }
+.admin__access { border-top: 1px solid var(--line-2); margin-top: var(--s4); padding-top: var(--s3); }
+@media (max-width: 720px) { .admin__layout { grid-template-columns: 1fr; gap: var(--s3); } }
