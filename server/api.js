@@ -1,0 +1,231 @@
+import { createServer } from 'node:http';
+import { randomBytes, randomUUID, createHash } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+import { limits, policy } from '../src/data/content.js';
+import { REQUIRED } from '../src/pages/recruitment/validation.js';
+import { getTeamByNumber } from '../src/data/organization.js';
+
+const { TSA_DISCORD_CLIENT_ID: clientId, TSA_DISCORD_CLIENT_SECRET: clientSecret, TSA_OWNER_DISCORD_ID: owner } = process.env;
+const origin = new URL(process.env.TSA_SITE_URL || 'http://127.0.0.1:5173').origin;
+if (!clientId || !clientSecret || !/^\d{17,20}$/.test(owner || '')) throw new Error('Configure TSA_DISCORD_CLIENT_ID, TSA_DISCORD_CLIENT_SECRET and TSA_OWNER_DISCORD_ID.');
+const callback = `${origin}/api/tsa/callback`;
+const db = new DatabaseSync(process.env.TSA_DB_PATH || 'tsa-admin.sqlite');
+db.exec(`PRAGMA journal_mode = WAL;
+  CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, user TEXT NOT NULL, expires INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS identities (id TEXT PRIMARY KEY, username TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS admins (id TEXT PRIMARY KEY);
+  CREATE TABLE IF NOT EXISTS applications (owner TEXT PRIMARY KEY, data TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS models (owner TEXT PRIMARY KEY, data BLOB NOT NULL);
+  CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL, snapshot TEXT, at TEXT NOT NULL);`);
+
+const token = () => randomBytes(32).toString('base64url');
+const digest = (value) => createHash('sha256').update(value).digest('base64url');
+const stamp = () => new Date().toISOString();
+const cookie = (key, value, age) => `${key}=${value}; Path=/api/tsa; HttpOnly; SameSite=Lax; Max-Age=${age}${origin.startsWith('https:') ? '; Secure' : ''}`;
+const discordId = (value) => typeof value === 'string' && /^\d{17,20}$/.test(value);
+const fields = Object.fromEntries(['name', 'callsign', 'description', 'weapon', 'power'].map((key) => [key, limits[key]]));
+const reviewStates = ['pending_review', 'info_requested', 'approved', 'not_selected'];
+const selectApp = db.prepare('SELECT data FROM applications WHERE owner = ?');
+const updateApp = db.prepare('INSERT INTO applications VALUES (?, ?) ON CONFLICT(owner) DO UPDATE SET data = excluded.data');
+const audit = db.prepare('INSERT INTO audit(actor, action, target, snapshot, at) VALUES (?, ?, ?, ?, ?)');
+
+function fail(status, message) { throw Object.assign(new Error(message), { status }); }
+function readApp(id) { return JSON.parse(selectApp.get(id)?.data || 'null'); }
+function storeApp(id, app) { updateApp.run(id, JSON.stringify(app)); }
+function change(actor, action, target, snapshot, save) {
+  db.exec('BEGIN IMMEDIATE');
+  try { save(); audit.run(actor, action, target, JSON.stringify(snapshot), stamp()); db.exec('COMMIT'); }
+  catch (error) { db.exec('ROLLBACK'); throw error; }
+}
+function json(res, value, status = 200) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(value));
+}
+function redirect(res, location, cookies = []) {
+  res.writeHead(303, { Location: location, 'Set-Cookie': cookies, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+  res.end();
+}
+async function body(req) {
+  let bytes = 0;
+  const chunks = [];
+  for await (const chunk of req) {
+    bytes += chunk.length;
+    if (bytes > 20_000_000) fail(413, 'Request too large');
+    chunks.push(chunk);
+  }
+  try {
+    const input = JSON.parse(Buffer.concat(chunks).toString());
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error();
+    return input;
+  } catch { fail(400, 'Invalid JSON'); }
+}
+function text(value, max) {
+  if (typeof value !== 'string' || value.length > max) fail(400, 'Invalid text field');
+  return value.trim();
+}
+function lore(input) {
+  const result = Object.fromEntries(Object.entries(fields).map(([key, max]) => [key, text(input?.[key] ?? '', max)]));
+  if (REQUIRED.some((key) => !result[key])) fail(400, 'All required character fields must be filled');
+  return result;
+}
+function character(input) {
+  const result = lore(input);
+  for (const key of ['avatar', 'skin']) {
+    const value = input?.[key];
+    result[key] = typeof value === 'string' && value.length <= Math.ceil(limits[`${key}Bytes`] * 4 / 3) + 32 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value) ? value : null;
+  }
+  return { ...result, accent: /^#[0-9a-f]{6}$/i.test(input?.accent) ? input.accent : '#8fb4ff', skinName: text(input?.skinName ?? '', 255), model: null };
+}
+function readModel(value) {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9+/=]+$/.test(value)) fail(400, 'Invalid model');
+  const file = Buffer.from(value, 'base64');
+  if (file.length < 12 || file.length > limits.modelBytes || file.toString('ascii', 0, 4) !== 'glTF' || file.readUInt32LE(4) !== 2 || file.readUInt32LE(8) !== file.length) fail(400, 'Invalid GLB model');
+  return file;
+}
+function setStatus(app, status) {
+  const at = stamp();
+  return { ...app, status, updatedAt: at, version: (app.version || 0) + 1,
+    statusHistory: app.status === status ? app.statusHistory : [...app.statusHistory, { status, at }] };
+}
+
+async function handle(req, res) {
+  const url = new URL(req.url, origin);
+  const path = url.pathname.replace(/^\/api\/tsa(?=\/)/, '');
+  const method = req.method;
+  const cookies = Object.fromEntries((req.headers.cookie || '').split('; ').filter(Boolean).map((value) => value.split('=')));
+  const session = cookies.tsa_session ? db.prepare('SELECT user FROM sessions WHERE id = ? AND expires > ?').get(digest(cookies.tsa_session), Date.now()) : null;
+  const user = session ? { ...JSON.parse(session.user) } : null;
+  if (user) user.role = user.id === owner ? 'owner' : db.prepare('SELECT id FROM admins WHERE id = ?').get(user.id) ? 'admin' : 'applicant';
+  if (method !== 'GET' && req.headers.origin !== origin) fail(403, 'Invalid origin');
+
+  if (method === 'GET' && path === '/login') {
+    const state = token();
+    const verifier = token();
+    const back = ['admin', 'apply', 'status'].includes(url.searchParams.get('next')) ? url.searchParams.get('next') : 'apply';
+    const params = new URLSearchParams({ client_id: clientId, response_type: 'code', redirect_uri: callback, scope: 'identify', state,
+      code_challenge: digest(verifier), code_challenge_method: 'S256' });
+    return redirect(res, `https://discord.com/oauth2/authorize?${params}`, [cookie('tsa_oauth', `${state}.${verifier}.${back}`, 600)]);
+  }
+  if (method === 'GET' && path === '/callback') {
+    const [state, verifier, back] = (cookies.tsa_oauth || '').split('.');
+    const code = url.searchParams.get('code');
+    if (!state || !verifier || !['admin', 'apply', 'status'].includes(back) || state !== url.searchParams.get('state') || !code) fail(400, 'Discord sign-in was cancelled or expired');
+    const exchange = await fetch('https://discord.com/api/oauth2/token', { method: 'POST', signal: AbortSignal.timeout(10000), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, grant_type: 'authorization_code', redirect_uri: callback, code, code_verifier: verifier }) });
+    if (!exchange.ok) fail(502, 'Discord could not verify the sign-in');
+    const { access_token: accessToken } = await exchange.json();
+    const identity = await fetch('https://discord.com/api/v10/users/@me', { signal: AbortSignal.timeout(10000), headers: { Authorization: `Bearer ${accessToken}` } });
+    if (!identity.ok) fail(502, 'Discord identity unavailable');
+    const profile = await identity.json();
+    if (!discordId(profile.id)) fail(502, 'Discord identity unavailable');
+    const id = token();
+    const person = { id: profile.id, username: profile.username, displayName: profile.global_name || profile.username, avatar: profile.avatar ? `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.png` : '' };
+    db.prepare('INSERT INTO identities VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET username = excluded.username').run(person.id, person.username);
+    db.prepare('DELETE FROM sessions WHERE expires <= ? OR id = ?').run(Date.now(), digest(cookies.tsa_session || ''));
+    db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(digest(id), JSON.stringify(person), Date.now() + 604800000);
+    return redirect(res, `/#/${back}`, [cookie('tsa_session', id, 604800), cookie('tsa_oauth', '', 0)]);
+  }
+  if (method === 'GET' && path === '/session') return json(res, { user, application: user ? readApp(user.id) : null });
+  if (!user) fail(401, 'Sign in with Discord');
+  if (method === 'POST' && path === '/logout') {
+    db.prepare('DELETE FROM sessions WHERE id = ?').run(digest(cookies.tsa_session));
+    res.setHeader('Set-Cookie', cookie('tsa_session', '', 0));
+    return json(res, null);
+  }
+  if (path === '/application') {
+    if (method === 'GET') return json(res, readApp(user.id));
+    const input = method === 'DELETE' ? {} : await body(req);
+    const current = readApp(user.id);
+    if (method === 'POST') {
+      if (current && !policy.editableStatuses.includes(current.status)) fail(409, 'Application cannot be edited');
+      const submitted = character(input.character);
+      const model = input.model ? readModel(input.model) : null;
+      if (model) submitted.model = { name: text(input.character.model?.name || 'model.glb', 120), size: model.length, stored: false };
+      else if (input.character.model && current?.character.model) submitted.model = current.character.model;
+      const at = stamp();
+      const initial = current || { schemaVersion: 3, id: `APP-${randomUUID().slice(0, 8).toUpperCase()}`, createdAt: at, submittedAt: at, statusHistory: [], replies: [] };
+      const app = setStatus({ ...initial, username: user.username, character: submitted, originalCharacter: initial.originalCharacter || submitted, managed: true }, 'submitted');
+      change(user.id, 'submit', user.id, submitted, () => {
+        storeApp(user.id, app);
+        if (model) db.prepare('INSERT INTO models VALUES (?, ?) ON CONFLICT(owner) DO UPDATE SET data = excluded.data').run(user.id, model);
+        else if (!submitted.model) db.prepare('DELETE FROM models WHERE owner = ?').run(user.id);
+      });
+      return json(res, app);
+    }
+    if (method === 'PATCH') {
+      if (current?.status !== 'info_requested') fail(409, 'A reply was not requested');
+      const message = text(input.text, 4000);
+      if (!message) fail(400, 'Reply is required');
+      const app = setStatus({ ...current, replies: [...current.replies, { at: stamp(), text: message }] }, 'pending_review');
+      change(user.id, 'reply', user.id, message, () => storeApp(user.id, app));
+      return json(res, app);
+    }
+    if (method === 'DELETE') {
+      if (!current || !policy.canWithdraw.includes(current.status)) fail(409, 'Application cannot be withdrawn');
+      change(user.id, 'withdraw', user.id, current, () => {
+        db.prepare('DELETE FROM applications WHERE owner = ?').run(user.id);
+        db.prepare('DELETE FROM models WHERE owner = ?').run(user.id);
+      });
+      return json(res, null);
+    }
+  }
+  if (!path.startsWith('/admin/')) fail(404, 'Unknown endpoint');
+  if (user.role === 'applicant') fail(403, 'Admin access required');
+  if (path === '/admin/applications' && method === 'GET') {
+    const rows = db.prepare('SELECT owner, data FROM applications').all();
+    return json(res, rows.map((row) => {
+      const { id, username, status, character: { name }, updatedAt } = JSON.parse(row.data);
+      return { owner: row.owner, id, username, status, name, updatedAt };
+    }).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
+  }
+  if (path.startsWith('/admin/applications/')) {
+    const [, , , subject, attachment] = path.split('/');
+    if (attachment === 'model' && method === 'GET') {
+      const model = db.prepare('SELECT data FROM models WHERE owner = ?').get(subject);
+      if (!model) fail(404, 'Model not found');
+      res.writeHead(200, { 'Content-Type': 'model/gltf-binary', 'Content-Disposition': 'attachment; filename="character.glb"', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      return res.end(Buffer.from(model.data));
+    }
+    if (method === 'GET') {
+      const app = readApp(subject);
+      if (!app) fail(404, 'Application not found');
+      const history = db.prepare('SELECT actor, action, at FROM audit WHERE target = ? AND at >= ? ORDER BY id DESC').all(subject, app.createdAt);
+      return json(res, { ...app, history });
+    }
+    if (method === 'PATCH') {
+      const input = await body(req);
+      const app = readApp(subject);
+      if (!app) fail(404, 'Application not found');
+      if (app.version !== input.version) fail(409, 'Application changed. Refresh before saving.');
+      if (!reviewStates.includes(input.status) || (app.status === 'approved' && input.status !== 'approved')) fail(400, 'Invalid review decision');
+      const team = input.teamNumber ? getTeamByNumber(input.teamNumber) : null;
+      if ((input.teamNumber && !team) || (team && input.status !== 'approved')) fail(400, 'Invalid team assignment');
+      const reviewerMessage = text(input.reviewerMessage ?? '', 4000);
+      if (input.status === 'info_requested' && !reviewerMessage) fail(400, 'A message is required');
+      const officialCharacter = input.status === 'approved' ? { ...app.character, ...lore(input.character) } : null;
+      const assignment = team ? { divisionId: team.divisionId, teamNumber: team.number } : null;
+      const next = setStatus({ ...app, character: officialCharacter || app.character, officialCharacter, assignment, reviewerMessage, loreNote: text(input.loreNote ?? '', 4000) }, input.status);
+      change(user.id, input.status === app.status ? 'update' : input.status, subject, { before: app, after: next }, () => storeApp(subject, next));
+      return json(res, next);
+    }
+  }
+  if (path === '/admin/access') {
+    if (user.role !== 'owner') fail(403, 'Owner access required');
+    if (method === 'GET') return json(res, {
+      people: db.prepare('SELECT admins.id, identities.username FROM admins LEFT JOIN identities USING (id) ORDER BY admins.id').all(),
+      history: db.prepare("SELECT actor, action, target, at FROM audit WHERE action IN ('grant_admin', 'revoke_admin') ORDER BY id DESC LIMIT 50").all(),
+    });
+    const { id } = await body(req);
+    if (!discordId(id) || id === owner) fail(400, 'Invalid Discord user ID');
+    if (method === 'POST') change(user.id, 'grant_admin', id, null, () => db.prepare('INSERT OR IGNORE INTO admins VALUES (?)').run(id));
+    else if (method === 'DELETE') change(user.id, 'revoke_admin', id, null, () => db.prepare('DELETE FROM admins WHERE id = ?').run(id));
+    else fail(405, 'Method not allowed');
+    return json(res, null);
+  }
+  fail(404, 'Unknown endpoint');
+}
+
+createServer((req, res) => handle(req, res).catch((error) => {
+  if (!error.status) console.error(error);
+  if (!res.headersSent) json(res, { error: error.status ? error.message : 'Server error' }, error.status || 500);
+  else res.end();
+})).listen(Number(process.env.TSA_API_PORT || 8787), '127.0.0.1');

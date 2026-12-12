@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:api": "node --env-file-if-exists=.env server/api.js",
     "build": "vite build",
     "preview": "vite preview",
     "gen-image": "node --env-file-if-exists=.env scripts/gen-image.mjs"

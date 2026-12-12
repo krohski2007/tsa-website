@@ -43,7 +43,7 @@ export const policy = {
 /** Application field limits (section 07). */
 export const limits = {
   name: 40, callsign: 24, weapon: 120, description: 500, power: 600,
-  avatarBytes: 2 * 1024 * 1024, skinBytes: 2 * 1024 * 1024, 
+  avatarBytes: 2 * 1024 * 1024, skinBytes: 2 * 1024 * 1024, modelBytes: 10 * 1024 * 1024,
 };
 
 export const accentPresets = [
