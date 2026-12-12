@@ -2,7 +2,6 @@
  * Home (v8): headquarters hero → 01 world → 02 organization → 03 timeline → 04 recruitment.
  */
 import { html, render, disposer } from '../utils/dom.js';
-import { asset } from '../utils/asset.js';
 import { t, L } from '../i18n/index.js';
 import { icons, insignia } from '../components/icons.js';
 import { ctaButton } from '../components/navigation.js';
@@ -10,7 +9,6 @@ import { heroSection, mountHero } from '../components/hero.js';
 import { eraRift, mountEraRift } from '../components/era-rift.js';
 import { dossierCard, mountDossier } from '../components/agent-dossier.js';
 import { pauseOffscreen, revealOnScroll } from '../effects/motion.js';
-import { burstAt } from '../effects/burst.js';
 import { site } from '../data/content.js';
 import { divisions, divisionStats } from '../data/organization.js';
 import { milestones } from '../data/timeline.js';
@@ -31,11 +29,11 @@ function orgMap() {
   return html`<div class="orgmap">
     <div class="orgmap__hq">
       <div class="orgmap__specimen" aria-hidden="true">
-        <img src="${asset('assets/v8/castle-day-sm.webp')}" alt="" loading="lazy" decoding="async" />
+        <span class="orgmap__signal">${icons.lock}</span>
         <i class="orgmap__scan"></i>
       </div>
       <span class="oseal">${sealRing}${insignia({ title: '', cls: 'oseal__mark' })}</span>
-      <span class="orgmap__hqtxt"><strong>${t('home2.org.hq')}</strong><span class="label">${t('home2.org.hqSub')}</span>
+      <span class="orgmap__hqtxt"><strong>${t('home2.org.hq')}</strong><span class="label">${t('home2.org.sealed')}</span>
         <span class="orgmap__code" aria-hidden="true">NODE_00 // ${divisions.length} DIV // ${teams} TEAM</span></span>
     </div>
     <span class="orgmap__stem" aria-hidden="true"><i></i></span>
@@ -140,13 +138,5 @@ export default function homePage(root, { setTitle }) {
   add(mountEraRift(root));
   add(revealOnScroll(root));
   add(pauseOffscreen(root.querySelectorAll('[data-loop]')));
-  const r = root.querySelector('[data-rift]');
-  const flare = (e) => {
-    if (!e.target.closest('[data-core]')) return;
-    r.classList.remove('is-flare'); void r.offsetWidth; r.classList.add('is-flare');
-    burstAt(e.target.closest('[data-core]'), { size: 'sm' });
-  };
-  r.addEventListener('click', flare);
-  add(() => r.removeEventListener('click', flare));
   return () => add.run();
 }

@@ -151,11 +151,11 @@ function renderMenu() {
       <div class="mpanel__body">
         <nav class="mpanel__nav" aria-label="${t('nav.primary')}"><p class="label mpanel__title">${t('p8.menu.title')}<span aria-hidden="true"> // ${String(at + 1).padStart(2, '0')} / ${String(nav.length).padStart(2, '0')}</span></p>
           <ol class="mlist">${nav.map((n, i) => {
-            const locked = n.gated && access.locked;
+            const locked = n.sealed || (n.gated && access.locked);
             return html`<li class="mitem ${isActive(n) ? 'is-active' : ''} ${locked ? 'is-locked' : ''}" style="--i:${i}"><a href="${n.href}" data-i="${i}" ${isActive(n) ? html`aria-current="page"` : ''}>
               ${ring(i)}
               <span class="mitem__text"><span class="mitem__code" aria-hidden="true">${n.code}</span><span class="mitem__name">${t(n.key)}${locked ? html`<span class="mitem__lock">${icons.lock}</span><span class="sr-only">${t('nav.locked')}</span>` : ''}</span>
-              <span class="mitem__desc">${locked ? t('nav.lockedDesc') : t(n.descKey)}</span></span>
+              <span class="mitem__desc">${t(n.sealed ? 'nav.sealedDesc' : locked ? 'nav.lockedDesc' : n.descKey)}</span></span>
               ${chev}
               <span class="mitem__num"><span>${n.num}</span></span></a></li>`;
           })}</ol>
@@ -181,7 +181,7 @@ function point(i) {
   const set = (k, v) => { const n = d.querySelector(`[data-${k}]`); if (n) n.textContent = v; };
   set('mbig', it.num); set('mcode', it.code); set('mname', t(it.key)); set('mghost', it.code);
   const locked = it.gated && profileAccess().locked;
-  set('mdesc', locked ? t('nav.lockedDesc') : t(it.descKey));
+  set('mdesc', t(it.sealed ? 'nav.sealedDesc' : locked ? 'nav.lockedDesc' : it.descKey));
   d.style.setProperty('--a', String(i));
   const g = d.querySelector('[data-mglyph]'); if (g) g.innerHTML = glyph(i);
   if (still()) return;

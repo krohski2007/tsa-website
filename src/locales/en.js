@@ -131,6 +131,7 @@ export default {
     divisions: G.divisions, divisionsDesc: 'The realms they cover',
     agentProfile: 'Agent Profile', agentProfileDesc: 'Your personnel record',
     locked: 'Locked', lockedDesc: 'Opens once your character is accepted',
+    sealedDesc: 'This content is temporarily sealed.',
     recruitment: 'Recruitment',
     login: 'Login', loginDiscord: 'Log in with Discord', logout: 'Log out',
     effects: 'Effects', music: 'Background music', nextTrack: 'Next track', newUpdate: 'New application update',

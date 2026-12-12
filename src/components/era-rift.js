@@ -2,10 +2,12 @@
  * ERA RIFT — the home world figure. Five monochrome era signals connect to a central scan
  * axis, with a containment readout below. The figure carries the accessible label.
  *
- * The facts highlight the era signals, rift, and containment readout. Pressing the core flares it.
+ * The facts highlight the era signals, rift, and containment readout behind the seal.
  */
-import { raw } from '../utils/dom.js';
+import { esc, raw } from '../utils/dom.js';
+import { t } from '../i18n/index.js';
 import { drawEra, eraUrl } from '../three/eras.js';
+import { icons } from './icons.js';
 
 const TEAR = 'M245 70L239 140L252 191L228 242L240 300L224 358L247 416L235 474L241 504';
 /** Era thumbnails stagger along the two sides of the scan axis. */
@@ -30,7 +32,7 @@ function pane({ era, seed, x, y }) {
 }
 
 export function eraRift(label) {
-  return raw(`<figure class="erift" data-rift data-loop role="img" aria-label="${label}">
+  return raw(`<figure class="erift" data-loop role="img" aria-label="${esc(`${label} · ${t('home2.org.sealed')}`)}">
   <svg viewBox="0 0 480 600" aria-hidden="true">
     <defs>
       <radialGradient id="erift-aura"><stop offset="0" class="erift__a0"/><stop offset="1" class="erift__a1"/></radialGradient>
@@ -44,12 +46,14 @@ export function eraRift(label) {
     </defs>
     <rect width="480" height="600" fill="url(#erift-grid)"/>
     <circle class="erift__aura" cx="240" cy="300" r="230" fill="url(#erift-aura)"/>
+    <g class="erift__redacted">
     <path class="erift__axis" d="M240 60V512M196 300H284"/>
     ${PANES.map(pane).join('')}
     <g class="erift__tearset">
       <path class="erift__halo" d="${TEAR}"/>
       <path class="erift__tear" d="${TEAR}"/>
-      <g class="erift__core" data-core><circle cx="240" cy="300" r="44" fill="url(#erift-core)"/><path d="M240 283L253 300L240 317L227 300Z" class="erift__gem"/></g>
+      <g class="erift__core"><circle cx="240" cy="300" r="44" fill="url(#erift-core)"/><path d="M240 283L253 300L240 317L227 300Z" class="erift__gem"/></g>
+    </g>
     </g>
     <g class="erift__tape">
       <path d="M24 533H456"/>
@@ -63,7 +67,7 @@ export function eraRift(label) {
       <g class="erift__meter">${Array.from({ length: 10 }, (_, i) => `<rect x="${132 + i * 11}" y="563" width="8" height="10" class="${i < 4 ? 'is-on' : ''}"/>`).join('')}</g>
       <text x="456" y="572" text-anchor="end">ERA × ∞</text>
     </g>
-  </svg></figure>`);
+  </svg><span class="erift__lock" aria-hidden="true">${icons.lock}</span></figure>`);
 }
 
 /** Paints the eras into the panes and ties the facts list to the figure. */

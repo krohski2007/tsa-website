@@ -9,6 +9,9 @@ import { cover, reveal } from './components/page-transition.js';
 import { setActive } from './components/navigation.js';
 import { delegate } from './utils/dom.js';
 import { t, onLangChange } from './i18n/index.js';
+import { nav } from './data/content.js';
+
+const sealedRoutes = new Set(nav.filter((item) => item.sealed).map((item) => item.id));
 
 const routes = [
   { path: '/', nav: 'home', load: () => import('./pages/home.js') },
@@ -54,7 +57,9 @@ export function startRouter({ onRoute } = {}) {
     const my = ++token;
     const samePage = path === lastPath;
     const m = match(path);
-    const loader = m ? m.route.load : () => import('./pages/not-found.js');
+    const loader = m
+      ? (sealedRoutes.has(m.route.nav) ? () => import('./pages/route-sealed.js') : m.route.load)
+      : () => import('./pages/not-found.js');
     const modP = loader();
     if (!samePage && lastPath !== null) await cover();
     let mod;
@@ -107,5 +112,5 @@ export function startRouter({ onRoute } = {}) {
   // v3.9: warm every page module while idle so later navigations never wait on the network
   // (matters most when served unbundled, e.g. Live Server).
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
-  setTimeout(() => idle(() => [...new Set(routes.map((r) => r.load))].reduce((p, load) => p.then(() => load().catch(() => {})).then(() => new Promise((ok) => setTimeout(ok, 60))), Promise.resolve()), { timeout: 4000 }), 3000);
+  setTimeout(() => idle(() => [...new Set(routes.filter((r) => !sealedRoutes.has(r.nav)).map((r) => r.load))].reduce((p, load) => p.then(() => load().catch(() => {})).then(() => new Promise((ok) => setTimeout(ok, 60))), Promise.resolve()), { timeout: 4000 }), 3000);
 }

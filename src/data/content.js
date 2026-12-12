@@ -17,10 +17,10 @@ export const site = {
 /** code: a Latin sector name, shown only as decoration (aria-hidden) beside the real label. */
 export const nav = [
   { id: 'home', num: '01', code: 'ATRIUM', key: 'nav.home', descKey: 'nav.homeDesc', href: '#/' },
-  { id: 'world', num: '02', code: 'MUNDUS', key: 'nav.world', descKey: 'nav.worldDesc', href: '#/world' },
+  { id: 'world', num: '02', code: 'MUNDUS', key: 'nav.world', descKey: 'nav.worldDesc', href: '#/world', sealed: true },
   { id: 'organization', num: '03', code: 'ORDO', key: 'nav.organization', descKey: 'nav.organizationDesc', href: '#/organization' },
   { id: 'divisions', num: '04', code: 'LEGIONES', key: 'nav.divisions', descKey: 'nav.divisionsDesc', href: '#/divisions' },
-  { id: 'timeline', num: '05', code: 'CHRONICA', key: 'nav.timeline', descKey: 'nav.timelineDesc', href: '#/timeline' },
+  { id: 'timeline', num: '05', code: 'CHRONICA', key: 'nav.timeline', descKey: 'nav.timelineDesc', href: '#/timeline', sealed: true },
   { id: 'apply', num: '06', code: 'VOCATIO', key: 'nav.apply', descKey: 'nav.applyDesc', href: '#/apply' },
   { id: 'status', num: '07', code: 'STATUS', key: 'nav.status', descKey: 'nav.statusDesc', href: '#/status' },
   { id: 'profile', num: '08', code: 'DOSSIER', key: 'nav.agentProfile', descKey: 'nav.agentProfileDesc', href: '#/profile', gated: true },

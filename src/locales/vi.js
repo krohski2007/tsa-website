@@ -133,6 +133,7 @@ export default {
     divisions: G.divisions, divisionsDesc: 'Các vùng hoạt động',
     agentProfile: 'Hồ sơ đặc vụ', agentProfileDesc: 'Hồ sơ nhân sự của bạn',
     locked: 'Đã khoá', lockedDesc: 'Mở khi hồ sơ được duyệt',
+    sealedDesc: 'Nội dung tạm thời được niêm phong.',
     recruitment: 'Tuyển chọn',
     login: 'Đăng nhập', loginDiscord: 'Đăng nhập bằng Discord', logout: 'Đăng xuất',
     effects: 'Hiệu ứng', music: 'Nhạc nền', nextTrack: 'Bài tiếp theo', newUpdate: 'Có cập nhật mới về hồ sơ',
