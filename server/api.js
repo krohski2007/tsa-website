@@ -68,11 +68,14 @@ function lore(input) {
   if (REQUIRED.some((key) => !result[key])) fail(400, 'All required character fields must be filled');
   return result;
 }
+function image(value, max) {
+  return typeof value === 'string' && value.length <= Math.ceil(max * 4 / 3) + 32 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value) ? value : null;
+}
 function character(input) {
   const result = lore(input);
   for (const key of ['avatar', 'skin']) {
     const value = input?.[key];
-    result[key] = typeof value === 'string' && value.length <= Math.ceil(limits[`${key}Bytes`] * 4 / 3) + 32 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value) ? value : null;
+    result[key] = image(value, limits[`${key}Bytes`]);
   }
   return { ...result, accent: /^#[0-9a-f]{6}$/i.test(input?.accent) ? input.accent : '#8fb4ff', skinName: text(input?.skinName ?? '', 255), model: null };
 }
@@ -202,6 +205,11 @@ async function handle(req, res) {
       const reviewerMessage = text(input.reviewerMessage ?? '', 4000);
       if (input.status === 'info_requested' && !reviewerMessage) fail(400, 'A message is required');
       const officialCharacter = input.status === 'approved' ? { ...app.character, ...lore(input.character) } : null;
+      if (officialCharacter && input.character?.avatar !== undefined) {
+        const avatar = image(input.character.avatar, limits.avatarBytes);
+        if (!avatar && input.character.avatar !== '') fail(400, 'Invalid profile avatar');
+        officialCharacter.avatar = avatar || '';
+      }
       const assignment = team ? { divisionId: team.divisionId, teamNumber: team.number } : null;
       const next = setStatus({ ...app, character: officialCharacter || app.character, officialCharacter, assignment, reviewerMessage, loreNote: text(input.loreNote ?? '', 4000) }, input.status);
       change(user.id, input.status === app.status ? 'update' : input.status, subject, { before: app, after: next }, () => storeApp(subject, next));

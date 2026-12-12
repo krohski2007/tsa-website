@@ -165,7 +165,7 @@ export default {
   demo: {
     tryAdmin: 'Try Admin',
     exitAdmin: 'Return to applicant view',
-    adminNotice: 'Admin demo. Review, edit lore and assign a team on a sample application. Reloading resets your changes.',
+    adminNotice: 'Admin demo. Test submissions and review decisions are saved in this browser.',
     reviewStale: 'The application changed. Reopen it before saving.',
     reviewNeedsMessage: 'Enter a message to request more information.',
     open: 'Demo state panel', title: 'Demo state switcher', close: 'Close demo panel', states: 'Demo states',

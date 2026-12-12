@@ -2,32 +2,57 @@ import { demoPresets } from '../data/demo-application.js';
 import { getTeamByNumber } from '../data/organization.js';
 import { validate } from '../pages/recruitment/validation.js';
 import { t } from '../i18n/index.js';
+import { applicationStore } from '../state/application.js';
+import { getUser } from '../state/session.js';
 
 const owner = 'demo-applicant';
 const seed = demoPresets.submitted();
 let record = { ...seed, username: 'demo.agent', originalCharacter: { ...seed.character }, version: 1, history: [] };
 
+function applicantRecord() {
+  const user = getUser();
+  const app = applicationStore.get();
+  if (!user?.simulated || !app || app.status === 'draft') return null;
+  return { ...app, username: user.username, originalCharacter: app.originalCharacter || app.character, version: app.version || 1, history: app.history || [] };
+}
+
+function find(id) {
+  if (id === owner) return record;
+  const app = applicantRecord();
+  if (app && id === `local:${app.id}`) return app;
+  throw new Error(t('demo.reviewStale'));
+}
+
 export const demoReview = {
-  list: async () => [{ owner, id: record.id, name: record.character.name, status: record.status }],
+  async list() {
+    const app = applicantRecord();
+    const selected = app || record;
+    return [{ owner: app ? `local:${app.id}` : owner, id: selected.id, name: selected.character.name, status: selected.status }];
+  },
 
-  get: async () => structuredClone(record),
+  get: async (id) => structuredClone(find(id)),
 
-  async save(_, { version, status, teamNumber, character, reviewerMessage, loreNote }) {
-    if (version !== record.version) throw new Error(t('demo.reviewStale'));
+  async save(id, { version, status, teamNumber, character, reviewerMessage, loreNote }) {
+    const app = find(id);
+    if (version !== app.version) throw new Error(t('demo.reviewStale'));
     if (status === 'info_requested' && !reviewerMessage.trim()) throw new Error(t('demo.reviewNeedsMessage'));
-    const official = { ...record.character, ...character };
+    const official = { ...app.character, ...character };
     if (status === 'approved') {
       const firstError = Object.values(validate(official))[0];
       if (firstError) throw new Error(t(firstError));
     }
-    const at = new Date().toISOString();
+    const clock = new Date();
+    const at = new Date(clock.getTime() - clock.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
     const team = status === 'approved' ? getTeamByNumber(teamNumber) : null;
-    record = {
-      ...record, status, version: version + 1, updatedAt: at, reviewerMessage, loreNote,
-      character: status === 'approved' ? official : record.character,
+    const next = {
+      ...app, status, version: version + 1, updatedAt: at, reviewerMessage, loreNote,
+      character: status === 'approved' ? official : app.character,
       officialCharacter: status === 'approved' ? official : null,
       assignment: team ? { divisionId: team.divisionId, teamNumber: team.number } : null,
-      history: [{ actor: 'Demo Admin', action: status === record.status ? 'update' : status, at }, ...record.history],
+      statusHistory: status === app.status ? app.statusHistory : [...app.statusHistory, { status, at }],
+      history: [{ actor: 'Demo Admin', action: status === app.status ? 'update' : status, at }, ...app.history],
     };
+    if (id === owner) record = next;
+    else applicationStore.set({ ...next, demo: true });
   },
 };

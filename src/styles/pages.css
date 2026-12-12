@@ -396,16 +396,35 @@ a.dir__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 @media (max-width: 960px) { .capply, .srecord { grid-template-columns: 1fr; } .capply__aside, .srecord__side { position: static; } .capply__aside { order: -1; } .apply-overview { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .kv__item { grid-template-columns: 1fr; gap: 2px; } .aprog { position: static; } }
 .page-head + :is(.container, .section) { padding-top: var(--s4); }
-.admin__layout { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr); gap: var(--s4); align-items: start; margin-block: var(--s3); }
+.admin { padding-block: calc(var(--topbar-h) + var(--s4)) var(--s5); }
+.admin__heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); border-top: 2px solid var(--ink); padding-top: var(--s2); }
+.admin__heading h1 { font: 800 clamp(38px, 5vw, 68px)/1 var(--display); text-transform: uppercase; }
+.admin__notice { color: var(--ink-2); max-width: 70ch; margin-top: var(--s1); }
+.admin__layout { display: grid; grid-template-columns: minmax(190px, 270px) minmax(0, 1fr); gap: clamp(16px, 3vw, 36px); align-items: start; margin-block: var(--s3); }
 .admin__queue, .admin__form, .admin__record { display: grid; gap: var(--s2); min-width: 0; }
 .admin__queue button { display: grid; gap: 4px; text-align: left; background: var(--surface); border: 1px solid var(--line-2); padding: var(--s2); }
-.admin__queue button[aria-current='true'] { border-color: var(--accent-ink); }
-.admin__record { border-top: 2px solid var(--accent); padding-top: var(--s2); }
-.admin__decision { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.admin__queue button[aria-current='true'] { border-color: var(--accent-ink); background: var(--panel); color: var(--panel-ink); }
+.admin__queue button[aria-current='true'] .label { color: var(--panel-ink-2); }
+.admin__record { background: var(--surface); border: 1px solid var(--line-2); border-top: 2px solid var(--accent); padding: clamp(14px, 2.5vw, 28px); }
+.admin__record:empty { display: none; }
+.admin__record-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--s1); overflow-wrap: anywhere; }
+.admin__record-head h2 { font: 800 clamp(28px, 3vw, 42px)/1 var(--display); text-transform: uppercase; }
+.admin__record-head .mono { margin-top: 4px; color: var(--ink-2); font-size: var(--fs-small); }
+.admin__state { border: 1px solid var(--line-2); padding: 3px 7px; font-size: var(--fs-small); }
+.admin__group { display: grid; gap: var(--s2); min-width: 0; border: 1px solid var(--line-2); padding: var(--s2); margin: 0; }
+.admin__group legend { padding-inline: 6px; font: 800 21px/1 var(--display); text-transform: uppercase; }
+.admin__decision, .admin__lore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.admin__full { grid-column: 1 / -1; }
+.admin__avatar { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s2); }
+.admin__avatar input { max-width: 100%; }
+.admin__avatar input::file-selector-button { margin-inline-end: 8px; padding: 6px 10px; border: 1px solid var(--line-2); background: var(--panel); color: var(--panel-ink); cursor: pointer; }
+.admin__avatar button { margin-top: 4px; }
+.admin__attachments { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.admin__portrait { display: grid; place-items: center; width: 64px; aspect-ratio: 1; background: var(--panel); color: var(--panel-ink); border: 1px solid var(--line-2); font: 800 22px/1 var(--display); overflow: hidden; }
+.admin__portrait img { width: 100%; height: 100%; object-fit: cover; }
 .admin :is(.admin__form, .admin__queue-filter) select { background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); min-height: 44px; padding: 8px; }
 .admin__queue-filter { margin-bottom: var(--s2); }
 .admin__form .btn { justify-self: start; }
-.admin__images { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.admin__images img { width: 84px; height: 84px; object-fit: contain; image-rendering: pixelated; }
 .admin__access { border-top: 1px solid var(--line-2); margin-top: var(--s4); padding-top: var(--s3); }
 @media (max-width: 720px) { .admin__layout { grid-template-columns: 1fr; gap: var(--s3); } }
+@media (max-width: 440px) { .admin__decision, .admin__lore { grid-template-columns: 1fr; } }

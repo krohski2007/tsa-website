@@ -167,7 +167,7 @@ export default {
   demo: {
     tryAdmin: 'Thử làm Admin',
     exitAdmin: 'Về chế độ người dùng',
-    adminNotice: 'Admin demo. Duyệt, chỉnh lore và phân đội trên hồ sơ mẫu. Tải lại trang sẽ đặt lại thay đổi.',
+    adminNotice: 'Admin demo. Hồ sơ nộp thử và kết quả duyệt được lưu trên trình duyệt này.',
     reviewStale: 'Hồ sơ đã thay đổi. Mở lại hồ sơ trước khi lưu.',
     reviewNeedsMessage: 'Nhập lời nhắn để yêu cầu ứng viên bổ sung.',
     open: 'Bảng trạng thái demo', title: 'Chuyển trạng thái demo', close: 'Đóng bảng demo', states: 'Các trạng thái demo',
