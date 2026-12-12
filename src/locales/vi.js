@@ -6,7 +6,8 @@
 import { G } from './glossary.js';
 
 export default {
-  roster: { addTo: 'Thêm thành viên vào {team}', add: 'Thêm vào đội', candidate: 'Hồ sơ đã duyệt', choose: 'Chọn đặc vụ', loading: 'Đang tải hồ sơ…', empty: 'Chưa có hồ sơ đã duyệt để thêm.', publishedHint: 'Tên lore và mật danh sẽ hiện công khai trong đội này. Nếu đặc vụ đang ở đội khác, thao tác này sẽ chuyển họ sang đây.', added: 'Đã thêm thành viên vào {team}.', invalid: 'Chỉ có thể thêm hồ sơ đã duyệt vào đội đang mở.', sampleStructure: 'Cơ cấu tổ chức dùng dữ liệu mẫu. Thành viên bổ sung do TSA công bố.' },
+  roster: { addTo: 'Thêm thành viên vào {team}', add: 'Thêm vào đội', candidate: 'Hồ sơ đã duyệt', choose: 'Chọn đặc vụ', loading: 'Đang tải hồ sơ…', empty: 'Chưa có hồ sơ đã duyệt để thêm.', publishedHint: 'Tên lore và mật danh sẽ hiện công khai trong đội này. Nếu đặc vụ đang ở đội khác, thao tác này sẽ chuyển họ sang đây.', added: 'Đã thêm thành viên vào {team}.', invalid: 'Chỉ có thể thêm hồ sơ đã duyệt vào đội đang mở.', sampleStructure: 'Cơ cấu tổ chức dùng dữ liệu mẫu. Thành viên bổ sung do TSA công bố.',
+    memberType: 'Loại thành viên', createLore: 'Tạo nhân vật lore (OG)', loreRole: 'Nhân vật lore', loreName: 'Tên nhân vật', loreImage: 'Ảnh nhân vật', invalidLore: 'Nhập tên và chọn ảnh cho nhân vật lore.' },
   adminFlow: { submit: 'Gửi hồ sơ TSA', sent: 'TSA đã nhận hồ sơ', submitted: 'Đã gửi TSA', waiting: 'Hồ sơ đang chờ TSA xem xét.', lorePolicy: 'TSA có thể điều chỉnh nhân vật để phù hợp với lore khi duyệt hồ sơ.', official: 'Bản lore chính thức' },
   meta: { description: `${G.tsaFull} — gìn giữ sự liên tục của thời gian. Cổng thông tin ${G.tsa}, ${G.universe}.` },
   site: { documentTitle: `${G.tsa} — ${G.tsaFull}`, slogan: 'Vì sự ổn định xuyên suốt thời gian.' },

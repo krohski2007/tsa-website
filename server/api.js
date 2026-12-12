@@ -16,6 +16,7 @@ db.exec(`PRAGMA journal_mode = WAL;
   CREATE TABLE IF NOT EXISTS admins (id TEXT PRIMARY KEY);
   CREATE TABLE IF NOT EXISTS applications (owner TEXT PRIMARY KEY, data TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS models (owner TEXT PRIMARY KEY, data BLOB NOT NULL);
+  CREATE TABLE IF NOT EXISTS lore_members (id TEXT PRIMARY KEY, teamNumber INTEGER NOT NULL, name TEXT NOT NULL, avatar TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL, snapshot TEXT, at TEXT NOT NULL);`);
 
 const token = () => randomBytes(32).toString('base64url');
@@ -130,7 +131,11 @@ async function handle(req, res) {
   if (method === 'GET' && path === '/session') return json(res, { user, application: user ? readApp(user.id) : null });
   if (method === 'GET' && path === '/roster') {
     const rows = db.prepare("SELECT data FROM applications WHERE json_extract(data, '$.rosterPublished') = 1").all();
-    return json(res, rows.map(({ data }) => publishedRosterEntry(JSON.parse(data))).filter(Boolean));
+    const loreMembers = db.prepare('SELECT teamNumber, name, avatar FROM lore_members ORDER BY rowid').all().filter(({ teamNumber }) => {
+      const team = getTeamByNumber(teamNumber);
+      return team && !isTeamSealed(team);
+    });
+    return json(res, [...rows.map(({ data }) => publishedRosterEntry(JSON.parse(data))).filter(Boolean), ...loreMembers.map((member) => ({ ...member, kind: 'lore' }))]);
   }
   if (!user) fail(401, 'Sign in with Discord');
   if (method === 'POST' && path === '/logout') {
@@ -181,6 +186,17 @@ async function handle(req, res) {
   }
   if (!path.startsWith('/admin/')) fail(404, 'Unknown endpoint');
   if (user.role === 'applicant') fail(403, 'Admin access required');
+  if (method === 'POST' && path === '/admin/lore-members') {
+    const input = await body(req);
+    const team = getTeamByNumber(input.teamNumber);
+    const name = text(input.name, limits.name);
+    const avatar = image(input.avatar, limits.avatarBytes);
+    if (!team || isTeamSealed(team) || !name || !avatar) fail(400, 'An open team, name and valid image are required');
+    const id = randomUUID();
+    const member = { teamNumber: team.number, name, avatar, kind: 'lore' };
+    change(user.id, 'add_lore_member', id, { teamNumber: team.number, name }, () => db.prepare('INSERT INTO lore_members VALUES (?, ?, ?, ?)').run(id, team.number, name, avatar));
+    return json(res, member, 201);
+  }
   if (path === '/admin/applications' && method === 'GET') {
     const rows = db.prepare('SELECT owner, data FROM applications').all();
     return json(res, rows.map((row) => {

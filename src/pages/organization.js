@@ -44,7 +44,7 @@ function slots(tm, roster) {
   return html`<ul class="slots" aria-label="${t('p9.org.slots')}">
     ${cell(t('p8.org.captain'), !!tm.captainId, 70)}${cell(t('p8.org.vice'), !!tm.viceCaptainId, 56)}
     ${(tm.memberIds || []).map((_, k) => cell(t('p9.div.agent'), true, 38 + ((k * 23) % 44)))}
-    ${(roster.get(tm.number) || []).map((agent) => html`<li class="slot"><span class="slot__role">${t('p9.div.agent')}</span><strong>${agent.name}</strong>${agent.callsign ? html`<small>${agent.callsign}</small>` : ''}</li>`)}
+    ${(roster.get(tm.number) || []).map((agent) => html`<li class="slot"><span class="slot__role">${t(agent.kind === 'lore' ? 'roster.loreRole' : 'p9.div.agent')}</span>${agent.avatar ? html`<img class="slot__portrait" src="${agent.avatar}" alt="" />` : ''}<strong>${agent.name}</strong>${agent.callsign ? html`<small>${agent.callsign}</small>` : ''}</li>`)}
   </ul>`;
 }
 

@@ -266,6 +266,8 @@ a.dir__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .rboard__add { flex: none; border: 1px solid var(--line-2); color: var(--accent-ink); font: 800 24px/1 var(--display); }
 .rboard__add:hover { background: var(--accent); color: var(--on-accent); }
 .rslot--published .rslot__face { display: grid; place-items: center; font-weight: 700; }
+.rslot__face img, .slot__portrait { width: 30px; height: 30px; object-fit: cover; }
+.roster__modes { margin-block: var(--s2); }
 .rslot--published strong, .rslot--published small { display: block; overflow-wrap: anywhere; }
 .rslot--published small { color: var(--ink-2); }
 .rboard__slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
