@@ -10,7 +10,7 @@ export default function noticesTab(panel) {
   let alive = true;
   render(panel, html`<div class="hubnotes">
     <form class="hubblock hubcompose" data-compose>
-      <header class="hubblock__head"><h2>${t('hub.notices.compose')}</h2></header>
+      <header class="hubblock__head"><h3>${t('hub.notices.compose')}</h3></header>
       <label class="field">${t('hub.notices.textVi')}<textarea class="textarea" name="vi" rows="3" maxlength="280" required></textarea></label>
       <label class="field">${t('hub.notices.textEn')}<textarea class="textarea" name="en" rows="3" maxlength="280"></textarea></label>
       <fieldset class="hubtone"><legend>${t('hub.notices.tone')}</legend>
@@ -22,7 +22,7 @@ export default function noticesTab(panel) {
       <p class="hub__msg" data-msg role="status"></p>
     </form>
     <section class="hubblock" aria-labelledby="hub-posted">
-      <header class="hubblock__head"><h2 id="hub-posted">${t('hub.notices.list')}</h2></header>
+      <header class="hubblock__head"><h3 id="hub-posted">${t('hub.notices.list')}</h3></header>
       <ul class="hubnotelist" data-list></ul>
     </section>
   </div>`);

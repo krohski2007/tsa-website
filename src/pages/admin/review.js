@@ -12,7 +12,7 @@ import { say } from './shared.js';
 const fields = ['name', 'callsign', 'description', 'weapon', 'power'];
 const statuses = ['pending_review', 'info_requested', 'approved', 'not_selected'];
 export const waiting = new Set(['submitted', 'pending_review', 'info_requested']);
-const statusName = (status) => t(status === 'submitted' ? 'adminFlow.submitted' : `status.${status}.label`);
+export const statusName = (status) => t(status === 'submitted' ? 'adminFlow.submitted' : `status.${status}.label`);
 const label = (key) => t(`hub.review.fields.${key}`);
 export const reviewApi = live ? {
   list: () => request('/admin/applications'),
@@ -55,7 +55,7 @@ function record(app, ownerId) {
     <details class="srecord__answers"><summary>${t('hub.review.history')}</summary>${app.history.map((entry) => html`<p>${fmtDateTime(entry.at)} · ${entry.action} · ${entry.actor}</p>`)}</details>`;
 }
 
-export default function reviewTab(panel) {
+export default function reviewTab(panel, query = {}) {
   const add = disposer();
   render(panel, html`<p class="hub__msg" data-msg role="status"></p>
     <div class="admin__layout"><div>
@@ -131,6 +131,11 @@ export default function reviewTab(panel) {
       await loadQueue();
     } catch (reason) { error(reason); } finally { button.disabled = false; }
   }));
-  loadQueue().catch(error);
+  // #/admin?tab=review&app=<owner> opens that application (from the accounts list)
+  if (query.app) {
+    filter.value = 'all';
+    selected = query.app;
+    loadQueue().then(() => load(query.app)).catch(error);
+  } else loadQueue().catch(error);
   return () => { selection++; add.run(); };
 }

@@ -75,3 +75,32 @@ export function trackPresence(isAdmin, where = '') {
   if (!watching) { watching = true; document.addEventListener('visibilitychange', () => { if (beat && !document.hidden) ping(); }); }
   ping();
 }
+
+/* ---------- accounts and activity ---------- */
+const NOTES = 'tsa.demo.accountNotes';
+/** Every account on TSA with its role, application and team. Demo: this browser's applicant and the sample record. */
+export async function accountsList() {
+  if (live) return request('/admin/accounts');
+  const { demoReview } = await import('./demo-review.js');
+  const user = getUser();
+  const notes = read(NOTES, {});
+  const now = new Date().toISOString();
+  return (await demoReview.list()).map((row, i) => ({
+    id: row.owner, provider: 'discord', username: i === 0 && user ? user.username : `agent.${i + 1}`, displayName: i === 0 && user ? user.displayName : row.name,
+    avatar: i === 0 && user ? user.avatar || '' : '', role: i === 0 ? 'owner' : 'applicant', firstSeen: now, lastLogin: now, lastSeen: i === 0 ? now : null, online: i === 0,
+    note: notes[row.owner] || '',
+    application: { id: row.id, status: row.status, name: row.name, teamNumber: row.assignment?.teamNumber ?? null, divisionId: row.assignment?.divisionId ?? null,
+      published: !!row.rosterPublished, personnelId: null, submittedAt: now, updatedAt: now },
+  }));
+}
+export async function saveAccountNote(id, note) {
+  if (live) return request(`/admin/accounts/${encodeURIComponent(id)}`, 'PATCH', { note });
+  write(NOTES, { ...read(NOTES, {}), [id]: note });
+  return { note };
+}
+/** Admin activity, newest first, 40 at a time. Demo: none is recorded. */
+export async function auditLog({ before = '', actor = '', kind = '' } = {}) {
+  if (!live) return { entries: [], more: false, people: {} };
+  const q = new URLSearchParams(Object.entries({ before, actor, kind }).filter(([, v]) => v));
+  return request(`/admin/audit${q.size ? `?${q}` : ''}`);
+}

@@ -114,24 +114,62 @@ export function createApi({ db, blobs, config }) {
   const readMilestones = async () => JSON.parse((await db.first("SELECT data FROM site WHERE key = 'milestones'"))?.data || 'null');
   const readNotices = async (all) => (await db.all(`SELECT data, active FROM notices ${all ? '' : 'WHERE active = 1'} ORDER BY at DESC LIMIT 30`))
     .map(({ data, active }) => ({ ...JSON.parse(data), active: !!active }));
-  async function adminRoster() {
-    const now = Date.now();
-    const ids = [owner, ...(await db.all('SELECT id FROM admins ORDER BY id')).map((row) => row.id)];
-    const seen = Object.fromEntries((await db.all('SELECT id, person, section, seen FROM presence')).map((row) => [row.id, row]));
-    const names = Object.fromEntries((await db.all('SELECT id, username FROM identities')).map((row) => [row.id, row.username]));
-    // name and avatar from each admin's latest sign-in, for those who have not been seen in the hub yet
-    const signedIn = {};
-    for (const row of await db.all('SELECT user FROM sessions ORDER BY expires')) {
+  /** Remembers who signed in: name, avatar, first and latest sign-in. */
+  const remember = (person) => db.run(`INSERT INTO people VALUES (?, ?, ?, ?, ?, ?, ?, '')
+    ON CONFLICT(id) DO UPDATE SET provider = excluded.provider, username = excluded.username, displayName = excluded.displayName, avatar = excluded.avatar, lastLogin = excluded.lastLogin`,
+    person.id, person.provider || 'discord', person.username, person.displayName || person.username, person.avatar || '', stamp(), stamp());
+
+  /**
+   * Everyone the site knows, by id: people (signed in since accounts were tracked), then older
+   * sign-ins still in sessions, Discord identities and ET:MI accounts for anyone not seen again.
+   */
+  async function directory() {
+    const map = {};
+    for (const row of await db.all('SELECT id, provider, username, displayName, avatar, firstSeen, lastLogin, note FROM people')) map[row.id] = { ...row };
+    const tracked = new Set(Object.keys(map));
+    for (const row of await db.all('SELECT user, expires FROM sessions ORDER BY expires')) { // oldest first: the latest sign-in wins
       const person = JSON.parse(row.user);
-      if (ids.includes(person.id)) signedIn[person.id] = person;
+      if (tracked.has(person.id)) continue;
+      const at = new Date(row.expires - 604800000).toISOString();
+      map[person.id] = { id: person.id, provider: person.provider || 'discord', username: person.username, displayName: person.displayName || person.username,
+        avatar: person.avatar || '', firstSeen: map[person.id]?.firstSeen || at, lastLogin: at, note: '' };
     }
+    for (const row of await db.all('SELECT id, username FROM identities')) map[row.id] ||= { id: row.id, provider: 'discord', username: row.username, displayName: row.username, avatar: '', firstSeen: null, lastLogin: null, note: '' };
+    for (const row of await db.all('SELECT id, username FROM etmi_accounts')) map[row.id] ||= { id: row.id, provider: 'etmi', username: row.username, displayName: row.username, avatar: '', firstSeen: null, lastLogin: null, note: '' };
+    return map;
+  }
+  async function presenceMap() {
+    const now = Date.now();
+    return Object.fromEntries((await db.all('SELECT id, person, section, seen FROM presence')).map((row) => [row.id,
+      { person: JSON.parse(row.person), section: row.section, lastSeen: new Date(row.seen).toISOString(), online: now - row.seen < ONLINE_MS }]));
+  }
+  async function adminRoster() {
+    const ids = [owner, ...(await db.all('SELECT id FROM admins ORDER BY id')).map((row) => row.id)];
+    const [people, seen] = await Promise.all([directory(), presenceMap()]);
     return ids.map((id) => {
       const s = seen[id];
-      const person = s ? JSON.parse(s.person) : signedIn[id] || null;
-      const username = person?.username || names[id] || '';
-      return { id, username, displayName: person?.displayName || username, avatar: person?.avatar || '', role: id === owner ? 'owner' : 'admin',
-        section: s?.section || '', lastSeen: s ? new Date(s.seen).toISOString() : null, online: !!s && now - s.seen < ONLINE_MS };
+      const person = s?.person || people[id] || null;
+      const username = person?.username || '';
+      return { id, username, displayName: person?.displayName || username, avatar: person?.avatar || people[id]?.avatar || '', role: id === owner ? 'owner' : 'admin',
+        section: s?.section || '', lastSeen: s?.lastSeen || null, online: !!s?.online };
     });
+  }
+  /** Every account with its role, application and team, for the hub's accounts list. */
+  async function accountList() {
+    const [people, seen] = await Promise.all([directory(), presenceMap()]);
+    const admins = new Set((await db.all('SELECT id FROM admins')).map((row) => row.id));
+    const apps = Object.fromEntries((await db.all(`SELECT owner, json_extract(data, '$.id') AS appId, json_extract(data, '$.status') AS status,
+      json_extract(data, '$.character.name') AS name, json_extract(data, '$.assignment.teamNumber') AS teamNumber,
+      json_extract(data, '$.assignment.divisionId') AS divisionId, json_extract(data, '$.rosterPublished') AS published,
+      json_extract(data, '$.personnelId') AS personnelId, json_extract(data, '$.submittedAt') AS submittedAt, json_extract(data, '$.updatedAt') AS updatedAt
+      FROM applications`)).map((row) => [row.owner, row]));
+    if (!people[owner]) people[owner] = { id: owner, provider: 'discord', username: '', displayName: '', avatar: '', firstSeen: null, lastLogin: null, note: '' };
+    return Object.values(people).map((p) => {
+      const app = apps[p.id];
+      return { ...p, role: p.id === owner ? 'owner' : admins.has(p.id) ? 'admin' : 'applicant', lastSeen: seen[p.id]?.lastSeen || null, online: !!seen[p.id]?.online,
+        application: app ? { id: app.appId, status: app.status, name: app.name, teamNumber: app.teamNumber ?? null, divisionId: app.divisionId ?? null,
+          published: !!app.published, personnelId: app.personnelId || null, submittedAt: app.submittedAt, updatedAt: app.updatedAt } : null };
+    }).sort((a, b) => String(b.lastLogin || '').localeCompare(String(a.lastLogin || '')));
   }
 
   async function route(request, { address }) {
@@ -190,10 +228,12 @@ export function createApi({ db, blobs, config }) {
       } catch { return redirect(`${back}?oauth=failed`, [clear]); }
       const person = { id: profile.id, username: profile.username, displayName: profile.global_name || profile.username, avatar: profile.avatar ? `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.png` : '', provider: 'discord' };
       await db.run('INSERT INTO identities VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET username = excluded.username', person.id, person.username);
+      await remember(person);
       return redirect(back, [await startSession(person, cookies.tsa_session), clear]);
     }
     if (method === 'POST' && (path === '/etmi/register' || path === '/etmi/login')) {
       const person = await authenticateEtmi(await body(request, 4096), { register: path === '/etmi/register', address });
+      await remember(person);
       return json(null, path === '/etmi/register' ? 201 : 200, [await startSession(person, cookies.tsa_session)]);
     }
     if (method === 'GET' && path === '/session') return json({ user, application: user ? await readApp(user.id) : null });
@@ -253,14 +293,14 @@ export function createApi({ db, blobs, config }) {
     if (user.role === 'applicant') fail(403, 'Admin access required');
 
     /* ---------- Admin Hub: presence, progress, notices ---------- */
+    const markSeen = (where) => db.run('INSERT INTO presence VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET person = excluded.person, section = excluded.section, seen = excluded.seen',
+      user.id, JSON.stringify({ username: user.username, displayName: user.displayName, avatar: user.avatar || '' }), where, Date.now());
     if (path === '/admin/presence' && method === 'POST') {
       const { section } = await body(request, 2048);
-      const where = typeof section === 'string' && /^[a-z-]{0,24}$/.test(section) ? section : '';
-      const person = { username: user.username, displayName: user.displayName, avatar: user.avatar || '' };
-      await db.run('INSERT INTO presence VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET person = excluded.person, section = excluded.section, seen = excluded.seen', user.id, JSON.stringify(person), where, Date.now());
+      await markSeen(typeof section === 'string' && /^[a-z-]{0,24}$/.test(section) ? section : '');
       return json(null);
     }
-    if (path === '/admin/online' && method === 'GET') return json(await adminRoster());
+    if (path === '/admin/online' && method === 'GET') { await markSeen('admin'); return json(await adminRoster()); } // whoever asks is looking at the hub
     if (path === '/admin/progress' && method === 'PUT') {
       const { milestones } = await body(request, 64_000);
       const list = milestonesFrom(milestones);
@@ -285,6 +325,45 @@ export function createApi({ db, blobs, config }) {
       }
       if (method === 'DELETE') { await change(user.id, 'delete_notice', id, null, [['DELETE FROM notices WHERE id = ?', id]]); return json(null); }
       fail(405, 'Method not allowed');
+    }
+
+    /* ---------- accounts and activity ---------- */
+    if (path === '/admin/accounts' && method === 'GET') return json(await accountList());
+    if (path.startsWith('/admin/accounts/') && method === 'PATCH') {
+      const id = decodeURIComponent(path.split('/')[3] || '');
+      const people = await directory();
+      const person = people[id];
+      if (!person) fail(404, 'Account not found');
+      const note = text((await body(request, 4096)).note ?? '', 1000);
+      await change(user.id, 'note_account', id, { note }, [[`INSERT INTO people VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET note = excluded.note`,
+        id, person.provider, person.username, person.displayName, person.avatar, person.firstSeen || stamp(), person.lastLogin || stamp(), note]]);
+      return json({ note });
+    }
+    if (path === '/admin/audit' && method === 'GET') {
+      const before = Number(url.searchParams.get('before')) || Number.MAX_SAFE_INTEGER;
+      const actor = url.searchParams.get('actor') || '';
+      const kind = url.searchParams.get('kind') || '';
+      const groups = {
+        review: ['pending_review', 'info_requested', 'approved', 'not_selected', 'update', 'publish_roster', 'add_lore_member'],
+        content: ['update_progress', 'post_notice', 'hide_notice', 'show_notice', 'delete_notice'],
+        access: ['grant_admin', 'revoke_admin', 'note_account'],
+        applicant: ['submit', 'reply', 'withdraw'],
+      };
+      const actions = groups[kind] || [...groups.review, ...groups.content, ...groups.access];
+      const rows = await db.all(`SELECT id, actor, action, target, at, CASE
+          WHEN action IN ('pending_review', 'info_requested', 'approved', 'not_selected', 'update') THEN json_extract(snapshot, '$.after.character.name')
+          WHEN action = 'publish_roster' THEN json_extract(snapshot, '$.after.teamNumber')
+          WHEN action IN ('add_lore_member', 'submit') THEN json_extract(snapshot, '$.name')
+          WHEN action = 'post_notice' THEN json_extract(snapshot, '$.text.vi')
+          WHEN action = 'note_account' THEN json_extract(snapshot, '$.note')
+          WHEN action = 'update_progress' THEN json_array_length(snapshot)
+          ELSE NULL END AS detail
+        FROM audit WHERE id < ? AND action IN (${actions.map(() => '?').join(', ')})${actor ? ' AND actor = ?' : ''} ORDER BY id DESC LIMIT 41`,
+        before, ...actions, ...(actor ? [actor] : []));
+      const people = await directory();
+      const who = {};
+      for (const r of rows) for (const id of [r.actor, r.target]) if (people[id]) who[id] = { name: people[id].displayName || people[id].username, username: people[id].username, avatar: people[id].avatar };
+      return json({ entries: rows.slice(0, 40), more: rows.length > 40, people: who });
     }
 
     /* ---------- review ---------- */

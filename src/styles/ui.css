@@ -97,3 +97,11 @@
 .notice-card__by { margin-top: 6px; font-size: var(--fs-small); color: var(--panel-ink-2); }
 .user-menu__hub { color: var(--accent-ink); font-weight: 700; }
 @media print { .notice-card { display: none; } }
+/* owner and admin: a gold frame on the topbar avatar and a role tag with a slow sheen */
+.identity--staff .avatar { padding: 2px; background: var(--accent); color: var(--on-accent); }
+.identity--staff .avatar img { clip-path: inherit; }
+.identity__role { position: relative; display: inline-block; overflow: hidden; margin-right: 6px; padding: 0 5px; background: var(--accent); color: var(--on-accent); font: 700 9px/1.6 var(--mono); font-style: normal; letter-spacing: 0.14em; text-transform: uppercase; vertical-align: 1px; }
+.identity__role::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent); transform: translateX(-120%); animation: tsa-sheen 6s ease-in-out 1.2s infinite; }
+@keyframes tsa-sheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(260%); } }
+@media (prefers-reduced-motion: reduce) { .identity__role::after { animation: none; opacity: 0; } }
+html.perf-lite .identity__role::after { animation: none; opacity: 0; }

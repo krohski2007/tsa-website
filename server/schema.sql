@@ -13,3 +13,5 @@ CREATE TABLE IF NOT EXISTS presence (id TEXT PRIMARY KEY, person TEXT NOT NULL, 
 CREATE TABLE IF NOT EXISTS etmi_accounts (id TEXT PRIMARY KEY, username TEXT NOT NULL COLLATE NOCASE UNIQUE, salt BLOB NOT NULL, password_hash BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS etmi_rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS audit_target ON audit(target);
+-- every account that has signed in (Discord or ET:MI), with an admin's private note
+CREATE TABLE IF NOT EXISTS people (id TEXT PRIMARY KEY, provider TEXT NOT NULL, username TEXT NOT NULL, displayName TEXT NOT NULL, avatar TEXT NOT NULL, firstSeen TEXT NOT NULL, lastLogin TEXT NOT NULL, note TEXT NOT NULL DEFAULT '');

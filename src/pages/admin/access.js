@@ -12,7 +12,7 @@ export default function accessTab(panel) {
   let alive = true;
   render(panel, html`<div class="hubaccess">
     <section class="hubblock" aria-labelledby="hub-admins">
-      <header class="hubblock__head"><h2 id="hub-admins">${t('hub.access.list')}</h2></header>
+      <header class="hubblock__head"><h3 id="hub-admins">${t('hub.access.list')}</h3></header>
       <div data-people></div>
     </section>
     <section class="hubblock">

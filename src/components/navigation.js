@@ -51,8 +51,12 @@ function avatar(user, dot) {
   return html`<span class="avatar" aria-hidden="true">${user.avatar ? html`<img src="${user.avatar}" alt="">` : initials(user.displayName)}${dot ? html`<span class="avatar__dot"></span>` : ''}</span>`;
 }
 
+/** Owner or admin: their chip in the topbar carries a gold role tag. */
+const staffRole = (user) => (live ? (['owner', 'admin'].includes(user?.role) ? user.role : null) : canReviewApplications() ? 'owner' : null);
+
 function renderTopbar() {
   const user = getUser();
+  const staff = user ? staffRole(user) : null;
   const dot = hasUnread();
   const expanded = menuEl?.classList.contains('is-open') ? 'true' : 'false';
   topbarEl.innerHTML = String(html`
@@ -68,9 +72,9 @@ function renderTopbar() {
         <button class="theme-btn" type="button" data-theme-toggle aria-label="${t('nav.theme')}" title="${t('nav.theme')}"><i></i></button>
         ${langSwitch('topbar__lang')}
         ${user
-          ? html`<button class="identity" type="button" aria-haspopup="menu" aria-expanded="false" data-user-menu>
+          ? html`<button class="identity ${staff ? 'identity--staff' : ''}" type="button" aria-haspopup="menu" aria-expanded="false" data-user-menu>
               ${avatar(user, dot)}
-              <span class="identity__name"><strong>${user.displayName}</strong><span>@${user.username}</span></span>
+              <span class="identity__name"><strong>${user.displayName}</strong><span>${staff ? html`<em class="identity__role">${t(`hub.roles.${staff}`)}</em>` : ''}@${user.username}</span></span>
               ${dot ? html`<span class="sr-only">${t('nav.newUpdate')}</span>` : ''}
             </button>`
           : html`<button class="login-btn" type="button" data-login>${icons.discord}<span>${t('nav.login')}</span></button>`}

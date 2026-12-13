@@ -385,10 +385,17 @@ export default {
   notices: { region: 'TSA notices', eyebrow: 'TSA // NOTICE', close: 'Close notice' },
   hub: {
     title: 'Admin Hub', code: 'TSA // ADMINISTRATIO', lead: 'Everything a TSA administrator does, in one place.', denied: 'Access is limited to TSA administrators.', open: 'Open Admin Hub', tabsLabel: 'Admin sections',
-    tabs: { overview: 'Overview', review: 'Review', progress: 'Series progress', notices: 'Notices', access: 'Admin access' },
-    roles: { owner: 'Owner', admin: 'Admin' },
+    tabs: { overview: 'Overview', review: 'Review', accounts: 'Accounts', progress: 'Series progress', notices: 'Notices', access: 'Admin access', activity: 'Activity' },
+    groups: { ops: 'Operations', content: 'Content', system: 'System' },
+    desc: {
+      overview: 'Who is on duty, what is waiting, and what just happened.', review: 'Review applications, edit the official lore and assign teams.',
+      accounts: 'Every account that has signed in to TSA, with its application, team and admin notes.', progress: 'The parts of ETERNAL MISSION shown on the home page.',
+      notices: 'Notices shown in the lower corner of every page.', access: 'Who has admin access, and granting or removing it.', activity: 'Everything admins have done, newest first.',
+    },
+    waitingBadge: '{n} applications waiting', you: 'You',
+    roles: { owner: 'Owner', admin: 'Admin', applicant: 'Member' },
     where: { home: 'Home', world: 'World', organization: 'Organization', divisions: 'Divisions', timeline: 'Timeline', apply: 'Apply', status: 'Status', profile: 'Profile', admin: 'Admin Hub', none: 'Unknown' },
-    overview: { pending: 'Applications awaiting review', notices: 'Notices showing', live: 'Part in progress', none: 'None', online: 'Admins online', count: '{n}/{total} online', onlineNow: 'Online', at: 'on {where}', lastSeen: 'Active {time}', never: 'Not seen online yet', refreshNote: 'Refreshes every 30 seconds.', go: 'Go to' },
+    overview: { pending: 'Applications awaiting review', notices: 'Notices showing', live: 'Part in progress', none: 'None', online: 'Admins online', count: '{n}/{total} online', onlineNow: 'Online', at: 'on {where}', lastSeen: 'Active {time}', never: 'Not seen online yet', refreshNote: 'Refreshes every 30 seconds.', go: 'Go to', accounts: 'Accounts', newWeek: '+{n} in 7 days', recent: 'Recent activity', all: 'See all activity', noActivity: 'Nothing has happened yet.' },
     review: {
       queue: 'Applications', waiting: 'Awaiting review', all: 'All applications', queueLabel: 'Queue', empty: 'No applications.', original: 'Original submission', official: 'Official lore',
       avatar: 'Profile avatar', removeAvatar: 'Remove image', decisionGroup: 'Decision and assignment', decision: 'Decision', team: 'Team', unassigned: 'Unassigned',
@@ -403,6 +410,25 @@ export default {
     notices: {
       compose: 'Write a notice', textVi: 'Text (VI)', textEn: 'Text (EN, optional)', tone: 'Level', info: 'Info', alert: 'Urgent', post: 'Post notice', posted: 'Notice posted.',
       list: 'Posted', empty: 'No notices yet.', hide: 'Hide', show: 'Show again', remove: 'Delete', hidden: 'Hidden', shown: 'Showing', by: 'by {name}', hint: 'A notice shows in the lower corner of every page until the visitor closes it.',
+    },
+    accounts: {
+      search: 'Search by name, @username, ID or application code', filters: 'Filter accounts', count: '{n} accounts',
+      groups: { all: 'All', none: 'No application', waiting: 'Awaiting review', unplaced: 'Approved, no team', placed: 'In a team', declined: 'Not selected', admins: 'Admins' },
+      cols: { who: 'Account', role: 'Role', application: 'Application', team: 'Team', seen: 'Last sign-in' },
+      noApp: 'None', unplaced: 'No team yet', published: 'Published', details: 'Details for {name}', id: 'ID', firstSeen: 'First seen', lastLogin: 'Last sign-in',
+      personnel: 'Personnel ID', appId: 'Application code', openReview: 'Open application', note: 'Admin note', notePlaceholder: 'E.g. interview booked, waiting for skin, fits Division 3…', saveNote: 'Save note', noteSaved: 'Note saved.',
+      hasNote: 'Has a note', empty: 'No accounts match.', providers: { discord: 'Discord', etmi: 'ET:MI' }, unknown: 'Unknown', demo: 'The demo only has the accounts in this browser.',
+    },
+    activity: {
+      filterActor: 'Admin', filterKind: 'Kind of action', everyone: 'All admins', more: 'Load more', empty: 'Nothing has happened yet.', demo: 'The demo does not record activity.',
+      kinds: { all: 'Everything admins did', review: 'Review and teams', content: 'Progress and notices', access: 'Access and notes', applicant: 'Applicant actions' },
+      actions: {
+        approved: 'approved the application of', not_selected: 'did not select', info_requested: 'asked for more from', pending_review: 'moved back to review', update: 'updated the application of',
+        publish_roster: 'placed in a team', add_lore_member: 'added a lore member', update_progress: 'updated the series progress', post_notice: 'posted a notice', hide_notice: 'hid a notice',
+        show_notice: 'showed a notice again', delete_notice: 'deleted a notice', grant_admin: 'granted admin to', revoke_admin: 'removed admin from', note_account: 'wrote a note about',
+        submit: 'submitted an application', reply: 'replied to a request', withdraw: 'withdrew an application',
+      },
+      parts: '{n} parts', team: 'Team {n}', today: 'Today', yesterday: 'Yesterday',
     },
     access: {
       list: 'Admins', idLabel: 'Discord User ID', grant: 'Grant access', revoke: 'Revoke', granted: 'Granted', revoked: 'Revoked', history: 'Access history',

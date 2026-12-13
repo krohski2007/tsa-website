@@ -387,10 +387,17 @@ export default {
   notices: { region: 'Thông báo TSA', eyebrow: 'TSA // THÔNG BÁO', close: 'Đóng thông báo' },
   hub: {
     title: 'Admin Hub', code: 'TSA // ADMINISTRATIO', lead: 'Mọi việc của quản trị viên TSA ở một nơi.', denied: 'Khu vực dành cho quản trị viên TSA.', open: 'Mở Admin Hub', tabsLabel: 'Mục quản trị',
-    tabs: { overview: 'Tổng quan', review: 'Xét duyệt', progress: 'Tiến độ phim', notices: 'Thông báo', access: 'Quyền admin' },
-    roles: { owner: 'Chủ web', admin: 'Admin' },
+    tabs: { overview: 'Tổng quan', review: 'Xét duyệt', accounts: 'Tài khoản', progress: 'Tiến độ phim', notices: 'Thông báo', access: 'Quyền admin', activity: 'Lịch sử' },
+    groups: { ops: 'Vận hành', content: 'Nội dung', system: 'Hệ thống' },
+    desc: {
+      overview: 'Ai đang trực, việc gì đang chờ, và những gì vừa xảy ra.', review: 'Duyệt hồ sơ, chỉnh lore chính thức và phân đội.',
+      accounts: 'Mọi tài khoản đã đăng nhập vào TSA, kèm hồ sơ, đội và ghi chú của admin.', progress: 'Các phần của ETERNAL MISSION hiển thị trên trang chủ.',
+      notices: 'Thông báo hiện ở góc dưới mọi trang.', access: 'Ai có quyền admin, và cấp hoặc gỡ quyền.', activity: 'Mọi thao tác của admin, mới nhất trước.',
+    },
+    waitingBadge: '{n} hồ sơ chờ duyệt', you: 'Bạn',
+    roles: { owner: 'Chủ web', admin: 'Admin', applicant: 'Thành viên' },
     where: { home: 'Trang chủ', world: 'Thế giới', organization: 'Cơ cấu', divisions: 'Divisions', timeline: 'Timeline', apply: 'Ứng tuyển', status: 'Trạng thái', profile: 'Hồ sơ', admin: 'Admin Hub', none: 'Không rõ' },
-    overview: { pending: 'Hồ sơ chờ duyệt', notices: 'Thông báo đang hiện', live: 'Phần đang chiếu', none: 'Chưa có', online: 'Admin trực tuyến', count: '{n}/{total} đang online', onlineNow: 'Đang online', at: 'đang ở {where}', lastSeen: 'Hoạt động {time}', never: 'Chưa online lần nào', refreshNote: 'Tự cập nhật mỗi 30 giây.', go: 'Đi tới' },
+    overview: { pending: 'Hồ sơ chờ duyệt', notices: 'Thông báo đang hiện', live: 'Phần đang chiếu', none: 'Chưa có', online: 'Admin trực tuyến', count: '{n}/{total} đang online', onlineNow: 'Đang online', at: 'đang ở {where}', lastSeen: 'Hoạt động {time}', never: 'Chưa online lần nào', refreshNote: 'Tự cập nhật mỗi 30 giây.', go: 'Đi tới', accounts: 'Tài khoản', newWeek: '+{n} trong 7 ngày', recent: 'Hoạt động gần đây', all: 'Xem toàn bộ lịch sử', noActivity: 'Chưa có thao tác nào.' },
     review: {
       queue: 'Hồ sơ', waiting: 'Chờ xử lý', all: 'Tất cả hồ sơ', queueLabel: 'Hàng chờ', empty: 'Không có hồ sơ nào.', original: 'Bản nộp ban đầu', official: 'Bản lore chính thức',
       avatar: 'Ảnh đại diện hồ sơ', removeAvatar: 'Gỡ ảnh', decisionGroup: 'Xét duyệt và phân đội', decision: 'Quyết định', team: 'Team', unassigned: 'Chờ phân công',
@@ -405,6 +412,25 @@ export default {
     notices: {
       compose: 'Viết thông báo', textVi: 'Nội dung (VI)', textEn: 'Nội dung (EN, không bắt buộc)', tone: 'Mức độ', info: 'Thông tin', alert: 'Khẩn', post: 'Đăng thông báo', posted: 'Đã đăng thông báo.',
       list: 'Đã đăng', empty: 'Chưa có thông báo nào.', hide: 'Ẩn', show: 'Hiện lại', remove: 'Xoá', hidden: 'Đang ẩn', shown: 'Đang hiện', by: 'bởi {name}', hint: 'Thông báo hiện ở góc dưới mọi trang cho tới khi người xem đóng nó.',
+    },
+    accounts: {
+      search: 'Tìm theo tên, @username, ID hoặc mã hồ sơ', filters: 'Lọc tài khoản', count: '{n} tài khoản',
+      groups: { all: 'Tất cả', none: 'Chưa nộp hồ sơ', waiting: 'Đang chờ duyệt', unplaced: 'Đã duyệt, chưa xếp đội', placed: 'Đã xếp đội', declined: 'Không được chọn', admins: 'Admin' },
+      cols: { who: 'Tài khoản', role: 'Vai trò', application: 'Hồ sơ', team: 'Đội', seen: 'Đăng nhập gần nhất' },
+      noApp: 'Chưa nộp', unplaced: 'Chưa xếp đội', published: 'Đã công bố', details: 'Chi tiết {name}', id: 'ID', firstSeen: 'Lần đầu thấy', lastLogin: 'Đăng nhập gần nhất',
+      personnel: 'Mã nhân sự', appId: 'Mã hồ sơ', openReview: 'Mở hồ sơ', note: 'Ghi chú của admin', notePlaceholder: 'Ví dụ: đã hẹn phỏng vấn, chờ ảnh skin, hợp với Division 3…', saveNote: 'Lưu ghi chú', noteSaved: 'Đã lưu ghi chú.',
+      hasNote: 'Có ghi chú', empty: 'Không có tài khoản nào khớp.', providers: { discord: 'Discord', etmi: 'ET:MI' }, unknown: 'Chưa rõ', demo: 'Bản demo chỉ có tài khoản trên trình duyệt này.',
+    },
+    activity: {
+      filterActor: 'Admin', filterKind: 'Loại thao tác', everyone: 'Tất cả admin', more: 'Tải thêm', empty: 'Chưa có thao tác nào.', demo: 'Bản demo không ghi lịch sử thao tác.',
+      kinds: { all: 'Mọi việc của admin', review: 'Xét duyệt và phân đội', content: 'Tiến độ và thông báo', access: 'Quyền và ghi chú', applicant: 'Việc của ứng viên' },
+      actions: {
+        approved: 'đã duyệt hồ sơ', not_selected: 'không chọn hồ sơ', info_requested: 'yêu cầu bổ sung hồ sơ', pending_review: 'chuyển về chờ duyệt hồ sơ', update: 'cập nhật hồ sơ',
+        publish_roster: 'xếp vào đội', add_lore_member: 'thêm thành viên lore', update_progress: 'cập nhật tiến độ phim', post_notice: 'đăng thông báo', hide_notice: 'ẩn một thông báo',
+        show_notice: 'hiện lại một thông báo', delete_notice: 'xoá một thông báo', grant_admin: 'cấp quyền admin cho', revoke_admin: 'gỡ quyền admin của', note_account: 'ghi chú về',
+        submit: 'nộp hồ sơ', reply: 'trả lời yêu cầu bổ sung', withdraw: 'rút hồ sơ',
+      },
+      parts: '{n} phần', team: 'Team {n}', today: 'Hôm nay', yesterday: 'Hôm qua',
     },
     access: {
       list: 'Danh sách admin', idLabel: 'Discord User ID', grant: 'Cấp quyền', revoke: 'Gỡ quyền', granted: 'Đã cấp quyền', revoked: 'Đã gỡ quyền', history: 'Lịch sử cấp quyền',
