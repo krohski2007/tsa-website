@@ -19,6 +19,23 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 /** The HQ seal: a ring of Latin around the TSA insignia (unchanged). */
 const SEAL_TXT = 'SIGILLUM TEMPORIS · NODE 00 · VIGILIA AETERNA · ';
 const sealRing = html`<svg class="oseal__ring" viewBox="-100 -100 200 200" fill="none" aria-hidden="true"><defs><path id="oseal-path" d="M0 -80a80 80 0 1 1 0 160a80 80 0 1 1 0 -160"/></defs><circle r="97"/><circle r="91" stroke-dasharray="1 4"/><circle r="68"/><text><textPath href="#oseal-path" textLength="496">${SEAL_TXT.repeat(2).trim()}</textPath></text></svg>`;
+/** HQ plate drawing (Endfield-style technical plate): ruler, crosshair, a sealed ring with degree ticks. */
+const vaultGfx = (() => {
+  const cx = 440, cy = 168;
+  const deg = Array.from({ length: 72 }, (_, i) => { const a = (i * 5 * Math.PI) / 180, r1 = i % 6 ? 104 : 98; return `M${(cx + Math.cos(a) * r1).toFixed(1)} ${(cy + Math.sin(a) * r1).toFixed(1)}L${(cx + Math.cos(a) * 110).toFixed(1)} ${(cy + Math.sin(a) * 110).toFixed(1)}`; }).join('');
+  const ruler = Array.from({ length: 61 }, (_, i) => `M${i * 10} 0v${i % 5 ? 5 : 11}`).join('');
+  return html`<svg class="ovault" viewBox="0 0 600 380" preserveAspectRatio="xMaxYMid slice" fill="none">
+    <text class="ovault__ghost" x="598" y="372" text-anchor="end">NODE 00</text>
+    <path class="ovault__ruler" d="${ruler}" transform="translate(0 0)"/>
+    <path class="ovault__hair" d="M0 ${cy}H600M${cx} 0V380"/>
+    <path class="ovault__hair ovault__hair--gold" d="M${cx - 150} ${cy}h22M${cx + 128} ${cy}h22M${cx} ${cy - 150}v22M${cx} ${cy + 128}v22"/>
+    <circle class="ovault__line" cx="${cx}" cy="${cy}" r="138"/>
+    <path class="ovault__deg" d="${deg}"/>
+    <g class="ovault__turn"><circle class="ovault__arc" cx="${cx}" cy="${cy}" r="84" pathLength="360"/></g>
+    <circle class="ovault__line" cx="${cx}" cy="${cy}" r="62" stroke-dasharray="2 5"/>
+    <path class="ovault__line" d="M${cx - 138} ${cy - 138}h18M${cx - 138} ${cy - 138}v18M${cx + 138} ${cy + 138}h-18M${cx + 138} ${cy + 138}v-18"/>
+  </svg>`;
+})();
 const mark = (n, title) => html`<div class="marker"><span class="marker__num">0${n}</span><span class="marker__title">${title}</span><span class="marker__reg reg" aria-hidden="true">TSA-0${n}</span></div>`;
 
 /** The command chart: the HQ seal, a bus with data running down it, one dossier card per
@@ -26,10 +43,13 @@ const mark = (n, title) => html`<div class="marker"><span class="marker__num">0$
 function orgMap() {
   const open = divisions.filter((d) => !d.sealed);
   const teams = open.reduce((n, d) => n + divisionStats(d.id).teams, 0);
-  return html`<div class="orgmap">
+  return html`<div class="orgmap" data-loop>
     <div class="orgmap__hq">
       <div class="orgmap__specimen" aria-hidden="true">
+        ${vaultGfx}
         <span class="orgmap__signal">${icons.lock}</span>
+        <span class="orgmap__tag">ACCESS // DENIED</span>
+        <dl class="orgmap__data"><div><dt>SECTOR</dt><dd>∞ INTERMEDIA</dd></div><div><dt>CLEARANCE</dt><dd>Ω-00</dd></div><div><dt>NODE</dt><dd>00 // HQ</dd></div></dl>
         <i class="orgmap__scan"></i>
       </div>
       <span class="oseal">${sealRing}${insignia({ title: '', cls: 'oseal__mark' })}</span>
