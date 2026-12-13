@@ -45,6 +45,27 @@ export async function syncLiveApplication(method = 'GET', data) {
   return application;
 }
 
+/**
+ * Notices a role change made by the owner while the page is open (an applicant granted admin,
+ * or an admin revoked), so the Admin Hub link and the online signal follow without a reload.
+ */
+export function watchLiveRole() {
+  if (!live) return;
+  let last = 0;
+  const check = async () => {
+    const user = sessionStore.get();
+    if (!user || document.hidden || Date.now() - last < 20000) return;
+    last = Date.now();
+    try {
+      const { user: fresh } = await request('/session');
+      if (fresh?.id === sessionStore.get()?.id && fresh.role !== sessionStore.get()?.role) sessionStore.set(fresh);
+    } catch { /* the next check retries */ }
+  };
+  setInterval(check, 60000);
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('focus', check);
+}
+
 export function watchLiveReviews(onReview) {
   if (!live) return;
   let checking = false;

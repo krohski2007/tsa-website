@@ -390,7 +390,7 @@ export default {
     tabs: { overview: 'Tổng quan', review: 'Xét duyệt', progress: 'Tiến độ phim', notices: 'Thông báo', access: 'Quyền admin' },
     roles: { owner: 'Chủ web', admin: 'Admin' },
     where: { home: 'Trang chủ', world: 'Thế giới', organization: 'Cơ cấu', divisions: 'Divisions', timeline: 'Timeline', apply: 'Ứng tuyển', status: 'Trạng thái', profile: 'Hồ sơ', admin: 'Admin Hub', none: 'Không rõ' },
-    overview: { pending: 'Hồ sơ chờ duyệt', notices: 'Thông báo đang hiện', live: 'Phần đang chiếu', none: 'Chưa có', online: 'Admin trực tuyến', count: '{n}/{total} đang online', onlineNow: 'Đang online', at: 'đang ở {where}', lastSeen: 'Hoạt động {time}', never: 'Chưa vào Hub lần nào', refreshNote: 'Tự cập nhật mỗi 30 giây.', go: 'Đi tới' },
+    overview: { pending: 'Hồ sơ chờ duyệt', notices: 'Thông báo đang hiện', live: 'Phần đang chiếu', none: 'Chưa có', online: 'Admin trực tuyến', count: '{n}/{total} đang online', onlineNow: 'Đang online', at: 'đang ở {where}', lastSeen: 'Hoạt động {time}', never: 'Chưa online lần nào', refreshNote: 'Tự cập nhật mỗi 30 giây.', go: 'Đi tới' },
     review: {
       queue: 'Hồ sơ', waiting: 'Chờ xử lý', all: 'Tất cả hồ sơ', queueLabel: 'Hàng chờ', empty: 'Không có hồ sơ nào.', original: 'Bản nộp ban đầu', official: 'Bản lore chính thức',
       avatar: 'Ảnh đại diện hồ sơ', removeAvatar: 'Gỡ ảnh', decisionGroup: 'Xét duyệt và phân đội', decision: 'Quyết định', team: 'Team', unassigned: 'Chờ phân công',

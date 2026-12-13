@@ -14,7 +14,7 @@ import { initDemoPanel } from './components/demo-panel.js'; // DEMO — remove w
 import { startRouter } from './router.js';
 import { effectsOn } from './state/prefs.js';
 import { initBackgroundMusic } from './components/background-music.js';
-import { live, restoreLiveSession, watchLiveReviews } from './services/live.js';
+import { live, restoreLiveSession, watchLiveReviews, watchLiveRole } from './services/live.js';
 import { toast } from './components/modal.js';
 import { loadProgress, trackPresence } from './services/hub.js';
 import { initNoticeBar } from './components/notice-bar.js';
@@ -55,6 +55,7 @@ Promise.all([restoreLiveSession(), loadProgress()]).then(() => {
     hud.route(id);
   } });
   probePerformance();
+  watchLiveRole();
   watchLiveReviews(({ status }) => {
     if (document.body.dataset.route === 'status') window.dispatchEvent(new HashChangeEvent('hashchange'));
     else toast(t('status.reviewNotice', { status: t(`status.${status}.label`) }));

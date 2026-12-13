@@ -388,7 +388,7 @@ export default {
     tabs: { overview: 'Overview', review: 'Review', progress: 'Series progress', notices: 'Notices', access: 'Admin access' },
     roles: { owner: 'Owner', admin: 'Admin' },
     where: { home: 'Home', world: 'World', organization: 'Organization', divisions: 'Divisions', timeline: 'Timeline', apply: 'Apply', status: 'Status', profile: 'Profile', admin: 'Admin Hub', none: 'Unknown' },
-    overview: { pending: 'Applications awaiting review', notices: 'Notices showing', live: 'Part in progress', none: 'None', online: 'Admins online', count: '{n}/{total} online', onlineNow: 'Online', at: 'on {where}', lastSeen: 'Active {time}', never: 'Has not opened the hub yet', refreshNote: 'Refreshes every 30 seconds.', go: 'Go to' },
+    overview: { pending: 'Applications awaiting review', notices: 'Notices showing', live: 'Part in progress', none: 'None', online: 'Admins online', count: '{n}/{total} online', onlineNow: 'Online', at: 'on {where}', lastSeen: 'Active {time}', never: 'Not seen online yet', refreshNote: 'Refreshes every 30 seconds.', go: 'Go to' },
     review: {
       queue: 'Applications', waiting: 'Awaiting review', all: 'All applications', queueLabel: 'Queue', empty: 'No applications.', original: 'Original submission', official: 'Official lore',
       avatar: 'Profile avatar', removeAvatar: 'Remove image', decisionGroup: 'Decision and assignment', decision: 'Decision', team: 'Team', unassigned: 'Unassigned',

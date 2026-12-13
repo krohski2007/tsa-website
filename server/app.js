@@ -119,9 +119,15 @@ export function createApi({ db, blobs, config }) {
     const ids = [owner, ...(await db.all('SELECT id FROM admins ORDER BY id')).map((row) => row.id)];
     const seen = Object.fromEntries((await db.all('SELECT id, person, section, seen FROM presence')).map((row) => [row.id, row]));
     const names = Object.fromEntries((await db.all('SELECT id, username FROM identities')).map((row) => [row.id, row.username]));
+    // name and avatar from each admin's latest sign-in, for those who have not been seen in the hub yet
+    const signedIn = {};
+    for (const row of await db.all('SELECT user FROM sessions ORDER BY expires')) {
+      const person = JSON.parse(row.user);
+      if (ids.includes(person.id)) signedIn[person.id] = person;
+    }
     return ids.map((id) => {
       const s = seen[id];
-      const person = s ? JSON.parse(s.person) : null;
+      const person = s ? JSON.parse(s.person) : signedIn[id] || null;
       const username = person?.username || names[id] || '';
       return { id, username, displayName: person?.displayName || username, avatar: person?.avatar || '', role: id === owner ? 'owner' : 'admin',
         section: s?.section || '', lastSeen: s ? new Date(s.seen).toISOString() : null, online: !!s && now - s.seen < ONLINE_MS };
