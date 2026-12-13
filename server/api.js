@@ -19,7 +19,10 @@ db.exec(`PRAGMA journal_mode = WAL;
   CREATE TABLE IF NOT EXISTS applications (owner TEXT PRIMARY KEY, data TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS models (owner TEXT PRIMARY KEY, data BLOB NOT NULL);
   CREATE TABLE IF NOT EXISTS lore_members (id TEXT PRIMARY KEY, teamNumber INTEGER NOT NULL, name TEXT NOT NULL, avatar TEXT NOT NULL);
-  CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL, snapshot TEXT, at TEXT NOT NULL);`);
+  CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL, snapshot TEXT, at TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS site (key TEXT PRIMARY KEY, data TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS notices (id TEXT PRIMARY KEY, data TEXT NOT NULL, active INTEGER NOT NULL, at TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS presence (id TEXT PRIMARY KEY, person TEXT NOT NULL, section TEXT NOT NULL, seen INTEGER NOT NULL);`);
 const authenticateEtmi = etmiAuth(db);
 
 const token = () => randomBytes(32).toString('base64url');
@@ -103,6 +106,41 @@ function setStatus(app, status) {
     statusHistory: app.status === status ? app.statusHistory : [...app.statusHistory, { status, at }] };
 }
 
+/* Admin hub: series progress, notices, presence */
+const milestoneStates = ['done', 'live', 'next'];
+const ONLINE_MS = 75_000;
+function pair(value, max, required) {
+  const vi = text(value?.vi ?? '', max), en = text(value?.en ?? '', max);
+  if (required && !vi) fail(400, 'Vietnamese text is required');
+  return { vi, en };
+}
+function milestonesFrom(input) {
+  if (!Array.isArray(input) || !input.length || input.length > 12) fail(400, 'Between 1 and 12 milestones');
+  const ids = new Set();
+  const list = input.map((m) => {
+    const id = typeof m?.id === 'string' && /^[a-z0-9-]{1,32}$/.test(m.id) ? m.id : fail(400, 'Invalid milestone id');
+    if (ids.has(id)) fail(400, 'Duplicate milestone id');
+    ids.add(id);
+    if (!milestoneStates.includes(m.state)) fail(400, 'Invalid milestone state');
+    return { id, name: pair(m.name, 40, true), text: pair(m.text, 240, false), state: m.state };
+  });
+  if (list.filter((m) => m.state === 'live').length > 1) fail(400, 'Only one part can be live');
+  return list;
+}
+const readMilestones = () => JSON.parse(db.prepare("SELECT data FROM site WHERE key = 'milestones'").get()?.data || 'null');
+const readNotices = (all) => db.prepare(`SELECT data, active FROM notices ${all ? '' : 'WHERE active = 1'} ORDER BY at DESC LIMIT 30`).all().map(({ data, active }) => ({ ...JSON.parse(data), active: !!active }));
+function adminRoster() {
+  const now = Date.now();
+  const ids = [owner, ...db.prepare('SELECT id FROM admins ORDER BY id').all().map((row) => row.id)];
+  return ids.map((id) => {
+    const seen = db.prepare('SELECT person, section, seen FROM presence WHERE id = ?').get(id);
+    const person = seen ? JSON.parse(seen.person) : null;
+    const username = person?.username || db.prepare('SELECT username FROM identities WHERE id = ?').get(id)?.username || '';
+    return { id, username, displayName: person?.displayName || username, avatar: person?.avatar || '', role: id === owner ? 'owner' : 'admin',
+      section: seen?.section || '', lastSeen: seen ? new Date(seen.seen).toISOString() : null, online: !!seen && now - seen.seen < ONLINE_MS };
+  });
+}
+
 async function handle(req, res) {
   const url = new URL(req.url, origin);
   const path = url.pathname.replace(/^\/api\/tsa(?=\/)/, '');
@@ -165,6 +203,8 @@ async function handle(req, res) {
     });
     return json(res, [...rows.map(({ data }) => publishedRosterEntry(JSON.parse(data))).filter(Boolean), ...loreMembers.map((member) => ({ ...member, kind: 'lore' }))]);
   }
+  if (method === 'GET' && path === '/progress') return json(res, { milestones: readMilestones() });
+  if (method === 'GET' && path === '/notices') return json(res, readNotices(false));
   if (!user) fail(401, 'Sign in to TSA');
   if (method === 'POST' && path === '/logout') {
     db.prepare('DELETE FROM sessions WHERE id = ?').run(digest(cookies.tsa_session));
@@ -214,6 +254,39 @@ async function handle(req, res) {
   }
   if (!path.startsWith('/admin/')) fail(404, 'Unknown endpoint');
   if (user.role === 'applicant') fail(403, 'Admin access required');
+  if (path === '/admin/presence' && method === 'POST') {
+    const { section } = await body(req, 2048);
+    const where = typeof section === 'string' && /^[a-z-]{0,24}$/.test(section) ? section : '';
+    const person = { username: user.username, displayName: user.displayName, avatar: user.avatar || '' };
+    db.prepare('INSERT INTO presence VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET person = excluded.person, section = excluded.section, seen = excluded.seen').run(user.id, JSON.stringify(person), where, Date.now());
+    return json(res, null);
+  }
+  if (path === '/admin/online' && method === 'GET') return json(res, adminRoster());
+  if (path === '/admin/progress' && method === 'PUT') {
+    const { milestones } = await body(req, 64_000);
+    const list = milestonesFrom(milestones);
+    change(user.id, 'update_progress', 'milestones', list, () => db.prepare("INSERT INTO site VALUES ('milestones', ?) ON CONFLICT(key) DO UPDATE SET data = excluded.data").run(JSON.stringify(list)));
+    return json(res, { milestones: list });
+  }
+  if (path === '/admin/notices') {
+    if (method === 'GET') return json(res, readNotices(true));
+    if (method !== 'POST') fail(405, 'Method not allowed');
+    const input = await body(req, 8192);
+    const notice = { id: randomUUID(), text: pair(input.text, 280, true), tone: input.tone === 'alert' ? 'alert' : 'info', author: user.displayName || user.username, at: stamp() };
+    change(user.id, 'post_notice', notice.id, notice, () => db.prepare('INSERT INTO notices VALUES (?, ?, 1, ?)').run(notice.id, JSON.stringify(notice), notice.at));
+    return json(res, { ...notice, active: true }, 201);
+  }
+  if (path.startsWith('/admin/notices/')) {
+    const id = path.split('/')[3];
+    if (!db.prepare('SELECT id FROM notices WHERE id = ?').get(id)) fail(404, 'Notice not found');
+    if (method === 'PATCH') {
+      const { active } = await body(req, 1024);
+      change(user.id, active ? 'show_notice' : 'hide_notice', id, null, () => db.prepare('UPDATE notices SET active = ? WHERE id = ?').run(active ? 1 : 0, id));
+      return json(res, null);
+    }
+    if (method === 'DELETE') { change(user.id, 'delete_notice', id, null, () => db.prepare('DELETE FROM notices WHERE id = ?').run(id)); return json(res, null); }
+    fail(405, 'Method not allowed');
+  }
   if (method === 'POST' && path === '/admin/lore-members') {
     const input = await body(req);
     const team = getTeamByNumber(input.teamNumber);
@@ -284,15 +357,15 @@ async function handle(req, res) {
     }
   }
   if (path === '/admin/access') {
-    if (user.role !== 'owner') fail(403, 'Owner access required');
     if (method === 'GET') return json(res, {
-      people: db.prepare('SELECT admins.id, identities.username FROM admins LEFT JOIN identities USING (id) ORDER BY admins.id').all(),
+      people: adminRoster(),
       history: db.prepare("SELECT actor, action, target, at FROM audit WHERE action IN ('grant_admin', 'revoke_admin') ORDER BY id DESC LIMIT 50").all(),
     });
+    if (user.role !== 'owner') fail(403, 'Owner access required');
     const { id } = await body(req);
     if (!discordId(id) || id === owner) fail(400, 'Invalid Discord user ID');
     if (method === 'POST') change(user.id, 'grant_admin', id, null, () => db.prepare('INSERT OR IGNORE INTO admins VALUES (?)').run(id));
-    else if (method === 'DELETE') change(user.id, 'revoke_admin', id, null, () => db.prepare('DELETE FROM admins WHERE id = ?').run(id));
+    else if (method === 'DELETE') change(user.id, 'revoke_admin', id, null, () => { db.prepare('DELETE FROM admins WHERE id = ?').run(id); db.prepare('DELETE FROM presence WHERE id = ?').run(id); });
     else fail(405, 'Method not allowed');
     return json(res, null);
   }

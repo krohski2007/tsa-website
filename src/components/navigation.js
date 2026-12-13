@@ -80,7 +80,6 @@ function renderTopbar() {
 
 const isActive = (n) => current === n.id;
 const menuDescription = (item, locked) => {
-  if (item.id === 'status' && canReviewApplications()) return t('nav.adminStatusDesc');
   return t(item.sealed ? 'nav.sealedDesc' : locked ? 'nav.lockedDesc' : item.descKey);
 };
 const still = () => !effectsOn() || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -249,7 +248,8 @@ function toggleUserMenu(btn) {
     <span class="label">${live ? getUser()?.username : t('nav.signedInSimulated')}</span>
     <a role="menuitem" href="${cta.href}">${t(cta.key)}${hasUnread() ? html`<span class="avatar__dot avatar__dot--inline" aria-label="${t('nav.newUpdate')}"></span>` : ''}</a>
     ${!access.locked ? html`<a role="menuitem" href="#/profile">${t('nav.agentProfile')}</a>` : ''}
-    ${live ? (canReviewApplications() && cta.href !== '#/status' ? html`<a role="menuitem" href="#/status">${t('nav.status')}</a>` : '') : html`<button role="menuitem" type="button" data-demo-open>${t('demo.open')}</button>`}
+    ${canReviewApplications() ? html`<a role="menuitem" class="user-menu__hub" href="#/admin">${t('nav.hub')}</a>` : ''}
+    ${live ? '' : html`<button role="menuitem" type="button" data-demo-open>${t('demo.open')}</button>`}
     <button role="menuitem" type="button" data-logout>${t('nav.logout')}</button>`);
   topbarEl.appendChild(m);
   btn.setAttribute('aria-expanded', 'true');

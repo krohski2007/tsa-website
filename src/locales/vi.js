@@ -118,6 +118,7 @@ export default {
     weapon: 'Vũ khí', power: 'Năng lực', open: 'Mở hồ sơ đặc vụ', unassigned: 'Chờ phân công',
   },
   nav: {
+    hub: 'Admin Hub',
     world: 'Thế giới', worldDesc: 'ETMI và các vết nứt',
     organization: 'Cơ cấu tổ chức', organizationDesc: 'TSA từ trụ sở đến từng Team',
     timeline: 'Timeline', timelineDesc: 'Tiến trình của series',
@@ -138,7 +139,6 @@ export default {
     agentProfile: 'Hồ sơ đặc vụ', agentProfileDesc: 'Hồ sơ nhân sự của bạn',
     locked: 'Đã khoá', lockedDesc: 'Mở khi hồ sơ được duyệt',
     sealedDesc: 'Nội dung tạm thời được niêm phong.',
-    adminStatusDesc: 'Duyệt hồ sơ, chỉnh lore và phân đội',
     recruitment: 'Tuyển chọn',
     login: 'Đăng nhập', loginDiscord: 'Đăng nhập bằng Discord', logout: 'Đăng xuất',
     effects: 'Hiệu ứng', music: 'Nhạc nền', nextTrack: 'Bài tiếp theo', newUpdate: 'Có cập nhật mới về hồ sơ',
@@ -384,4 +384,31 @@ export default {
 
   viewer: { drag: 'Kéo để xoay', dragHint: 'Kéo để xoay, cuộn để phóng to.', zoomIn: 'Phóng to', zoomOut: 'Thu nhỏ', reset: 'Đặt lại góc nhìn', flat: 'xem trước phẳng', flatNote: 'Xem trước phẳng · không tải được 3D trên thiết bị này' },
   notFound: { eyebrow: 'Lỗi lưu trữ · 404', title: 'Hồ sơ này không có trong kho.', body: 'Trang bạn tìm có thể đã được chuyển đi, hoặc chưa được viết.', back: 'Trở về trụ sở' },
+  notices: { region: 'Thông báo TSA', eyebrow: 'TSA // THÔNG BÁO', close: 'Đóng thông báo' },
+  hub: {
+    title: 'Admin Hub', code: 'TSA // ADMINISTRATIO', lead: 'Mọi việc của quản trị viên TSA ở một nơi.', denied: 'Khu vực dành cho quản trị viên TSA.', open: 'Mở Admin Hub', tabsLabel: 'Mục quản trị',
+    tabs: { overview: 'Tổng quan', review: 'Xét duyệt', progress: 'Tiến độ phim', notices: 'Thông báo', access: 'Quyền admin' },
+    roles: { owner: 'Chủ web', admin: 'Admin' },
+    where: { home: 'Trang chủ', world: 'Thế giới', organization: 'Cơ cấu', divisions: 'Divisions', timeline: 'Timeline', apply: 'Ứng tuyển', status: 'Trạng thái', profile: 'Hồ sơ', admin: 'Admin Hub', none: 'Không rõ' },
+    overview: { pending: 'Hồ sơ chờ duyệt', notices: 'Thông báo đang hiện', live: 'Phần đang chiếu', none: 'Chưa có', online: 'Admin trực tuyến', count: '{n}/{total} đang online', onlineNow: 'Đang online', at: 'đang ở {where}', lastSeen: 'Hoạt động {time}', never: 'Chưa vào Hub lần nào', refreshNote: 'Tự cập nhật mỗi 30 giây.', go: 'Đi tới' },
+    review: {
+      queue: 'Hồ sơ', waiting: 'Chờ xử lý', all: 'Tất cả hồ sơ', queueLabel: 'Hàng chờ', empty: 'Không có hồ sơ nào.', original: 'Bản nộp ban đầu', official: 'Bản lore chính thức',
+      avatar: 'Ảnh đại diện hồ sơ', removeAvatar: 'Gỡ ảnh', decisionGroup: 'Xét duyệt và phân đội', decision: 'Quyết định', team: 'Team', unassigned: 'Chờ phân công',
+      loreNote: 'Ghi chú chỉnh lore', message: 'Lời nhắn gửi ứng viên', save: 'Lưu quyết định', saved: 'Đã lưu quyết định.', replies: 'Phản hồi của ứng viên', history: 'Lịch sử thao tác',
+      fields: { name: 'Tên', callsign: 'Mật danh', description: 'Tiểu sử và nguồn gốc', weapon: 'Vũ khí', power: 'Essence và năng lực' },
+    },
+    progress: {
+      lead: 'Các phần của ETERNAL MISSION. Trang chủ và Timeline hiển thị đúng như bảng này.', part: 'Phần {n}', nameVi: 'Tên (VI)', nameEn: 'Tên (EN)', textVi: 'Mô tả (VI)', textEn: 'Mô tả (EN)', state: 'Trạng thái',
+      add: 'Thêm phần', remove: 'Xoá phần này', up: 'Đưa lên', down: 'Đưa xuống', save: 'Lưu tiến độ', saved: 'Đã lưu tiến độ phim.',
+      oneLive: 'Chỉ một phần được ở trạng thái Đang diễn ra.', needName: 'Phần {n} cần có tên tiếng Việt.', sample: 'Đang dùng dữ liệu mẫu. Lưu lần đầu để công bố tiến độ thật.', demo: 'Bản demo: thay đổi chỉ lưu trên trình duyệt này.',
+    },
+    notices: {
+      compose: 'Viết thông báo', textVi: 'Nội dung (VI)', textEn: 'Nội dung (EN, không bắt buộc)', tone: 'Mức độ', info: 'Thông tin', alert: 'Khẩn', post: 'Đăng thông báo', posted: 'Đã đăng thông báo.',
+      list: 'Đã đăng', empty: 'Chưa có thông báo nào.', hide: 'Ẩn', show: 'Hiện lại', remove: 'Xoá', hidden: 'Đang ẩn', shown: 'Đang hiện', by: 'bởi {name}', hint: 'Thông báo hiện ở góc dưới mọi trang cho tới khi người xem đóng nó.',
+    },
+    access: {
+      list: 'Danh sách admin', idLabel: 'Discord User ID', grant: 'Cấp quyền', revoke: 'Gỡ quyền', granted: 'Đã cấp quyền', revoked: 'Đã gỡ quyền', history: 'Lịch sử cấp quyền',
+      lead: 'Cấp quyền admin cho một tài khoản Discord bằng Discord User ID (bật Developer Mode trong Discord, nhấp phải vào tên, chọn Copy User ID).', ownerOnly: 'Chỉ chủ web mới thêm hoặc gỡ admin.', demo: 'Bản demo không có tài khoản thật để cấp quyền.', done: 'Đã cập nhật quyền admin.',
+    },
+  },
 };

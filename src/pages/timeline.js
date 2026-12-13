@@ -3,11 +3,12 @@ import { html, render, delegate, disposer } from '../utils/dom.js';
 import { t, L } from '../i18n/index.js';
 import { icons } from '../components/icons.js';
 import { shell, sec, mountShell } from '../components/page.js';
-import { milestones, TIMELINE_IS_SAMPLE } from '../data/timeline.js';
+import { getMilestones, isSampleProgress } from '../services/hub.js';
 
 export default function timelinePage(root, { setTitle }) {
   setTitle(t('nav.timeline'));
   const add = disposer();
+  const milestones = getMilestones();
   const reached = milestones.filter((m) => m.state !== 'next').length;
   const live = Math.max(0, milestones.findIndex((m) => m.state === 'live'));
   render(root, shell({
@@ -25,7 +26,7 @@ export default function timelinePage(root, { setTitle }) {
       <div class="reel__ctl"><span class="reel__meter" aria-hidden="true"><span data-meter></span></span>
         <button class="icon-btn reel__btn" type="button" data-step="-1" aria-label="${t('p9.prev')}">${icons.arrowLeft}</button>
         <button class="icon-btn reel__btn" type="button" data-step="1" aria-label="${t('p9.next')}">${icons.arrow}</button></div>
-      ${TIMELINE_IS_SAMPLE ? html`<p class="sample-note">${t('p8.tl.sample')}</p>` : ''}`)}`,
+      ${isSampleProgress() ? html`<p class="sample-note">${t('p8.tl.sample')}</p>` : ''}`)}`,
   }));
   add(mountShell(root));
 

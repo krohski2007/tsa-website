@@ -85,7 +85,7 @@ export function t(key, vars) {
 export function L(value) {
   if (value == null) return '';
   if (typeof value === 'string' || typeof value === 'number') return String(value);
-  if (typeof value === 'object') return value[lang] ?? value.vi ?? value.en ?? '';
+  if (typeof value === 'object') return value[lang] || value.vi || value.en || ''; // an untranslated field falls back
   return '';
 }
 

@@ -24,7 +24,8 @@ export function html(strings, ...vals) {
   return new SafeHTML(out);
 }
 
-export function render(el, tpl) { el.innerHTML = String(tpl); return el; }
+/** A list of templates renders like one template, never with String(array)'s commas between them. */
+export function render(el, tpl) { el.innerHTML = String(Array.isArray(tpl) ? html`${tpl}` : tpl); return el; }
 export const qs = (sel, root = document) => root.querySelector(sel);
 export const qsa = (sel, root = document) => [...root.querySelectorAll(sel)];
 

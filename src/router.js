@@ -10,7 +10,6 @@ import { setActive } from './components/navigation.js';
 import { delegate } from './utils/dom.js';
 import { t, onLangChange } from './i18n/index.js';
 import { nav } from './data/content.js';
-import { canReviewApplications } from './state/admin-access.js';
 
 const sealedRoutes = new Set(nav.filter((item) => item.sealed).map((item) => item.id));
 
@@ -22,9 +21,9 @@ const routes = [
   { path: '/divisions/:id', nav: 'divisions', load: () => import('./pages/division.js') },
   { path: '/timeline', nav: 'timeline', load: () => import('./pages/timeline.js') },
   { path: '/apply', nav: 'apply', load: () => import('./pages/recruitment/apply.js') },
-  { path: '/status', nav: 'status', load: () => canReviewApplications() ? import('./pages/admin.js') : import('./pages/recruitment/status.js') },
+  { path: '/status', nav: 'status', load: () => import('./pages/recruitment/status.js') },
   { path: '/profile', nav: 'profile', load: () => import('./pages/agent-profile.js') },
-  { path: '/admin', nav: 'status', load: () => import('./pages/admin.js') },
+  { path: '/admin', nav: 'admin', load: () => import('./pages/admin/hub.js') },
 ];
 
 function match(path) {

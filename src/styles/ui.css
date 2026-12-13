@@ -84,3 +84,16 @@
 .demo__grid button[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 @keyframes fade { from { opacity: 0; } } @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* ---------- site notice: a system card in the lower left, under modals and toasts ---------- */
+.notice-card { position: fixed; left: 16px; bottom: 16px; z-index: 130; width: min(380px, calc(100vw - 32px)); padding: 14px 16px 16px 20px; background: var(--panel); color: var(--panel-ink); border-left: 4px solid var(--accent); box-shadow: var(--shadow); }
+.notice-card.is-alert::before { content: ''; position: absolute; left: -4px; right: 0; top: 0; height: 5px; background: var(--hazard); }
+.notice-card__head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.notice-card__code { white-space: nowrap; font: 700 11px/1 var(--mono); letter-spacing: 0.18em; color: var(--accent); }
+.notice-card__meta { font: 700 11px/1 var(--mono); letter-spacing: 0.1em; color: var(--panel-ink-2); }
+.notice-card__close { margin-left: auto; width: 36px; height: 36px; margin-block: -8px; margin-right: -8px; color: var(--panel-ink); }
+.notice-card__close:hover { background: none; color: var(--accent); }
+.notice-card__text { font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
+.notice-card__by { margin-top: 6px; font-size: var(--fs-small); color: var(--panel-ink-2); }
+.user-menu__hub { color: var(--accent-ink); font-weight: 700; }
+@media print { .notice-card { display: none; } }

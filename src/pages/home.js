@@ -11,7 +11,7 @@ import { dossierCard, mountDossier } from '../components/agent-dossier.js';
 import { pauseOffscreen, revealOnScroll } from '../effects/motion.js';
 import { site } from '../data/content.js';
 import { divisions, divisionStats } from '../data/organization.js';
-import { milestones } from '../data/timeline.js';
+import { getMilestones, isSampleProgress } from '../services/hub.js';
 import { getUser } from '../state/session.js';
 import { getApplication } from '../state/application.js';
 
@@ -74,6 +74,7 @@ function orgMap() {
 }
 
 function track() {
+  const milestones = getMilestones();
   const live = milestones.findIndex((m) => m.state === 'live');
   const p = live < 0 ? 0 : ((live + 0.5) / milestones.length) * 100;
   return html`<ol class="track" style="--n:${milestones.length}">
@@ -126,7 +127,7 @@ export default function homePage(root, { setTitle }) {
         </div>
         <div class="timeline-field reveal">
           ${track()}
-          <p class="home-note">${t('home2.timeline.sample')}</p>
+          ${isSampleProgress() ? html`<p class="home-note">${t('home2.timeline.sample')}</p>` : ''}
         </div>
       </div>
     </section>

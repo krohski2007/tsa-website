@@ -44,7 +44,7 @@ function draw() {
       <div class="demo__grid" role="group" aria-label="${t('demo.states')}">
         ${STATES.map((id) => html`<button type="button" data-demo-state="${id}" aria-pressed="${String(cur === id)}">${t(`demo.state.${id}`)}</button>`)}
       </div>
-      <a class="btn btn--block" href="#/status" data-demo-admin>${t('demo.tryAdmin')} ${icons.arrow}</a>
+      <a class="btn btn--block" href="#/admin" data-demo-admin>${t('demo.tryAdmin')} ${icons.arrow}</a>
       <p class="demo__warn">${t('demo.shortcut')}</p>
     </div>`);
 }
@@ -66,19 +66,21 @@ export function initDemoPanel() {
   onLangChange(draw);
   delegate(document, 'click', '[data-demo-open]', () => { document.querySelector('.user-menu')?.remove(); toggleDemoPanel(true); });
   delegate(document, 'click', '[data-demo-close]', () => toggleDemoPanel(false));
+  // "Try Admin" opens the Admin Hub; leaving it returns to the applicant status page
   const showStatus = (e, enabled) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     setDemoAdmin(enabled);
     toggleDemoPanel(false);
-    if (location.hash === '#/status') window.dispatchEvent(new HashChangeEvent('hashchange'));
-    else location.hash = '#/status';
+    const target = enabled ? '#/admin' : '#/status';
+    if (location.hash === target) window.dispatchEvent(new HashChangeEvent('hashchange'));
+    else location.hash = target;
   };
   delegate(document, 'click', '[data-demo-admin]', (e) => showStatus(e, true));
   delegate(document, 'click', '[data-demo-exit-admin]', (e) => showStatus(e, false));
   delegate(document, 'click', '[data-demo-state]', (e, b) => {
     apply(b.dataset.demoState);
-    if (location.hash === '#/admin') location.hash = '#/status';
+    if (location.hash.startsWith('#/admin')) location.hash = '#/status';
     else window.dispatchEvent(new HashChangeEvent('hashchange'));
   });
   document.addEventListener('keydown', (e) => {

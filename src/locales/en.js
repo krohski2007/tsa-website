@@ -116,6 +116,7 @@ export default {
     weapon: 'Weapon', power: 'Ability', open: 'Open agent profile', unassigned: 'Awaiting assignment',
   },
   nav: {
+    hub: 'Admin Hub',
     world: 'The world', worldDesc: 'ETMI and the rifts',
     organization: 'Organization', organizationDesc: 'TSA from headquarters to each Team',
     timeline: 'Timeline', timelineDesc: 'Where the series stands',
@@ -136,7 +137,6 @@ export default {
     agentProfile: 'Agent Profile', agentProfileDesc: 'Your personnel record',
     locked: 'Locked', lockedDesc: 'Opens once your character is accepted',
     sealedDesc: 'This content is temporarily sealed.',
-    adminStatusDesc: 'Review applications, edit lore and assign teams',
     recruitment: 'Recruitment',
     login: 'Login', loginDiscord: 'Log in with Discord', logout: 'Log out',
     effects: 'Effects', music: 'Background music', nextTrack: 'Next track', newUpdate: 'New application update',
@@ -382,4 +382,31 @@ export default {
 
   viewer: { drag: 'Drag to rotate', dragHint: 'Drag to rotate, scroll to zoom.', zoomIn: 'Zoom in', zoomOut: 'Zoom out', reset: 'Reset view', flat: 'flat preview', flatNote: 'Flat preview · 3D could not load on this device' },
   notFound: { eyebrow: 'Archive error · 404', title: 'This record is not in the archive.', body: 'The page you followed may have moved, or it has not been written yet.', back: 'Return to headquarters' },
+  notices: { region: 'TSA notices', eyebrow: 'TSA // NOTICE', close: 'Close notice' },
+  hub: {
+    title: 'Admin Hub', code: 'TSA // ADMINISTRATIO', lead: 'Everything a TSA administrator does, in one place.', denied: 'Access is limited to TSA administrators.', open: 'Open Admin Hub', tabsLabel: 'Admin sections',
+    tabs: { overview: 'Overview', review: 'Review', progress: 'Series progress', notices: 'Notices', access: 'Admin access' },
+    roles: { owner: 'Owner', admin: 'Admin' },
+    where: { home: 'Home', world: 'World', organization: 'Organization', divisions: 'Divisions', timeline: 'Timeline', apply: 'Apply', status: 'Status', profile: 'Profile', admin: 'Admin Hub', none: 'Unknown' },
+    overview: { pending: 'Applications awaiting review', notices: 'Notices showing', live: 'Part in progress', none: 'None', online: 'Admins online', count: '{n}/{total} online', onlineNow: 'Online', at: 'on {where}', lastSeen: 'Active {time}', never: 'Has not opened the hub yet', refreshNote: 'Refreshes every 30 seconds.', go: 'Go to' },
+    review: {
+      queue: 'Applications', waiting: 'Awaiting review', all: 'All applications', queueLabel: 'Queue', empty: 'No applications.', original: 'Original submission', official: 'Official lore',
+      avatar: 'Profile avatar', removeAvatar: 'Remove image', decisionGroup: 'Decision and assignment', decision: 'Decision', team: 'Team', unassigned: 'Unassigned',
+      loreNote: 'Lore changes note', message: 'Message to applicant', save: 'Save decision', saved: 'Decision saved.', replies: 'Applicant replies', history: 'Review history',
+      fields: { name: 'Name', callsign: 'Callsign', description: 'Biography and origin', weapon: 'Weapon', power: 'Essence and abilities' },
+    },
+    progress: {
+      lead: 'The parts of ETERNAL MISSION. Home and Timeline show exactly this table.', part: 'Part {n}', nameVi: 'Name (VI)', nameEn: 'Name (EN)', textVi: 'Description (VI)', textEn: 'Description (EN)', state: 'State',
+      add: 'Add part', remove: 'Remove this part', up: 'Move up', down: 'Move down', save: 'Save progress', saved: 'Series progress saved.',
+      oneLive: 'Only one part can be in progress.', needName: 'Part {n} needs a Vietnamese name.', sample: 'Sample data in use. Save once to publish the real progress.', demo: 'Demo: changes are kept in this browser only.',
+    },
+    notices: {
+      compose: 'Write a notice', textVi: 'Text (VI)', textEn: 'Text (EN, optional)', tone: 'Level', info: 'Info', alert: 'Urgent', post: 'Post notice', posted: 'Notice posted.',
+      list: 'Posted', empty: 'No notices yet.', hide: 'Hide', show: 'Show again', remove: 'Delete', hidden: 'Hidden', shown: 'Showing', by: 'by {name}', hint: 'A notice shows in the lower corner of every page until the visitor closes it.',
+    },
+    access: {
+      list: 'Admins', idLabel: 'Discord User ID', grant: 'Grant access', revoke: 'Revoke', granted: 'Granted', revoked: 'Revoked', history: 'Access history',
+      lead: 'Give a Discord account admin access with its Discord User ID (turn on Developer Mode in Discord, right-click the name, Copy User ID).', ownerOnly: 'Only the owner can add or remove admins.', demo: 'The demo has no real accounts to grant access to.', done: 'Admin access updated.',
+    },
+  },
 };

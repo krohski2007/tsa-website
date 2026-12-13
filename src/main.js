@@ -16,6 +16,10 @@ import { effectsOn } from './state/prefs.js';
 import { initBackgroundMusic } from './components/background-music.js';
 import { live, restoreLiveSession, watchLiveReviews } from './services/live.js';
 import { toast } from './components/modal.js';
+import { loadProgress, trackPresence } from './services/hub.js';
+import { initNoticeBar } from './components/notice-bar.js';
+import { canReviewApplications } from './state/admin-access.js';
+import { sessionStore } from './state/session.js';
 
 document.documentElement.classList.toggle('fx-off', !effectsOn());
 document.documentElement.classList.add('js');
@@ -31,7 +35,7 @@ initClickPrism();
 initLockedHover();
 applyStatic();
 
-restoreLiveSession().then(() => {
+Promise.all([restoreLiveSession(), loadProgress()]).then(() => {
   const [path, query] = location.hash.split('?');
   const params = new URLSearchParams(query);
   const signInError = params.get('oauth');
@@ -40,8 +44,13 @@ restoreLiveSession().then(() => {
     history.replaceState(history.state, '', params.size ? `${path}?${params}` : path);
     toast(t(`login.oauth.${signInError}`));
   }
+  initNoticeBar();
+  // admins with the site open show as online in the hub
+  const presence = () => trackPresence(canReviewApplications(), document.body.dataset.route || '');
+  sessionStore.subscribe(presence);
   startRouter({ onRoute: (id) => {
     document.documentElement.classList.remove('is-booting');
+    presence();
     nav.refreshBar();
     hud.route(id);
   } });
