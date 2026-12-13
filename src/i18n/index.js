@@ -17,6 +17,8 @@ export const LANGS = ['vi', 'en'];
 const DICTS = { vi, en };
 const LOCALES = { vi: 'vi-VN', en: 'en-GB' };
 const KEY = 'tsa.lang';
+/** Maintenance: while set, the site stays in this language and the switch is locked. Set to null to unlock. */
+export const LANG_LOCKED = 'vi';
 
 function readStored() {
   try {
@@ -25,7 +27,8 @@ function readStored() {
   } catch { return null; }
 }
 
-let lang = readStored() || 'vi';
+// A locked language wins over the saved choice, which is kept for when the lock is lifted.
+let lang = LANG_LOCKED || readStored() || 'vi';
 const subs = new Set();
 const warned = new Set();
 
@@ -33,7 +36,7 @@ export const getLang = () => lang;
 export const locale = () => LOCALES[lang];
 
 export function setLang(next) {
-  if (!LANGS.includes(next) || next === lang) return;
+  if (!LANGS.includes(next) || next === lang || (LANG_LOCKED && next !== LANG_LOCKED)) return;
   lang = next;
   try { localStorage.setItem(KEY, next); } catch { /* private mode */ }
   document.documentElement.lang = next;

@@ -26,7 +26,7 @@ export default {
   meta: { description: `${G.tsaFull} — gìn giữ sự liên tục của thời gian. Cổng thông tin ${G.tsa}, ${G.universe}.` },
   site: { documentTitle: `${G.tsa} — ${G.tsaFull}`, slogan: 'Vì sự ổn định xuyên suốt thời gian.' },
   a11y: { skip: 'Chuyển đến nội dung', closeDialog: 'Đóng hộp thoại', insignia: `Huy hiệu ${G.tsa}`, breadcrumb: 'Đường dẫn' },
-  lang: { label: 'Ngôn ngữ', viName: 'Tiếng Việt', enName: 'English' },
+  lang: { label: 'Ngôn ngữ', viName: 'Tiếng Việt', enName: 'English', locked: '{name}: đang bảo trì' },
 
   common: {
     all: 'Tất cả', optional: 'không bắt buộc', required: 'bắt buộc', demo: 'Demo', placeholder: 'Tạm thời',

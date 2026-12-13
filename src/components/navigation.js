@@ -9,7 +9,7 @@ import { sessionStore, getUser } from '../state/session.js';
 import { applicationStore, hasUnread } from '../state/application.js';
 import { recruitmentCTA, profileAccess } from '../state/cta.js';
 import { prefsStore, effectsOn, setEffects } from '../state/prefs.js';
-import { t, getLang, setLang, LANGS, onLangChange } from '../i18n/index.js';
+import { t, getLang, setLang, LANGS, LANG_LOCKED, onLangChange } from '../i18n/index.js';
 import { asset } from '../utils/asset.js';
 import { isDay, setDay } from '../utils/theme.js';
 import { trapFocus } from './modal.js';
@@ -43,7 +43,11 @@ export function bindCTA() {
 export function langSwitch(cls = '') {
   const cur = getLang();
   return html`<div class="lang ${cls}" role="group" aria-label="${t('lang.label')}">
-    ${LANGS.map((l) => html`<button type="button" class="lang__btn" data-lang="${l}" aria-pressed="${String(cur === l)}" lang="${l}" title="${t(`lang.${l}Name`)}"><span aria-hidden="true">${l.toUpperCase()}</span><span class="sr-only">${t(`lang.${l}Name`)}</span></button>`)}
+    ${LANGS.map((l) => {
+      const locked = !!LANG_LOCKED && l !== LANG_LOCKED;
+      const name = locked ? t('lang.locked', { name: t(`lang.${l}Name`) }) : t(`lang.${l}Name`);
+      return html`<button type="button" class="lang__btn" data-lang="${l}" aria-pressed="${String(cur === l)}" ${locked ? html`aria-disabled="true"` : ''} lang="${l}" title="${name}"><span aria-hidden="true">${l.toUpperCase()}</span><span class="sr-only">${name}</span></button>`;
+    })}
   </div>`;
 }
 

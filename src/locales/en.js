@@ -24,7 +24,7 @@ export default {
   meta: { description: `${G.tsaFull} — preserving the continuity of time. Official portal of ${G.tsa}, ${G.universe}.` },
   site: { documentTitle: `${G.tsa} — ${G.tsaFull}`, slogan: 'For the stability across time.' },
   a11y: { skip: 'Skip to content', closeDialog: 'Close dialog', insignia: `${G.tsa} insignia`, breadcrumb: 'Breadcrumb' },
-  lang: { label: 'Language', viName: 'Tiếng Việt', enName: 'English' },
+  lang: { label: 'Language', viName: 'Tiếng Việt', enName: 'English', locked: '{name}: under maintenance' },
 
   common: {
     all: 'All', optional: 'optional', required: 'required', demo: 'Demo', placeholder: 'Placeholder',

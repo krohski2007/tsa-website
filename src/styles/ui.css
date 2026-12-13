@@ -23,6 +23,8 @@
 .lang { display: inline-flex; border: 2px solid var(--ink); }
 .lang__btn { min-width: 44px; min-height: 36px; padding: 0 10px; font: 800 14px/1 var(--display); letter-spacing: 0.12em; color: var(--ink-2); }
 .lang__btn[aria-pressed='true'] { background: var(--ink); color: var(--bg); } .lang__btn:not([aria-pressed='true']):hover { color: var(--ink); }
+/* a language under maintenance: struck through, no hover, not clickable */
+.lang__btn[aria-disabled='true'], .lang__btn[aria-disabled='true']:hover { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 2px; cursor: not-allowed; }
 .switch { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; font: 700 14px/1 var(--display); letter-spacing: 0.12em; text-transform: uppercase; }
 .switch__track { position: relative; width: 38px; height: 20px; border: 2px solid var(--ink-2); transition: background-color 180ms, border-color 180ms; }
 .switch__track::after { content: ''; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; background: var(--ink-2); transition: transform 200ms var(--ease-out), background-color 180ms; }
