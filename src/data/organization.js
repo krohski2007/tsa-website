@@ -41,7 +41,7 @@ export const isTeamSealed = (t) => t?.status === 'sealed' || !!getDivision(t?.di
 export function publishedRosterEntry(app) {
   const team = getTeamByNumber(app?.assignment?.teamNumber);
   if (!app?.rosterPublished || app.status !== 'approved' || !team || isTeamSealed(team)) return null;
-  return { teamNumber: team.number, name: app.character.name, callsign: app.character.callsign || '' };
+  return { id: app.personnelId || app.id, kind: 'agent', teamNumber: team.number, name: app.character.name, callsign: app.character.callsign || '', avatar: app.character.avatar || '' };
 }
 
 /** Totals over OPEN records only; sealed Divisions are counted separately. */
@@ -62,6 +62,11 @@ export function placementOf(personId) {
   }
   return null;
 }
+
+/** Team roles: three presets, or any title an admin writes (stored as typed). */
+export const PRESET_ROLES = ['captain', 'vice', 'agent'];
+export const ROLE_MAX = 32;
+export const roleRank = (role) => { const i = PRESET_ROLES.indexOf(role || 'agent'); return i === -1 ? 2 : i === 2 ? 3 : i; };
 
 export const teamLabel = (t) => `Team ${String(t.number).padStart(2, '0')}`;
 export { getPerson };

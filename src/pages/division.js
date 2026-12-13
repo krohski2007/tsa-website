@@ -3,9 +3,10 @@ import { html, render, disposer, delegate } from '../utils/dom.js';
 import { t, L } from '../i18n/index.js';
 import { icons, insignia } from '../components/icons.js';
 import { shell, sec, mountShell, redacted, bigMark } from '../components/page.js';
-import { divisions, getDivision, getTeamByNumber, teamsOf, teamSize, divisionStats, isTeamSealed, teamLabel, ORG_IS_SAMPLE } from '../data/organization.js';
+import { divisions, getDivision, getTeamByNumber, teamsOf, teamSize, divisionStats, isTeamSealed, teamLabel, ORG_IS_SAMPLE, PRESET_ROLES } from '../data/organization.js';
 import { canReviewApplications } from '../state/admin-access.js';
-import { loadRoster, rosterCandidates, publishRosterMember, createLoreMember } from '../services/roster.js';
+import { loadRoster, rosterCandidates, publishRosterMember, createLoreMember, setMemberRole, removeMember, roleName, knownRoles } from '../services/roster.js';
+import { rolePicker, readRolePicker, bindRolePicker } from '../components/role-picker.js';
 import { openModal, toast } from '../components/modal.js';
 import { initials } from '../utils/format.js';
 import { limits } from '../data/content.js';
@@ -14,10 +15,23 @@ import { readAvatar } from './recruitment/uploads.js';
 
 const searchKey = (value) => value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('đ', 'd');
 
-function teamRecord(team, division, agents, canAssign) {
+/** One member card: role tag, face, name; admins get an edit button. */
+function memberSlot(member, canAssign) {
+  const preset = PRESET_ROLES.includes(member.role);
+  return html`<li class="rslot rslot--published is-${preset ? member.role : 'custom'}">
+    <span class="rslot__role">${roleName(member.role)}</span>
+    <span class="rslot__face" aria-hidden="true">${member.avatar ? html`<img src="${member.avatar}" alt="" />` : initials(member.name)}</span>
+    <strong class="rslot__name" title="${member.name}">${member.name}${member.callsign ? html` <small>${member.callsign}</small>` : ''}</strong>
+    ${canAssign ? html`<button class="rslot__edit" type="button" data-member-edit="${member.id}" aria-label="${t('roster.editMember', { name: member.name })}" title="${t('roster.editMember', { name: member.name })}">${icons.edit}</button>` : ''}
+  </li>`;
+}
+const openSlot = (role) => html`<li class="rslot is-empty is-${role}"><span class="rslot__role">${roleName(role)}</span><span class="rslot__face" aria-hidden="true"></span><span class="slot__none">${t('roster.vacant')}</span></li>`;
+
+function teamRecord(team, division, members, canAssign) {
   const title = teamLabel(team);
   const sealed = isTeamSealed(team);
-  const slot = (role, filled, width) => html`<li class="rslot ${filled ? '' : 'is-empty'}"><span class="rslot__role">${role}</span><span class="rslot__face" aria-hidden="true"></span>${filled ? redacted(width, t('p8.org.withheld')) : html`<span class="slot__none">—</span>`}</li>`;
+  const command = members.filter((m) => m.role === 'captain' || m.role === 'vice');
+  const rest = members.filter((m) => !command.includes(m));
   return html`<article class="rboard" aria-labelledby="roster-team-title">
     <header class="rboard__head">
       <span class="rboard__gfx" aria-hidden="true">
@@ -26,16 +40,17 @@ function teamRecord(team, division, agents, canAssign) {
         ${brackets({ size: 12 })}
       </span>
       <div><h3 id="roster-team-title">${title}</h3>${team.name ? html`<p>${L(team.name)}</p>` : ''}</div>
-      ${sealed ? html`<span class="seal">${icons.lock} ${t('p8.org.sealed')}</span>` : html`<span class="label">${teamSize(team) + agents.length} / ${t('p8.divs.stats.people')}</span>
+      ${sealed ? html`<span class="seal">${icons.lock} ${t('p8.org.sealed')}</span>` : html`<span class="label">${teamSize(team) + members.length} / ${t('p8.divs.stats.people')}</span>
       ${canAssign ? html`<button class="icon-btn rboard__add" type="button" data-roster-add="${team.number}" aria-label="${t('roster.addTo', { team: title })}" title="${t('roster.addTo', { team: title })}">+</button>` : ''}`}
     </header>
     ${sealed ? html`<p class="rboard__empty">${t('p8.divs.sealedBody')}</p>` : html`
-      <ul class="rboard__slots rboard__command">${slot(t('p9.div.captain'), !!team.captainId, 72)}${slot(t('p9.div.vice'), !!team.viceCaptainId, 60)}</ul>
+      <ul class="rboard__slots rboard__command" aria-label="${t('roster.command')}">
+        ${command.filter((m) => m.role === 'captain').map((m) => memberSlot(m, canAssign))}${command.some((m) => m.role === 'captain') ? '' : openSlot('captain')}
+        ${command.filter((m) => m.role === 'vice').map((m) => memberSlot(m, canAssign))}${command.some((m) => m.role === 'vice') ? '' : openSlot('vice')}
+      </ul>
       <div class="rboard__members"><h4 class="label">${t('roster.agents')}</h4>
-        ${(team.memberIds?.length || agents.length) ? html`<ul class="rboard__slots">
-          ${(team.memberIds || []).map((_, i) => slot(t('p9.div.agent'), true, 42 + ((i * 19) % 40)))}
-          ${agents.map((agent) => html`<li class="rslot rslot--published"><span class="rslot__role">${t('p9.div.agent')}</span><span class="rslot__face" aria-hidden="true">${agent.avatar ? html`<img src="${agent.avatar}" alt="" />` : initials(agent.name)}</span><strong class="rslot__name" title="${agent.name}">${agent.name}</strong></li>`)}</ul>`
-          : html`<p class="rboard__empty">${t('roster.noAgents')}</p>`}
+        ${rest.length ? html`<ul class="rboard__slots">${rest.map((m) => memberSlot(m, canAssign))}</ul>`
+          : html`<p class="rboard__empty">${t(canAssign ? 'roster.noAgentsAdmin' : 'roster.noAgents')}</p>`}
       </div>`}
   </article>`;
 }
@@ -114,6 +129,63 @@ export default async function divisionPage(root, { params, setTitle }) {
   if (canAssign) {
     let modal;
     add(() => modal?.close());
+    const refresh = async () => {
+      roster = await loadRoster();
+      if (!root.isConnected) return;
+      for (const item of items) {
+        const entry = getTeamByNumber(item.dataset.teamSelect);
+        if (!isTeamSealed(entry)) item.querySelector('.roster__team-count').textContent = teamSize(entry) + (roster.get(entry.number)?.length || 0);
+      }
+      root.querySelector('[data-division-people]').textContent = people();
+      const note = root.querySelector('[data-roster-note]');
+      if (note) note.textContent = t(roster.size ? 'roster.sampleStructure' : 'p8.org.sample');
+      showTeam(selected);
+    };
+    add(delegate(root, 'click', '[data-member-edit]', (_, button) => {
+      const member = [...roster.values()].flat().find((m) => m.id === button.dataset.memberEdit);
+      if (!member) return;
+      const team = getTeamByNumber(member.teamNumber);
+      const title = t('roster.editMember', { name: member.name });
+      const dialog = openModal({ label: title, body: html`<h2 class="modal__title">${title}</h2>
+        <p class="rolepick__who">${teamLabel(team)} · ${member.kind === 'lore' ? t('roster.loreRole') : t('roster.candidate')}</p>
+        <form class="admin__form">${rolePicker(member.role, knownRoles(roster))}
+          <p data-roster-error role="alert"></p>
+          <div class="rolepick__actions"><button class="btn" type="submit">${t('roster.saveRole')}</button>
+          <button class="btn btn--ghost rolepick__remove" type="button" data-member-remove>${t('roster.remove')}</button></div>
+        </form>`, onClose: () => { modal = null; } });
+      modal = dialog;
+      const form = dialog.content.querySelector('form');
+      bindRolePicker(form);
+      const message = form.querySelector('[data-roster-error]');
+      const run = async (job, done) => {
+        form.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+        message.textContent = '';
+        try {
+          await job();
+          dialog.close();
+          toast(done);
+          await refresh();
+        } catch (error) {
+          if (message.isConnected) message.textContent = error.message;
+          else if (root.isConnected) toast(error.message);
+        } finally { form.querySelectorAll('button').forEach((b) => { b.disabled = false; }); }
+      };
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const role = readRolePicker(form);
+        run(() => setMemberRole(member.id, role), t('roster.roleSaved', { name: member.name, role: roleName(role) }));
+      });
+      const remove = form.querySelector('[data-member-remove]');
+      remove.addEventListener('click', () => {
+        // Two presses: the first arms the button, the second removes.
+        if (remove.dataset.armed !== 'true') {
+          remove.dataset.armed = 'true';
+          remove.textContent = t('roster.removeConfirm', { team: teamLabel(team) });
+          return;
+        }
+        run(() => removeMember(member.id), t('roster.removed', { name: member.name, team: teamLabel(team) }));
+      });
+    }));
     add(delegate(root, 'click', '[data-roster-add]', async (_, button) => {
       const team = getTeamByNumber(button.dataset.rosterAdd);
       const title = t('roster.addTo', { team: teamLabel(team) });
@@ -126,6 +198,7 @@ export default async function divisionPage(root, { params, setTitle }) {
         <div data-roster-lore hidden><form class="admin__form">
           <label class="field">${t('roster.loreName')}<input class="input" name="name" maxlength="${limits.name}" required /></label>
           <label class="field">${t('roster.loreImage')}<input type="file" name="image" accept="image/png,image/jpeg,image/webp" required /></label>
+          ${rolePicker('agent', knownRoles(roster))}
           <p data-roster-error role="alert"></p><button class="btn" type="submit">${t('roster.createLore')}</button>
         </form></div>`, onClose: () => { modal = null; } });
       modal = dialog;
@@ -141,16 +214,7 @@ export default async function divisionPage(root, { params, setTitle }) {
           if (!form.isConnected) return;
           dialog.close();
           toast(t('roster.added', { team: teamLabel(team) }));
-          roster = await loadRoster();
-          if (!root.isConnected) return;
-          for (const item of items) {
-            const entry = getTeamByNumber(item.dataset.teamSelect);
-            if (!isTeamSealed(entry)) item.querySelector('.roster__team-count').textContent = teamSize(entry) + (roster.get(entry.number)?.length || 0);
-          }
-          root.querySelector('[data-division-people]').textContent = people();
-          const note = root.querySelector('[data-roster-note]');
-          if (note) note.textContent = t(roster.size ? 'roster.sampleStructure' : 'p8.org.sample');
-          showTeam(selected);
+          await refresh();
           if (selected === team) detail.querySelector('[data-roster-add]')?.focus({ preventScroll: true });
         } catch (error) {
           if (message.isConnected) message.textContent = error.message;
@@ -164,6 +228,7 @@ export default async function divisionPage(root, { params, setTitle }) {
         picker.hidden = showLore;
         dialog.content.querySelectorAll('[data-roster-mode]').forEach((item) => item.setAttribute('aria-pressed', String(item === tab)));
       });
+      bindRolePicker(lore.querySelector('form'));
       lore.querySelector('form').addEventListener('submit', (event) => {
         event.preventDefault();
         const form = event.currentTarget;
@@ -173,7 +238,7 @@ export default async function divisionPage(root, { params, setTitle }) {
           if (!name || !file) throw new Error(t('roster.invalidLore'));
           const result = await readAvatar(file);
           if (!result.ok) throw new Error(t(result.error, result.vars));
-          if (form.isConnected) await createLoreMember(team.number, name, result.dataUrl);
+          if (form.isConnected) await createLoreMember(team.number, name, result.dataUrl, readRolePicker(form));
         });
       });
       try {
@@ -185,12 +250,14 @@ export default async function divisionPage(root, { params, setTitle }) {
             const previous = getTeamByNumber(entry.assignment?.teamNumber);
             return html`<option value="${entry.owner}">${entry.name} · ${entry.id}${previous && previous.number !== team.number ? ` · ${teamLabel(previous)}` : ''}</option>`;
           })}</select></label>
+          ${rolePicker('agent', knownRoles(roster))}
           <p>${t('roster.publishedHint')}</p><p data-roster-error role="alert"></p><button class="btn" type="submit">${t('roster.add')}</button></form>`);
         const form = picker.querySelector('form');
+        bindRolePicker(form);
         if (!picker.hidden) form.elements.candidate.focus();
         form.addEventListener('submit', (e) => {
           e.preventDefault();
-          finish(form, () => publishRosterMember(form.elements.candidate.value, team.number));
+          finish(form, () => publishRosterMember(form.elements.candidate.value, team.number, readRolePicker(form)));
         });
       } catch (error) { picker.textContent = error.message; }
     }));

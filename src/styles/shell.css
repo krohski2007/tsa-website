@@ -26,7 +26,7 @@
   .brand-trigger { gap: 5px; }
   .topbar__right { gap: 4px; }
   .topbar__right .theme-btn { width: 36px; }
-  .topbar__right .music-btn { width: 28px; }
+  .topbar__right .music-btn { width: 36px; }
   .topbar__lang .lang__btn { min-width: 34px; padding-inline: 4px; }
 }
 

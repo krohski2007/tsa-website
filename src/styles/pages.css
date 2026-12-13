@@ -301,7 +301,31 @@ a.dir__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .rboard__empty { padding: 14px 18px; color: var(--ink-2); }
 .rboard__members .rboard__empty { padding: 0; }
 .rslot { display: grid; grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: 'f r' 'f n'; column-gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); }
-.rslot__face { grid-area: f; width: 30px; height: 30px; background: color-mix(in srgb, var(--div) 26%, var(--surface)); } .rslot__role { grid-area: r; } .rslot > :last-child { grid-area: n; }
+.rslot__face { grid-area: f; width: 30px; height: 30px; background: color-mix(in srgb, var(--div) 26%, var(--surface)); } .rslot__role { grid-area: r; } .rslot__name, .rslot .slot__none, .rslot > .redact { grid-area: n; }
+/* Roles: captain gold, vice captain the division colour, written titles in ink; agents stay quiet. */
+.rslot { position: relative; grid-template-columns: 30px minmax(0, 1fr) auto; grid-template-areas: 'f r e' 'f n e'; }
+.rslot__role { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rslot.is-captain .rslot__role { color: var(--accent-ink); }
+.rslot.is-vice .rslot__role { color: var(--div-ink, var(--ink-2)); }
+.rslot.is-custom .rslot__role { color: var(--ink); }
+.rslot--published.is-captain { border-color: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.rslot--published.is-vice { box-shadow: inset 3px 0 0 var(--div); }
+.rslot--published.is-custom { box-shadow: inset 3px 0 0 var(--ink-3); }
+.rslot.is-empty { border-style: dashed; }
+.rslot.is-empty .rslot__face { background: transparent; border: 1px dashed var(--line-2); }
+.rslot__name small { font: 400 11px/1 var(--mono); color: var(--ink-3); }
+.rslot__edit { grid-area: e; display: grid; place-items: center; width: 32px; height: 32px; color: var(--ink-3); border: 1px solid transparent; transition: color 150ms, border-color 150ms; }
+.rslot__edit svg { width: 15px; height: 15px; }
+.rslot__edit:hover, .rslot__edit:focus-visible { color: var(--ink); border-color: var(--line-2); }
+@media (hover: hover) and (pointer: fine) { .rslot__edit { opacity: 0; transition: opacity 150ms, color 150ms, border-color 150ms; } .rslot:hover .rslot__edit, .rslot__edit:focus-visible { opacity: 1; } }
+.rolepick { display: grid; gap: 10px; margin: var(--s2) 0 0; padding: 0; border: 0; }
+.rolepick .chip.is-captain[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.rolepick__custom .input { margin-top: 6px; }
+.rolepick__who { margin-top: 4px; font: 400 12px/1.4 var(--mono); color: var(--ink-3); }
+.rolepick__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.rolepick__remove { --b-fg: var(--danger); --b-bd: var(--danger); margin-inline-start: auto; }
+.rolepick__remove:hover { --b-bg: var(--danger); --b-fg: var(--bg); }
+.rolepick__remove[data-armed='true'] { --b-bg: var(--danger); --b-fg: var(--bg); }
 .dothers { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--gutter); }
 .dothers a { display: grid; grid-template-columns: 44px auto minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 84px; padding: 0 18px; border: 1px solid var(--line-2); color: var(--ink); transition: border-color 250ms, background-color 250ms; }
 .dothers a:hover { border-color: var(--div-ink); background: color-mix(in srgb, var(--div) 8%, transparent); }

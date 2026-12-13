@@ -50,6 +50,15 @@ export const demoReview = {
       history: [{ actor: 'Demo Admin', action: 'publish_roster', at }, ...app.history], reviewNotice: { version, status: app.status, at } });
   },
 
+  /** Takes a member off their team (by roster id); the application keeps its decision. */
+  async unpublish(rosterId) {
+    const app = applicantRecord();
+    const id = [[owner, record], app && [`local:${app.id}`, app]].find((pair) => pair && publishedRosterEntry(pair[1])?.id === rosterId)?.[0];
+    if (!id) throw new Error(t('demo.reviewStale'));
+    const current = find(id);
+    store(id, { ...current, version: current.version + 1, updatedAt: new Date().toISOString(), rosterPublished: false });
+  },
+
   async save(id, { version, status, teamNumber, character, reviewerMessage, loreNote }) {
     const app = find(id);
     if (version !== app.version) throw new Error(t('demo.reviewStale'));

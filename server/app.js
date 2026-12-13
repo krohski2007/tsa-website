@@ -10,7 +10,7 @@ import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { limits, policy } from '../src/data/content.js';
 import { REQUIRED } from '../src/pages/recruitment/validation.js';
-import { getTeamByNumber, isTeamSealed, publishedRosterEntry } from '../src/data/organization.js';
+import { getTeamByNumber, isTeamSealed, publishedRosterEntry, ROLE_MAX } from '../src/data/organization.js';
 import { etmiAuth } from './etmi-auth.js';
 
 const token = () => randomBytes(32).toString('base64url');
@@ -32,6 +32,10 @@ function lore(input) {
   const result = Object.fromEntries(Object.entries(fields).map(([key, max]) => [key, text(input?.[key] ?? '', max)]));
   if (REQUIRED.some((key) => !result[key])) fail(400, 'All required character fields must be filled');
   return result;
+}
+function teamRole(value) {
+  const role = text(value ?? 'agent', ROLE_MAX).replace(/\s+/g, ' ') || 'agent';
+  return role;
 }
 function image(value, max) {
   return typeof value === 'string' && value.length <= Math.ceil(max * 4 / 3) + 32 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value) ? value : null;
@@ -111,6 +115,27 @@ export function createApi({ db, blobs, config }) {
   /** Runs the statements and one audit row as a single transaction. */
   const change = (actor, action, target, snapshot, statements) => db.atomic([...statements,
     ['INSERT INTO audit(actor, action, target, snapshot, at) VALUES (?, ?, ?, ?, ?)', actor, action, target, JSON.stringify(snapshot), stamp()]]);
+  /** Everyone on a team: published applications and lore members, each with its role. */
+  const rosterRows = async () => {
+    const rows = await db.all("SELECT data FROM applications WHERE json_extract(data, '$.rosterPublished') = 1");
+    const loreMembers = (await db.all('SELECT id, teamNumber, name, avatar FROM lore_members ORDER BY rowid')).filter(({ teamNumber }) => {
+      const team = getTeamByNumber(teamNumber);
+      return team && !isTeamSealed(team);
+    });
+    const roles = Object.fromEntries((await db.all('SELECT id, role FROM roster_roles')).map((r) => [r.id, r.role]));
+    return [...rows.map(({ data }) => publishedRosterEntry(JSON.parse(data))).filter(Boolean), ...loreMembers.map((member) => ({ ...member, kind: 'lore' }))]
+      .map((member) => ({ ...member, role: roles[member.id] || 'agent' }));
+  };
+  /** One roster member by its public id, with what it takes to change it. */
+  const rosterMember = async (id) => {
+    const lore = await db.first('SELECT id, teamNumber, name FROM lore_members WHERE id = ?', id);
+    if (lore) return { kind: 'lore', id, name: lore.name, teamNumber: lore.teamNumber };
+    const row = await db.first("SELECT owner, data FROM applications WHERE json_extract(data, '$.rosterPublished') = 1 AND (json_extract(data, '$.personnelId') = ? OR json_extract(data, '$.id') = ?)", id, id);
+    if (!row) fail(404, 'Team member not found');
+    const app = JSON.parse(row.data);
+    return { kind: 'agent', id, owner: row.owner, app, name: app.character.name, teamNumber: app.assignment?.teamNumber };
+  };
+  const roleStatement = (id, role) => ['INSERT INTO roster_roles VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET role = excluded.role', id, role];
   const readMilestones = async () => JSON.parse((await db.first("SELECT data FROM site WHERE key = 'milestones'"))?.data || 'null');
   const readNotices = async (all) => (await db.all(`SELECT data, active FROM notices ${all ? '' : 'WHERE active = 1'} ORDER BY at DESC LIMIT 30`))
     .map(({ data, active }) => ({ ...JSON.parse(data), active: !!active }));
@@ -238,12 +263,7 @@ export function createApi({ db, blobs, config }) {
     }
     if (method === 'GET' && path === '/session') return json({ user, application: user ? await readApp(user.id) : null });
     if (method === 'GET' && path === '/roster') {
-      const rows = await db.all("SELECT data FROM applications WHERE json_extract(data, '$.rosterPublished') = 1");
-      const loreMembers = (await db.all('SELECT teamNumber, name, avatar FROM lore_members ORDER BY rowid')).filter(({ teamNumber }) => {
-        const team = getTeamByNumber(teamNumber);
-        return team && !isTeamSealed(team);
-      });
-      return json([...rows.map(({ data }) => publishedRosterEntry(JSON.parse(data))).filter(Boolean), ...loreMembers.map((member) => ({ ...member, kind: 'lore' }))]);
+      return json(await rosterRows());
     }
     if (method === 'GET' && path === '/progress') return json({ milestones: await readMilestones() });
     if (method === 'GET' && path === '/notices') return json(await readNotices(false));
@@ -344,7 +364,7 @@ export function createApi({ db, blobs, config }) {
       const actor = url.searchParams.get('actor') || '';
       const kind = url.searchParams.get('kind') || '';
       const groups = {
-        review: ['pending_review', 'info_requested', 'approved', 'not_selected', 'update', 'publish_roster', 'add_lore_member'],
+        review: ['pending_review', 'info_requested', 'approved', 'not_selected', 'update', 'publish_roster', 'add_lore_member', 'set_role', 'remove_member'],
         content: ['update_progress', 'post_notice', 'hide_notice', 'show_notice', 'delete_notice'],
         access: ['grant_admin', 'revoke_admin', 'note_account'],
         applicant: ['submit', 'reply', 'withdraw'],
@@ -353,7 +373,8 @@ export function createApi({ db, blobs, config }) {
       const rows = await db.all(`SELECT id, actor, action, target, at, CASE
           WHEN action IN ('pending_review', 'info_requested', 'approved', 'not_selected', 'update') THEN json_extract(snapshot, '$.after.character.name')
           WHEN action = 'publish_roster' THEN json_extract(snapshot, '$.after.teamNumber')
-          WHEN action IN ('add_lore_member', 'submit') THEN json_extract(snapshot, '$.name')
+          WHEN action IN ('add_lore_member', 'submit', 'remove_member') THEN json_extract(snapshot, '$.name')
+          WHEN action = 'set_role' THEN json_extract(snapshot, '$.name') || ' · ' || json_extract(snapshot, '$.role')
           WHEN action = 'post_notice' THEN json_extract(snapshot, '$.text.vi')
           WHEN action = 'note_account' THEN json_extract(snapshot, '$.note')
           WHEN action = 'update_progress' THEN json_array_length(snapshot)
@@ -373,9 +394,25 @@ export function createApi({ db, blobs, config }) {
       const name = text(input.name, limits.name);
       const avatar = image(input.avatar, limits.avatarBytes);
       if (!team || isTeamSealed(team) || !name || !avatar) fail(400, 'An open team, name and valid image are required');
+      const role = teamRole(input.role);
       const id = randomUUID();
-      await change(user.id, 'add_lore_member', id, { teamNumber: team.number, name }, [['INSERT INTO lore_members VALUES (?, ?, ?, ?)', id, team.number, name, avatar]]);
-      return json({ teamNumber: team.number, name, avatar, kind: 'lore' }, 201);
+      await change(user.id, 'add_lore_member', id, { teamNumber: team.number, name, role }, [['INSERT INTO lore_members VALUES (?, ?, ?, ?)', id, team.number, name, avatar], roleStatement(id, role)]);
+      return json({ id, teamNumber: team.number, name, avatar, kind: 'lore', role }, 201);
+    }
+    if (path.startsWith('/admin/roster/')) {
+      const member = await rosterMember(decodeURIComponent(path.split('/')[3] || ''));
+      if (method === 'PATCH') {
+        const role = teamRole((await body(request, 4096)).role);
+        await change(user.id, 'set_role', member.id, { name: member.name, teamNumber: member.teamNumber, role }, [roleStatement(member.id, role)]);
+        return json({ id: member.id, role });
+      }
+      if (method === 'DELETE') {
+        const statements = [['DELETE FROM roster_roles WHERE id = ?', member.id]];
+        if (member.kind === 'lore') statements.push(['DELETE FROM lore_members WHERE id = ?', member.id]);
+        else statements.push(storeApp(member.owner, setStatus({ ...member.app, rosterPublished: false }, member.app.status)));
+        await change(user.id, 'remove_member', member.id, { name: member.name, teamNumber: member.teamNumber }, statements);
+        return json(null, 204);
+      }
     }
     if (path === '/admin/applications' && method === 'GET') {
       const rows = await db.all('SELECT owner, data FROM applications');
@@ -392,11 +429,17 @@ export function createApi({ db, blobs, config }) {
         const team = getTeamByNumber(input.teamNumber);
         if (!app || app.status !== 'approved') fail(409, 'Only approved applications can join a team roster');
         if (!team || isTeamSealed(team)) fail(400, 'Select an open team');
-        if (app.rosterPublished && app.assignment?.teamNumber === team.number) return json(publishedRosterEntry(app));
+        const role = teamRole(input.role);
+        if (app.rosterPublished && app.assignment?.teamNumber === team.number) {
+          const entry = publishedRosterEntry(app);
+          await change(user.id, 'set_role', entry.id, { name: entry.name, teamNumber: team.number, role }, [roleStatement(entry.id, role)]);
+          return json({ ...entry, role });
+        }
         const next = setStatus({ ...app, assignment: { divisionId: team.divisionId, teamNumber: team.number }, rosterPublished: true }, app.status);
         next.reviewNotice = { version: next.version, status: next.status, at: next.updatedAt };
-        await change(user.id, 'publish_roster', subject, { before: app.assignment, after: next.assignment }, [storeApp(subject, next)]);
-        return json(publishedRosterEntry(next));
+        const entry = publishedRosterEntry(next);
+        await change(user.id, 'publish_roster', subject, { before: app.assignment, after: next.assignment, role }, [storeApp(subject, next), roleStatement(entry.id, role)]);
+        return json({ ...entry, role });
       }
       if (attachment === 'model' && method === 'GET') {
         const model = await blobs.get(`model:${subject}`);

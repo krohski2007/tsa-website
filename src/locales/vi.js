@@ -6,9 +6,22 @@
 import { G } from './glossary.js';
 
 export default {
+  music: {
+    title: 'Nhạc nền TSA', button: 'Âm thanh: {title}, {state}', playing: 'đang phát', paused: 'đang dừng',
+    play: 'Phát', pause: 'Tạm dừng', prev: 'Bài trước', next: 'Bài tiếp', seek: 'Vị trí trong bài',
+    volume: 'Âm lượng', mute: 'Tắt tiếng', unmute: 'Bật tiếng', list: 'Danh sách nhạc',
+    sourceWeb: 'Nhạc của TSA', sourceMine: 'Nhạc riêng · chỉ trên máy này', webGroup: 'Nhạc của web', mineGroup: 'Nhạc riêng của bạn',
+    mineEmpty: 'Chưa có bài nào. Thêm file MP3, OGG, WAV hoặc M4A.', add: 'Thêm nhạc',
+    mineHint: 'Chỉ lưu trong trình duyệt này, không tải lên TSA. Chỉ bạn nghe được.', remove: 'Xoá {title}',
+    added: 'Đã thêm {n} bài.', badType: '{name}: trình duyệt không phát được file này.', tooBig: '{name} lớn hơn {mb} MB.',
+    storeFail: 'Trình duyệt không cho lưu nhạc ở đây.',
+  },
   roster: { addTo: 'Thêm thành viên vào {team}', add: 'Thêm vào đội', candidate: 'Hồ sơ đã duyệt', choose: 'Chọn đặc vụ', loading: 'Đang tải hồ sơ…', empty: 'Chưa có hồ sơ đã duyệt để thêm.', publishedHint: 'Tên lore và mật danh sẽ hiện công khai trong đội này. Nếu đặc vụ đang ở đội khác, thao tác này sẽ chuyển họ sang đây.', added: 'Đã thêm thành viên vào {team}.', invalid: 'Chỉ có thể thêm hồ sơ đã duyệt vào đội đang mở.', sampleStructure: 'Cơ cấu tổ chức dùng dữ liệu mẫu. Thành viên bổ sung do TSA công bố.',
     memberType: 'Loại thành viên', createLore: 'Tạo nhân vật lore (OG)', loreRole: 'Nhân vật lore', loreName: 'Tên nhân vật', loreImage: 'Ảnh nhân vật', invalidLore: 'Nhập tên và chọn ảnh cho nhân vật lore.',
-    search: 'Tìm theo số hoặc tên Team', agents: 'Đặc vụ', noAgents: 'Đội này chưa có đặc vụ.', noTeams: 'Không tìm thấy Team phù hợp.' },
+    search: 'Tìm theo số hoặc tên Team', agents: 'Thành viên', noAgents: 'Đội này chưa có thành viên.', noAgentsAdmin: 'Đội đang trống. Bấm + để thêm thành viên và chọn vai trò.', noTeams: 'Không tìm thấy Team phù hợp.',
+    command: 'Chỉ huy đội', vacant: 'Còn trống', role: 'Vai trò', customRole: 'Hoặc tự viết vai trò', customHint: 'VD: Trinh sát, Y sĩ, Kỹ thuật…',
+    editMember: 'Vai trò của {name}', saveRole: 'Lưu vai trò', roleSaved: 'Đã đổi {name} thành {role}.', remove: 'Gỡ khỏi đội',
+    removeConfirm: 'Bấm lần nữa để gỡ khỏi {team}', removed: 'Đã gỡ {name} khỏi {team}.' },
   adminFlow: { submit: 'Gửi hồ sơ TSA', sent: 'TSA đã nhận hồ sơ', submitted: 'Đã gửi TSA', waiting: 'Hồ sơ đang chờ TSA xem xét.', lorePolicy: 'TSA có thể điều chỉnh nhân vật để phù hợp với lore khi duyệt hồ sơ.', official: 'Bản lore chính thức' },
   meta: { description: `${G.tsaFull} — gìn giữ sự liên tục của thời gian. Cổng thông tin ${G.tsa}, ${G.universe}.` },
   site: { documentTitle: `${G.tsa} — ${G.tsaFull}`, slogan: 'Vì sự ổn định xuyên suốt thời gian.' },
@@ -141,7 +154,7 @@ export default {
     sealedDesc: 'Nội dung tạm thời được niêm phong.',
     recruitment: 'Tuyển chọn',
     login: 'Đăng nhập', loginDiscord: 'Đăng nhập bằng Discord', logout: 'Đăng xuất',
-    effects: 'Hiệu ứng', music: 'Nhạc nền', nextTrack: 'Bài tiếp theo', newUpdate: 'Có cập nhật mới về hồ sơ',
+    effects: 'Hiệu ứng', newUpdate: 'Có cập nhật mới về hồ sơ',
     signedInSimulated: 'Đăng nhập Discord (mô phỏng)',
   },
 
@@ -426,7 +439,7 @@ export default {
       kinds: { all: 'Mọi việc của admin', review: 'Xét duyệt và phân đội', content: 'Tiến độ và thông báo', access: 'Quyền và ghi chú', applicant: 'Việc của ứng viên' },
       actions: {
         approved: 'đã duyệt hồ sơ', not_selected: 'không chọn hồ sơ', info_requested: 'yêu cầu bổ sung hồ sơ', pending_review: 'chuyển về chờ duyệt hồ sơ', update: 'cập nhật hồ sơ',
-        publish_roster: 'xếp vào đội', add_lore_member: 'thêm thành viên lore', update_progress: 'cập nhật tiến độ phim', post_notice: 'đăng thông báo', hide_notice: 'ẩn một thông báo',
+        publish_roster: 'xếp vào đội', add_lore_member: 'thêm thành viên lore', set_role: 'đổi vai trò', remove_member: 'gỡ khỏi đội', update_progress: 'cập nhật tiến độ phim', post_notice: 'đăng thông báo', hide_notice: 'ẩn một thông báo',
         show_notice: 'hiện lại một thông báo', delete_notice: 'xoá một thông báo', grant_admin: 'cấp quyền admin cho', revoke_admin: 'gỡ quyền admin của', note_account: 'ghi chú về',
         submit: 'nộp hồ sơ', reply: 'trả lời yêu cầu bổ sung', withdraw: 'rút hồ sơ',
       },

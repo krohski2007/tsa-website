@@ -3,6 +3,7 @@ import { html } from '../../utils/dom.js';
 import { t, getLang, fmtDate } from '../../i18n/index.js';
 import { initials } from '../../utils/format.js';
 import { getTeamByNumber, teamLabel } from '../../data/organization.js';
+import { roleName } from '../../services/roster.js';
 
 const UNITS = [['day', 86400], ['hour', 3600], ['minute', 60]];
 /** "5 minutes ago" in the page language; "just now" under a minute. */
@@ -38,13 +39,17 @@ export function adminRows(people, { revoke = false } = {}) {
 }
 
 const REVIEW = new Set(['approved', 'not_selected', 'info_requested', 'pending_review', 'update']);
-const TONE = { approved: 'ok', not_selected: 'bad', revoke_admin: 'bad', delete_notice: 'bad', grant_admin: 'gold', publish_roster: 'gold' };
+const TONE = { approved: 'ok', not_selected: 'bad', revoke_admin: 'bad', delete_notice: 'bad', grant_admin: 'gold', publish_roster: 'gold', set_role: 'gold', remove_member: 'bad' };
 /** What an activity entry was about, in words: a person, a team, a notice line, a part count. */
 function detail(e, people) {
   const person = people[e.target];
   if (e.action === 'publish_roster') {
     const team = getTeamByNumber(Number(e.detail));
     return [person?.name, team ? teamLabel(team) : e.detail && t('hub.activity.team', { n: e.detail })].filter(Boolean).join(' → ');
+  }
+  if (e.action === 'set_role' && e.detail) {
+    const cut = e.detail.lastIndexOf(' · ');
+    return cut === -1 ? e.detail : `${e.detail.slice(0, cut)} → ${roleName(e.detail.slice(cut + 3))}`;
   }
   if (e.action === 'update_progress') return e.detail ? t('hub.activity.parts', { n: e.detail }) : '';
   if (REVIEW.has(e.action)) return [e.detail, person && person.name !== e.detail ? `@${person.username}` : ''].filter(Boolean).join(' · ');

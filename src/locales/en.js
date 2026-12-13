@@ -4,9 +4,22 @@
 import { G } from './glossary.js';
 
 export default {
+  music: {
+    title: 'TSA soundtrack', button: 'Sound: {title}, {state}', playing: 'playing', paused: 'paused',
+    play: 'Play', pause: 'Pause', prev: 'Previous track', next: 'Next track', seek: 'Position in track',
+    volume: 'Volume', mute: 'Mute', unmute: 'Unmute', list: 'Track list',
+    sourceWeb: 'TSA soundtrack', sourceMine: 'Your music · this device only', webGroup: 'Site music', mineGroup: 'Your music',
+    mineEmpty: 'Nothing here yet. Add an MP3, OGG, WAV or M4A file.', add: 'Add music',
+    mineHint: 'Saved in this browser only, never uploaded to TSA. Only you can hear it.', remove: 'Delete {title}',
+    added: 'Added {n} track(s).', badType: '{name}: this browser cannot play that file.', tooBig: '{name} is larger than {mb} MB.',
+    storeFail: 'This browser will not store music here.',
+  },
   roster: { addTo: 'Add an agent to {team}', add: 'Add to team', candidate: 'Approved applications', choose: 'Choose an agent', loading: 'Loading applications…', empty: 'No approved applications are available to add.', publishedHint: 'The lore name and callsign will be public in this team. Agents already assigned to another team will be moved here.', added: 'Member added to {team}.', invalid: 'Only approved applications can join an open team.', sampleStructure: 'The organization structure uses sample data. Additional members are published by TSA.',
     memberType: 'Member type', createLore: 'Create lore member (OG)', loreRole: 'Lore member', loreName: 'Character name', loreImage: 'Character image', invalidLore: 'Enter a name and image for the lore member.',
-    search: 'Find a team by number or name', agents: 'Agents', noAgents: 'No agents in this team yet.', noTeams: 'No matching teams.' },
+    search: 'Find a team by number or name', agents: 'Members', noAgents: 'No members in this team yet.', noAgentsAdmin: 'This team is empty. Press + to add a member and pick a role.', noTeams: 'No matching teams.',
+    command: 'Team command', vacant: 'Vacant', role: 'Role', customRole: 'Or write a role', customHint: 'e.g. Scout, Medic, Engineer…',
+    editMember: "{name}'s role", saveRole: 'Save role', roleSaved: '{name} is now {role}.', remove: 'Remove from team',
+    removeConfirm: 'Press again to remove from {team}', removed: '{name} was removed from {team}.' },
   adminFlow: { submit: 'Submit to TSA', sent: 'TSA received your application', submitted: 'Submitted to TSA', waiting: 'Your application is waiting for TSA review.', lorePolicy: 'TSA may edit your character to fit the lore during review.', official: 'Official lore' },
   meta: { description: `${G.tsaFull} — preserving the continuity of time. Official portal of ${G.tsa}, ${G.universe}.` },
   site: { documentTitle: `${G.tsa} — ${G.tsaFull}`, slogan: 'For the stability across time.' },
@@ -139,7 +152,7 @@ export default {
     sealedDesc: 'This content is temporarily sealed.',
     recruitment: 'Recruitment',
     login: 'Login', loginDiscord: 'Log in with Discord', logout: 'Log out',
-    effects: 'Effects', music: 'Background music', nextTrack: 'Next track', newUpdate: 'New application update',
+    effects: 'Effects', newUpdate: 'New application update',
     signedInSimulated: 'Signed in with Discord (simulated)',
   },
 
@@ -424,7 +437,7 @@ export default {
       kinds: { all: 'Everything admins did', review: 'Review and teams', content: 'Progress and notices', access: 'Access and notes', applicant: 'Applicant actions' },
       actions: {
         approved: 'approved the application of', not_selected: 'did not select', info_requested: 'asked for more from', pending_review: 'moved back to review', update: 'updated the application of',
-        publish_roster: 'placed in a team', add_lore_member: 'added a lore member', update_progress: 'updated the series progress', post_notice: 'posted a notice', hide_notice: 'hid a notice',
+        publish_roster: 'placed in a team', add_lore_member: 'added a lore member', set_role: 'changed a role', remove_member: 'removed from a team', update_progress: 'updated the series progress', post_notice: 'posted a notice', hide_notice: 'hid a notice',
         show_notice: 'showed a notice again', delete_notice: 'deleted a notice', grant_admin: 'granted admin to', revoke_admin: 'removed admin from', note_account: 'wrote a note about',
         submit: 'submitted an application', reply: 'replied to a request', withdraw: 'withdrew an application',
       },

@@ -10,7 +10,7 @@ import { t, L, tList } from '../i18n/index.js';
 import { icons, insignia } from '../components/icons.js';
 import { shell, sec, mountShell, redacted } from '../components/page.js';
 import { divisions, teams, teamsOf, divisionStats, teamSize, isTeamSealed, getDivision, getTeamByNumber, teamLabel, ORG_IS_SAMPLE } from '../data/organization.js';
-import { loadRoster } from '../services/roster.js';
+import { loadRoster, roleName } from '../services/roster.js';
 import { getApplication } from '../state/application.js';
 import { profileAccess } from '../state/cta.js';
 import { ctaButton } from '../components/navigation.js';
@@ -40,11 +40,14 @@ const teamBox = (tm, roster) => (tm
 
 function slots(tm, roster) {
   if (isTeamSealed(tm)) return html`<p class="seal">${icons.lock} ${t('p8.org.sealed')}</p>`;
-  const cell = (role, filled, w) => html`<li class="slot ${filled ? '' : 'is-empty'}"><span class="slot__role">${role}</span>${filled ? redacted(w, t('p8.org.withheld')) : html`<span class="slot__none">—</span>`}</li>`;
+  const members = roster.get(tm.number) || [];
+  const vacant = (role) => (members.some((m) => m.role === role) ? '' : html`<li class="slot is-empty"><span class="slot__role">${roleName(role)}</span><span class="slot__none">—</span></li>`);
+  const member = (agent) => html`<li class="slot"><span class="slot__role">${roleName(agent.role)}</span>${agent.avatar ? html`<img class="slot__portrait" src="${agent.avatar}" alt="" />` : ''}<strong>${agent.name}</strong>${agent.callsign ? html`<small>${agent.callsign}</small>` : ''}</li>`;
+  const of = (role) => members.filter((m) => m.role === role).map(member);
+  // Captain and vice captain keep their places, filled or vacant; then every other title and the agents.
   return html`<ul class="slots" aria-label="${t('p9.org.slots')}">
-    ${cell(t('p8.org.captain'), !!tm.captainId, 70)}${cell(t('p8.org.vice'), !!tm.viceCaptainId, 56)}
-    ${(tm.memberIds || []).map((_, k) => cell(t('p9.div.agent'), true, 38 + ((k * 23) % 44)))}
-    ${(roster.get(tm.number) || []).map((agent) => html`<li class="slot"><span class="slot__role">${t('p9.div.agent')}</span>${agent.avatar ? html`<img class="slot__portrait" src="${agent.avatar}" alt="" />` : ''}<strong>${agent.name}</strong>${agent.callsign ? html`<small>${agent.callsign}</small>` : ''}</li>`)}
+    ${of('captain')}${vacant('captain')}${of('vice')}${vacant('vice')}
+    ${members.filter((m) => m.role !== 'captain' && m.role !== 'vice').map(member)}
   </ul>`;
 }
 
@@ -63,7 +66,7 @@ function panel(d, tm, roster) {
       <p class="label obus__label">${t('p8.divs.stats.teams')} <span aria-hidden="true">// ${pad(ts.length)}</span></p>
       <ul class="obus__teams">${ts.map((x) => html`<li><button type="button" class="oteam ${tm?.number === x.number ? 'is-on' : ''} ${isTeamSealed(x) ? 'is-sealed' : ''}" data-pick-team="${x.number}" data-of="${d.id}" aria-pressed="${String(tm?.number === x.number)}">
         <span class="oteam__num" aria-hidden="true"><span>${pad(x.number)}</span></span>
-        <span class="oteam__txt"><strong>${teamLabel(x)}</strong><span>${isTeamSealed(x) ? html`${icons.lock} ${t('home2.org.sealed')}` : html`${teamSize(x) + (roster.get(x.number)?.length || 0)} · ${t('p9.div.agent')}`}</span></span>
+        <span class="oteam__txt"><strong>${teamLabel(x)}</strong><span>${isTeamSealed(x) ? html`${icons.lock} ${t('home2.org.sealed')}` : html`${teamSize(x) + (roster.get(x.number)?.length || 0)} · ${t('p8.divs.stats.people')}`}</span></span>
       </button></li>`)}</ul>
     </div>
     <div class="opanel__team" data-teambox>${teamBox(tm, roster)}</div>
@@ -103,7 +106,7 @@ export default async function organizationPage(root, { setTitle }) {
           ${teams.map((tm) => { const d = getDivision(tm.divisionId); const sealed = isTeamSealed(tm); return html`
             <a class="dir__row ${sealed ? 'is-sealed' : ''}" role="row" href="#/divisions/${d?.id}" style="--div:${d?.accent}" data-of="${d?.id}">
               <span role="cell" class="dir__team">${teamLabel(tm)}</span><span role="cell" class="dir__div"><i aria-hidden="true"></i>${d?.name}</span>
-              <span role="cell">${sealed ? html`<span class="seal">${icons.lock} ${t('p8.org.sealed')}</span>` : tm.captainId ? redacted(60, t('p8.org.withheld')) : '—'}</span>
+              <span role="cell">${sealed ? html`<span class="seal">${icons.lock} ${t('p8.org.sealed')}</span>` : (roster.get(tm.number) || []).find((m) => m.role === 'captain')?.name || '—'}</span>
               <span role="cell" class="mono">${sealed ? '—' : teamSize(tm) + (roster.get(tm.number)?.length || 0)}</span></a>`; })}
         </div>`)}`,
   }));
