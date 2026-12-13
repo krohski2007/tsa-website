@@ -162,7 +162,7 @@ export default {
   login: {
     accountTitle: 'Đăng nhập TSA',
     etmi: {
-      title: 'Tài khoản ET:MI', cta: 'Đăng nhập bằng ET:MI', or: 'hoặc', login: 'Đăng nhập ET:MI', register: 'Tạo tài khoản ET:MI', username: 'Tên tài khoản', password: 'Mật khẩu',
+      title: 'Tài khoản ET:MI', pickLogin: 'Đăng nhập', pickRegister: 'Đăng ký', or: 'hoặc dùng tài khoản ET:MI', login: 'Đăng nhập ET:MI', register: 'Tạo tài khoản ET:MI', username: 'Tên tài khoản', password: 'Mật khẩu',
       rules: 'Tên từ 3–24 ký tự, gồm chữ không dấu, số hoặc . _ -. Mật khẩu ít nhất 15 ký tự.',
       errors: { username: 'Tên tài khoản không hợp lệ.', password: 'Mật khẩu không hợp lệ. Khi tạo tài khoản, dùng ít nhất 15 ký tự.', credentials: 'Tên tài khoản hoặc mật khẩu chưa đúng.', register: 'Không thể tạo tài khoản với tên này. Hãy thử tên khác.', rateLimit: 'Có quá nhiều lượt thử. Vui lòng đợi rồi thử lại.', generic: 'Chưa thể đăng nhập vào TSA. Vui lòng thử lại.' },
     },

@@ -20,12 +20,11 @@ export function openLogin({ reason = 'apply', redirect = true, next = reason ===
         ${live ? '' : html`<p class="note note--warn"><span><strong>${t('login.simTitle')}</strong> ${t('login.simBody')}</span></p>`}
         <button class="btn discord-btn btn--block" type="button" data-discord-continue>${icons.discord}<span>${t(live ? 'nav.loginDiscord' : 'login.button')}</span></button>
         ${live ? html`<p class="etmi-or" aria-hidden="true"><span>${t('login.etmi.or')}</span></p>
-        <details class="etmi-login">
-          <summary class="btn btn--block btn--dark etmi-btn"><span class="etmi-btn__mark" aria-hidden="true">ET:MI</span><span>${t('login.etmi.cta')}</span><span class="etmi-btn__chev" aria-hidden="true"></span></summary>
-          <div class="etmi-login__modes" role="group" aria-label="${t('login.etmi.title')}">
-            <button class="chip" type="button" data-etmi-mode="login" aria-pressed="true">${t('login.etmi.login')}</button>
-            <button class="chip" type="button" data-etmi-mode="register" aria-pressed="false">${t('login.etmi.register')}</button>
-          </div>
+        <div class="etmi-pick" role="group" aria-label="${t('login.etmi.title')}">
+          <button class="btn btn--dark" type="button" data-etmi-mode="login" aria-pressed="false" aria-expanded="false" aria-controls="etmi-form">${t('login.etmi.pickLogin')}</button>
+          <button class="btn btn--ghost" type="button" data-etmi-mode="register" aria-pressed="false" aria-expanded="false" aria-controls="etmi-form">${t('login.etmi.pickRegister')}</button>
+        </div>
+        <div class="etmi-login" id="etmi-form" hidden>
           <form class="etmi-login__form" data-etmi-form>
             <label class="field"><span>${t('login.etmi.username')}</span><input class="input" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" required /></label>
             <label class="field"><span>${t('login.etmi.password')}</span><input class="input" type="password" name="password" autocomplete="current-password" maxlength="256" required /></label>
@@ -33,7 +32,7 @@ export function openLogin({ reason = 'apply', redirect = true, next = reason ===
             <p role="alert" class="etmi-login__error" data-etmi-error></p>
             <button class="btn btn--block" type="submit">${t('login.etmi.login')}</button>
           </form>
-        </details>` : ''}
+        </div>` : ''}
       </div>`,
   });
   if (live) {
@@ -42,16 +41,27 @@ export function openLogin({ reason = 'apply', redirect = true, next = reason ===
     const submit = form.querySelector('[type="submit"]');
     const error = form.querySelector('[data-etmi-error]');
     const modes = [...m.content.querySelectorAll('[data-etmi-mode]')];
-    let mode = 'login';
+    const panel = m.content.querySelector('#etmi-form');
+    let mode = null;
     modes.forEach((button) => button.addEventListener('click', () => {
-      mode = button.dataset.etmiMode;
+      // the same button again folds the form away
+      const open = mode !== button.dataset.etmiMode;
+      mode = open ? button.dataset.etmiMode : null;
+      panel.hidden = !open;
+      modes.forEach((item) => {
+        const on = open ? item === button : item.dataset.etmiMode === 'login';
+        item.setAttribute('aria-pressed', String(open && item === button));
+        item.setAttribute('aria-expanded', String(open && item === button));
+        item.classList.toggle('btn--dark', on); item.classList.toggle('btn--ghost', !on);
+      });
+      if (!open) return;
       const creating = mode === 'register';
-      modes.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
       password.autocomplete = creating ? 'new-password' : 'current-password';
       password.minLength = creating ? 15 : 1;
       form.querySelector('[data-etmi-hint]').hidden = !creating;
       submit.textContent = t(`login.etmi.${mode}`);
       error.textContent = '';
+      form.elements.username.focus();
     }));
     form.addEventListener('submit', async (event) => {
       event.preventDefault();

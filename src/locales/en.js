@@ -160,7 +160,7 @@ export default {
   login: {
     accountTitle: 'Sign in to TSA',
     etmi: {
-      title: 'ET:MI account', cta: 'Sign in with ET:MI', or: 'or', login: 'Sign in with ET:MI', register: 'Create an ET:MI account', username: 'Username', password: 'Password',
+      title: 'ET:MI account', pickLogin: 'Sign in', pickRegister: 'Sign up', or: 'or use an ET:MI account', login: 'Sign in with ET:MI', register: 'Create an ET:MI account', username: 'Username', password: 'Password',
       rules: 'Use 3–24 letters, numbers, dots, underscores or hyphens. Use at least 15 characters for your password.',
       errors: { username: 'Enter a valid username.', password: 'Enter a valid password. New passwords need at least 15 characters.', credentials: 'The username or password is incorrect.', register: 'This username cannot be registered. Try another name.', rateLimit: 'Too many attempts. Wait a little before trying again.', generic: 'TSA sign-in is unavailable. Please try again.' },
     },
