@@ -3,7 +3,7 @@
 //   npm run gen-image -- "a glowing time rift over a stone castle, night"
 //   npm run gen-image -- "..." --name rift-hero --steps 8 --seed 42
 //
-// Needs CF_ACCOUNT_ID and CF_API_TOKEN in .env (see .env.example).
+// Needs CF_ACCOUNT_ID and CF_AI_TOKEN in .env (see .env.example).
 // Saves a 1024x1024 JPEG to art-source/generated/.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -25,9 +25,9 @@ const steps = Number(opt('steps') ?? 6);
 const seed = opt('seed');
 const prompt = args.join(' ').trim();
 
-const { CF_ACCOUNT_ID, CF_API_TOKEN } = process.env;
-if (!CF_ACCOUNT_ID || !CF_API_TOKEN) {
-  console.error('Missing CF_ACCOUNT_ID or CF_API_TOKEN. Copy .env.example to .env and fill both in.');
+const { CF_ACCOUNT_ID, CF_AI_TOKEN } = process.env;
+if (!CF_ACCOUNT_ID || !CF_AI_TOKEN) {
+  console.error('Missing CF_ACCOUNT_ID or CF_AI_TOKEN. Copy .env.example to .env and fill both in.');
   process.exit(1);
 }
 if (!prompt) {
@@ -46,7 +46,7 @@ const res = await fetch(
   `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/ai/run/${MODEL}`,
   {
     method: 'POST',
-    headers: { Authorization: `Bearer ${CF_API_TOKEN}`, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${CF_AI_TOKEN}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   },
 );
