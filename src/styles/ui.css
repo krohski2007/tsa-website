@@ -63,6 +63,20 @@
 .modal__close { position: absolute; right: 8px; top: 8px; }
 .modal__content { display: grid; gap: 16px; } .motif { display: flex; align-items: center; gap: 12px; color: var(--ink-2); }
 .modal__title { font-size: 40px; } .modal__body { color: var(--ink-2); } .modal__actions { display: grid; gap: 14px; margin-top: 6px; }
+/* ET:MI sign-in: as strong as the Discord button, in TSA's own colours; opens the form below it */
+.etmi-or { display: flex; align-items: center; gap: 12px; margin: 2px 0; color: var(--ink-3); font: 600 11px/1 var(--mono); letter-spacing: 0.24em; text-transform: uppercase; }
+.etmi-or::before, .etmi-or::after { content: ''; flex: 1; height: 1px; background: var(--line-2); }
+.etmi-btn { list-style: none; cursor: pointer; user-select: none; }
+.etmi-btn::-webkit-details-marker { display: none; }
+.etmi-btn__mark { padding: 3px 6px; border: 1px solid currentColor; font: 700 11px/1 var(--mono); letter-spacing: 0.08em; }
+.etmi-btn__chev { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 200ms var(--ease-out); }
+.etmi-login[open] .etmi-btn__chev { transform: translateY(2px) rotate(-135deg); }
+.etmi-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.etmi-login__modes { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.etmi-login__form { display: grid; gap: 10px; }
+.etmi-login__form .field { gap: 4px; }
+.etmi-login__error { color: var(--danger); }
+.etmi-login__error:empty { display: none; }
 .toast { position: fixed; left: 50%; bottom: 28px; z-index: 160; translate: -50% 0; padding: 12px 18px; border-left: 6px solid var(--accent); background: var(--ink); color: var(--bg); font-size: var(--fs-small); animation: rise 260ms var(--ease-out); }
 
 /* demo switcher (prototype only) */

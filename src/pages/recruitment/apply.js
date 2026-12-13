@@ -33,7 +33,7 @@ function guest(root, add) {
       <h1 class="t-page" data-rgb-title>${t('apply.title')}</h1>
       <p class="page-head__intro">${t('apply.guestIntro')}</p>
       ${live ? '' : html`<p class="note note--warn"><span><strong>${t('login.simTitle')}</strong> ${t('login.simBody')}</span></p>`}
-      <div><button class="btn" type="button" data-start-login>${icons.discord}<span>${t('apply.guestButton')}</span></button></div>
+      <div><button class="btn" type="button" data-start-login>${live ? '' : icons.discord}<span>${t(live ? 'login.accountTitle' : 'apply.guestButton')}</span></button></div>
     </div></section>
     <section class="section section--tight"><div class="container">
       <ol class="apply-overview">${['character', 'abilities', 'visuals'].map((k, i) => html`<li><span class="mono">0${i + 1}</span><strong>${t(`apply.sections.${k}`)}</strong><span>${t(`apply.sections.${k}Desc`)}</span></li>`)}</ol>

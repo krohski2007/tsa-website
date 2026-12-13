@@ -93,7 +93,7 @@ export default async function statusPage(root, { setTitle }) {
       <span class="label">${t('status.pageTitle')}</span>
       <h1 class="t-page" data-rgb-title>${t('status.loginTitle')}</h1>
       <p class="page-head__intro">${t('status.loginBody')}</p>
-      <div><button class="btn" type="button" data-l>${icons.discord}<span>${t('nav.loginDiscord')}</span></button></div>
+      <div><button class="btn" type="button" data-l>${live ? '' : icons.discord}<span>${t(live ? 'login.accountTitle' : 'nav.loginDiscord')}</span></button></div>
     </div></section><div class="section--tight"></div>`);
     add(delegate(root, 'click', '[data-l]', () => openLogin({ reason: 'login' })));
     return () => add.run();

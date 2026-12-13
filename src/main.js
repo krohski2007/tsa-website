@@ -32,6 +32,14 @@ initLockedHover();
 applyStatic();
 
 restoreLiveSession().then(() => {
+  const [path, query] = location.hash.split('?');
+  const params = new URLSearchParams(query);
+  const signInError = params.get('oauth');
+  if (live && ['cancelled', 'failed', 'expired'].includes(signInError)) {
+    params.delete('oauth');
+    history.replaceState(history.state, '', params.size ? `${path}?${params}` : path);
+    toast(t(`login.oauth.${signInError}`));
+  }
   startRouter({ onRoute: (id) => {
     document.documentElement.classList.remove('is-booting');
     nav.refreshBar();

@@ -259,11 +259,11 @@ function toggleUserMenu(btn) {
     if (e.type === 'click' && ((m.contains(e.target) && !e.target.closest('a,button')) || btn.contains(e.target))) return;
     m.remove();
     btn.setAttribute('aria-expanded', 'false');
-    document.removeEventListener('click', off, true);
+    document.removeEventListener('click', off);
     document.removeEventListener('keydown', off);
     if (e.type === 'keydown') btn.focus();
   };
-  setTimeout(() => { document.addEventListener('click', off, true); document.addEventListener('keydown', off); });
+  setTimeout(() => { document.addEventListener('click', off); document.addEventListener('keydown', off); });
 }
 
 export function setActive(id) {

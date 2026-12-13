@@ -3,13 +3,42 @@ import { html, render, disposer, delegate } from '../utils/dom.js';
 import { t, L } from '../i18n/index.js';
 import { icons, insignia } from '../components/icons.js';
 import { shell, sec, mountShell, redacted, bigMark } from '../components/page.js';
-import { divisions, getDivision, getTeamByNumber, teamsOf, divisionStats, isTeamSealed, teamLabel, ORG_IS_SAMPLE } from '../data/organization.js';
+import { divisions, getDivision, getTeamByNumber, teamsOf, teamSize, divisionStats, isTeamSealed, teamLabel, ORG_IS_SAMPLE } from '../data/organization.js';
 import { canReviewApplications } from '../state/admin-access.js';
 import { loadRoster, rosterCandidates, publishRosterMember, createLoreMember } from '../services/roster.js';
 import { openModal, toast } from '../components/modal.js';
 import { initials } from '../utils/format.js';
 import { limits } from '../data/content.js';
+import { brackets, orbit } from '../gfx/index.js';
 import { readAvatar } from './recruitment/uploads.js';
+
+const searchKey = (value) => value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('đ', 'd');
+
+function teamRecord(team, division, agents, canAssign) {
+  const title = teamLabel(team);
+  const sealed = isTeamSealed(team);
+  const slot = (role, filled, width) => html`<li class="rslot ${filled ? '' : 'is-empty'}"><span class="rslot__role">${role}</span><span class="rslot__face" aria-hidden="true"></span>${filled ? redacted(width, t('p8.org.withheld')) : html`<span class="slot__none">—</span>`}</li>`;
+  return html`<article class="rboard" aria-labelledby="roster-team-title">
+    <header class="rboard__head">
+      <span class="rboard__gfx" aria-hidden="true">
+        ${orbit({ rings: [[270, 112, -24], [190, 250, 27], [220, 220]] })}
+        ${insignia({ glyph: team.insignia || division.glyph, title: '', cls: 'rboard__sigil', strokeWidth: 1 })}
+        ${brackets({ size: 12 })}
+      </span>
+      <div><h3 id="roster-team-title">${title}</h3>${team.name ? html`<p>${L(team.name)}</p>` : ''}</div>
+      ${sealed ? html`<span class="seal">${icons.lock} ${t('p8.org.sealed')}</span>` : html`<span class="label">${teamSize(team) + agents.length} / ${t('p8.divs.stats.people')}</span>
+      ${canAssign ? html`<button class="icon-btn rboard__add" type="button" data-roster-add="${team.number}" aria-label="${t('roster.addTo', { team: title })}" title="${t('roster.addTo', { team: title })}">+</button>` : ''}`}
+    </header>
+    ${sealed ? html`<p class="rboard__empty">${t('p8.divs.sealedBody')}</p>` : html`
+      <ul class="rboard__slots rboard__command">${slot(t('p9.div.captain'), !!team.captainId, 72)}${slot(t('p9.div.vice'), !!team.viceCaptainId, 60)}</ul>
+      <div class="rboard__members"><h4 class="label">${t('roster.agents')}</h4>
+        ${(team.memberIds?.length || agents.length) ? html`<ul class="rboard__slots">
+          ${(team.memberIds || []).map((_, i) => slot(t('p9.div.agent'), true, 42 + ((i * 19) % 40)))}
+          ${agents.map((agent) => html`<li class="rslot rslot--published"><span class="rslot__role">${t('p9.div.agent')}</span><span class="rslot__face" aria-hidden="true">${agent.avatar ? html`<img src="${agent.avatar}" alt="" />` : initials(agent.name)}</span><strong class="rslot__name" title="${agent.name}">${agent.name}</strong></li>`)}</ul>`
+          : html`<p class="rboard__empty">${t('roster.noAgents')}</p>`}
+      </div>`}
+  </article>`;
+}
 
 export default async function divisionPage(root, { params, setTitle }) {
   const d = getDivision(params.id);
@@ -36,8 +65,9 @@ export default async function divisionPage(root, { params, setTitle }) {
   }
 
   const ts = teamsOf(d.id);
-  const roster = await loadRoster().catch(() => new Map());
+  let roster = await loadRoster().catch(() => new Map());
   const canAssign = canReviewApplications();
+  const people = () => s.personnel + ts.reduce((n, team) => n + (roster.get(team.number)?.length || 0), 0);
   render(root, shell({
     num: String(d.number).padStart(2, '0'), eyebrow: t('p8.head.divisions'), title: d.name, lead: d.specialization ? L(d.specialization) : t('p8.divs.unannounced'),
     cls: 'cx--div', style: `--div:${d.accent}`, mark: bigMark(d.glyph),
@@ -47,25 +77,38 @@ export default async function divisionPage(root, { params, setTitle }) {
       ${sec('overview', 1, t('p9.div.overview'), html`<div class="dov">
         <dl class="dov__stats">
           <div class="frame"><dt>${t('p8.divs.stats.teams')}</dt><dd>${s.teams}</dd></div>
-          <div class="frame"><dt>${t('p8.divs.stats.people')}</dt><dd>${s.personnel + ts.reduce((n, team) => n + (roster.get(team.number)?.length || 0), 0)}</dd></div>
+          <div class="frame"><dt>${t('p8.divs.stats.people')}</dt><dd data-division-people>${people()}</dd></div>
           <div class="frame"><dt>${t('p8.divs.stats.realm')}</dt><dd class="is-text">${d.dimension ? L(d.dimension) : t('p8.divs.unannounced')}</dd></div>
           <div class="frame"><dt>${t('p8.divs.commander')}</dt><dd class="is-text">${d.commanderId ? redacted(80, t('p8.org.withheld')) : '—'}</dd></div>
         </dl>
         <div class="dov__mission"><p class="label">${t('p8.divs.mission')}</p><p>${d.mission ? L(d.mission) : t('p8.divs.missionEmpty')}</p></div>
       </div>`)}
-      ${sec('teams', 2, t('p8.divs.teamsTitle'), html`<ul class="roster">${ts.map((tm) => {
-        const sealed = isTeamSealed(tm);
-        const agents = roster.get(tm.number) || [];
-        const slot = (role, filled, w) => html`<li class="rslot ${filled ? '' : 'is-empty'}"><span class="rslot__role">${role}</span><span class="rslot__face" aria-hidden="true"></span>${filled ? redacted(w, t('p8.org.withheld')) : html`<span class="slot__none">—</span>`}</li>`;
-        return html`<li class="rboard frame ${sealed ? 'is-sealed' : ''}">
-          <div class="rboard__head"><strong>${teamLabel(tm)}</strong>${sealed ? html`<span class="seal">${icons.lock} ${t('p8.org.sealed')}</span>` : html`<span class="label">${(tm.memberIds || []).length + (tm.captainId ? 1 : 0) + (tm.viceCaptainId ? 1 : 0) + agents.length} / ${t('p8.divs.stats.people')}</span>${canAssign ? html`<button class="icon-btn rboard__add" type="button" data-roster-add="${tm.number}" aria-label="${t('roster.addTo', { team: teamLabel(tm) })}" title="${t('roster.addTo', { team: teamLabel(tm) })}">+</button>` : ''}`}</div>
-          ${sealed ? html`<div class="rboard__sealed" aria-hidden="true">${[0, 1, 2, 3].map(() => html`<span></span>`)}</div>` : html`<ul class="rboard__slots">
-            ${slot(t('p9.div.captain'), !!tm.captainId, 72)}${slot(t('p9.div.vice'), !!tm.viceCaptainId, 60)}
-            ${(tm.memberIds || []).map((_, k) => slot(t('p9.div.agent'), true, 42 + ((k * 19) % 40)))}
-            ${agents.map((agent) => html`<li class="rslot rslot--published"><span class="rslot__role">${t(agent.kind === 'lore' ? 'roster.loreRole' : 'p9.div.agent')}</span><span class="rslot__face" aria-hidden="true">${agent.avatar ? html`<img src="${agent.avatar}" alt="" />` : initials(agent.name)}</span><span><strong>${agent.name}</strong>${agent.callsign ? html`<small>${agent.callsign}</small>` : ''}</span></li>`)}</ul>`}
-        </li>`;
-      })}</ul>${ORG_IS_SAMPLE ? html`<p class="sample-note">${t(roster.size ? 'roster.sampleStructure' : 'p8.org.sample')}</p>` : ''}`)}
+      ${sec('teams', 2, t('p8.divs.teamsTitle'), html`<div class="roster">
+        <div class="roster__index"><label class="roster__search"><span class="sr-only">${t('roster.search')}</span><input class="input" type="search" data-team-search placeholder="${t('roster.search')}" /></label>
+          <ul class="roster__list" aria-label="${t('p8.divs.teamsTitle')}">${ts.map((team) => html`<li><button class="roster__team" type="button" data-team-select="${team.number}" aria-controls="division-team-record" aria-pressed="false"><strong>${teamLabel(team)}</strong>${team.name ? html`<span>${L(team.name)}</span>` : ''}<span class="roster__team-count label">${isTeamSealed(team) ? html`<span class="sr-only">${t('p8.org.sealed')}</span>${icons.lock}` : teamSize(team) + (roster.get(team.number)?.length || 0)}</span></button></li>`)}</ul>
+        </div><div class="roster__record" id="division-team-record"></div>
+      </div>${ORG_IS_SAMPLE ? html`<p class="sample-note" data-roster-note>${t(roster.size ? 'roster.sampleStructure' : 'p8.org.sample')}</p>` : ''}`)}
       ${sec('others', 3, t('p9.div.others'), othersList)}`,
+  }));
+  const detail = root.querySelector('#division-team-record');
+  const items = [...root.querySelectorAll('[data-team-select]')];
+  let selected;
+  const showTeam = (team) => {
+    selected = team;
+    items.forEach((item) => item.setAttribute('aria-pressed', String(Number(item.dataset.teamSelect) === team?.number)));
+    render(detail, team ? teamRecord(team, d, roster.get(team.number) || [], canAssign) : html`<p class="rboard__empty">${t('roster.noTeams')}</p>`);
+  };
+  showTeam(ts.find((team) => !isTeamSealed(team)) || ts[0]);
+  add(delegate(root, 'click', '[data-team-select]', (_, button) => showTeam(getTeamByNumber(button.dataset.teamSelect))));
+  add(delegate(root, 'input', '[data-team-search]', (_, input) => {
+    const query = searchKey(input.value.trim());
+    const match = ts.filter((team, i) => {
+      const label = `${teamLabel(team)} Team ${team.number} ${team.name ? L(team.name) : ''}`;
+      const visible = searchKey(label).includes(query);
+      items[i].parentElement.hidden = !visible;
+      return visible;
+    });
+    if (!match.includes(selected)) showTeam(match[0]);
   }));
   add(mountShell(root));
   if (canAssign) {
@@ -98,8 +141,21 @@ export default async function divisionPage(root, { params, setTitle }) {
           if (!form.isConnected) return;
           dialog.close();
           toast(t('roster.added', { team: teamLabel(team) }));
-          window.dispatchEvent(new HashChangeEvent('hashchange'));
-        } catch (error) { message.textContent = error.message; }
+          roster = await loadRoster();
+          if (!root.isConnected) return;
+          for (const item of items) {
+            const entry = getTeamByNumber(item.dataset.teamSelect);
+            if (!isTeamSealed(entry)) item.querySelector('.roster__team-count').textContent = teamSize(entry) + (roster.get(entry.number)?.length || 0);
+          }
+          root.querySelector('[data-division-people]').textContent = people();
+          const note = root.querySelector('[data-roster-note]');
+          if (note) note.textContent = t(roster.size ? 'roster.sampleStructure' : 'p8.org.sample');
+          showTeam(selected);
+          if (selected === team) detail.querySelector('[data-roster-add]')?.focus({ preventScroll: true });
+        } catch (error) {
+          if (message.isConnected) message.textContent = error.message;
+          else if (root.isConnected) toast(error.message);
+        }
         finally { submit.disabled = false; }
       };
       delegate(dialog.content, 'click', '[data-roster-mode]', (_, tab) => {

@@ -5,7 +5,8 @@ import { G } from './glossary.js';
 
 export default {
   roster: { addTo: 'Add an agent to {team}', add: 'Add to team', candidate: 'Approved applications', choose: 'Choose an agent', loading: 'Loading applications…', empty: 'No approved applications are available to add.', publishedHint: 'The lore name and callsign will be public in this team. Agents already assigned to another team will be moved here.', added: 'Member added to {team}.', invalid: 'Only approved applications can join an open team.', sampleStructure: 'The organization structure uses sample data. Additional members are published by TSA.',
-    memberType: 'Member type', createLore: 'Create lore member (OG)', loreRole: 'Lore member', loreName: 'Character name', loreImage: 'Character image', invalidLore: 'Enter a name and image for the lore member.' },
+    memberType: 'Member type', createLore: 'Create lore member (OG)', loreRole: 'Lore member', loreName: 'Character name', loreImage: 'Character image', invalidLore: 'Enter a name and image for the lore member.',
+    search: 'Find a team by number or name', agents: 'Agents', noAgents: 'No agents in this team yet.', noTeams: 'No matching teams.' },
   adminFlow: { submit: 'Submit to TSA', sent: 'TSA received your application', submitted: 'Submitted to TSA', waiting: 'Your application is waiting for TSA review.', lorePolicy: 'TSA may edit your character to fit the lore during review.', official: 'Official lore' },
   meta: { description: `${G.tsaFull} — preserving the continuity of time. Official portal of ${G.tsa}, ${G.universe}.` },
   site: { documentTitle: `${G.tsa} — ${G.tsaFull}`, slogan: 'For the stability across time.' },
@@ -157,6 +158,13 @@ export default {
   },
 
   login: {
+    accountTitle: 'Sign in to TSA',
+    etmi: {
+      title: 'ET:MI account', cta: 'Sign in with ET:MI', or: 'or', login: 'Sign in with ET:MI', register: 'Create an ET:MI account', username: 'Username', password: 'Password',
+      rules: 'Use 3–24 letters, numbers, dots, underscores or hyphens. Use at least 15 characters for your password.',
+      errors: { username: 'Enter a valid username.', password: 'Enter a valid password. New passwords need at least 15 characters.', credentials: 'The username or password is incorrect.', register: 'This username cannot be registered. Try another name.', rateLimit: 'Too many attempts. Wait a little before trying again.', generic: 'TSA sign-in is unavailable. Please try again.' },
+    },
+    oauth: { cancelled: 'Discord sign-in was cancelled.', failed: 'Discord sign-in failed. Please try again.', expired: 'This Discord sign-in attempt expired. Please try again.' },
     eyebrow: 'Identity verification', title: 'Log in with Discord',
     leadApply: 'Before creating a character, confirm who you are. This sends nothing and creates no application.',
     leadLogin: 'Log in to see your application or personnel record.',

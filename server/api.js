@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { limits, policy } from '../src/data/content.js';
 import { REQUIRED } from '../src/pages/recruitment/validation.js';
 import { getTeamByNumber, isTeamSealed, publishedRosterEntry } from '../src/data/organization.js';
+import { etmiAuth } from './etmi-auth.js';
 
 const { TSA_DISCORD_CLIENT_ID: clientId, TSA_DISCORD_CLIENT_SECRET: clientSecret, TSA_OWNER_DISCORD_ID: owner } = process.env;
 const origin = new URL(process.env.TSA_SITE_URL || 'http://127.0.0.1:5173').origin;
@@ -12,12 +13,14 @@ const callback = `${origin}/api/tsa/callback`;
 const db = new DatabaseSync(process.env.TSA_DB_PATH || 'tsa-admin.sqlite');
 db.exec(`PRAGMA journal_mode = WAL;
   CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, user TEXT NOT NULL, expires INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS oauth_attempts (id TEXT PRIMARY KEY, verifier TEXT NOT NULL, destination TEXT NOT NULL, expires INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS identities (id TEXT PRIMARY KEY, username TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS admins (id TEXT PRIMARY KEY);
   CREATE TABLE IF NOT EXISTS applications (owner TEXT PRIMARY KEY, data TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS models (owner TEXT PRIMARY KEY, data BLOB NOT NULL);
   CREATE TABLE IF NOT EXISTS lore_members (id TEXT PRIMARY KEY, teamNumber INTEGER NOT NULL, name TEXT NOT NULL, avatar TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL, snapshot TEXT, at TEXT NOT NULL);`);
+const authenticateEtmi = etmiAuth(db);
 
 const token = () => randomBytes(32).toString('base64url');
 const digest = (value) => createHash('sha256').update(value).digest('base64url');
@@ -46,12 +49,13 @@ function redirect(res, location, cookies = []) {
   res.writeHead(303, { Location: location, 'Set-Cookie': cookies, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
   res.end();
 }
-async function body(req) {
+async function body(req, maxBytes = 20_000_000) {
+  if (Number(req.headers['content-length']) > maxBytes) fail(413, 'Request too large');
   let bytes = 0;
   const chunks = [];
   for await (const chunk of req) {
     bytes += chunk.length;
-    if (bytes > 20_000_000) fail(413, 'Request too large');
+    if (bytes > maxBytes) fail(413, 'Request too large');
     chunks.push(chunk);
   }
   try {
@@ -59,6 +63,13 @@ async function body(req) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error();
     return input;
   } catch { fail(400, 'Invalid JSON'); }
+}
+
+function startSession(person, previousToken) {
+  const id = token();
+  db.prepare('DELETE FROM sessions WHERE expires <= ? OR id = ?').run(Date.now(), digest(previousToken || ''));
+  db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(digest(id), JSON.stringify(person), Date.now() + 604800000);
+  return cookie('tsa_session', id, 604800);
 }
 function text(value, max) {
   if (typeof value !== 'string' || value.length > max) fail(400, 'Invalid text field');
@@ -105,28 +116,45 @@ async function handle(req, res) {
   if (method === 'GET' && path === '/login') {
     const state = token();
     const verifier = token();
-    const back = ['admin', 'apply', 'status'].includes(url.searchParams.get('next')) ? url.searchParams.get('next') : 'apply';
+    const requested = url.searchParams.get('next');
+    const back = ['admin', 'apply', 'status', 'profile'].includes(requested) ? requested : 'apply';
+    db.prepare('DELETE FROM oauth_attempts WHERE expires <= ? OR id = ?').run(Date.now(), digest(cookies.tsa_oauth || ''));
+    db.prepare('INSERT INTO oauth_attempts VALUES (?, ?, ?, ?)').run(digest(state), verifier, back, Date.now() + 600000);
     const params = new URLSearchParams({ client_id: clientId, response_type: 'code', redirect_uri: callback, scope: 'identify', state,
       code_challenge: digest(verifier), code_challenge_method: 'S256' });
-    return redirect(res, `https://discord.com/oauth2/authorize?${params}`, [cookie('tsa_oauth', `${state}.${verifier}.${back}`, 600)]);
+    return redirect(res, `https://discord.com/oauth2/authorize?${params}`, [cookie('tsa_oauth', state, 600)]);
   }
   if (method === 'GET' && path === '/callback') {
-    const [state, verifier, back] = (cookies.tsa_oauth || '').split('.');
+    const state = url.searchParams.get('state');
+    const attempt = state && state === cookies.tsa_oauth
+      ? db.prepare('DELETE FROM oauth_attempts WHERE id = ? AND expires > ? RETURNING verifier, destination').get(digest(state), Date.now())
+      : null;
+    const clear = cookie('tsa_oauth', '', 0);
+    if (!attempt) return redirect(res, '/#/status?oauth=expired', [clear]);
+    const { verifier, destination } = attempt;
     const code = url.searchParams.get('code');
-    if (!state || !verifier || !['admin', 'apply', 'status'].includes(back) || state !== url.searchParams.get('state') || !code) fail(400, 'Discord sign-in was cancelled or expired');
-    const exchange = await fetch('https://discord.com/api/oauth2/token', { method: 'POST', signal: AbortSignal.timeout(10000), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, grant_type: 'authorization_code', redirect_uri: callback, code, code_verifier: verifier }) });
-    if (!exchange.ok) fail(502, 'Discord could not verify the sign-in');
-    const { access_token: accessToken } = await exchange.json();
-    const identity = await fetch('https://discord.com/api/v10/users/@me', { signal: AbortSignal.timeout(10000), headers: { Authorization: `Bearer ${accessToken}` } });
-    if (!identity.ok) fail(502, 'Discord identity unavailable');
-    const profile = await identity.json();
-    if (!discordId(profile.id)) fail(502, 'Discord identity unavailable');
-    const id = token();
-    const person = { id: profile.id, username: profile.username, displayName: profile.global_name || profile.username, avatar: profile.avatar ? `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.png` : '' };
+    const back = `/#/${destination}`;
+    if (url.searchParams.get('error') === 'access_denied') return redirect(res, `${back}?oauth=cancelled`, [clear]);
+    if (!code || (url.searchParams.has('iss') && url.searchParams.get('iss') !== 'https://discord.com')) return redirect(res, `${back}?oauth=failed`, [clear]);
+    let profile;
+    try {
+      const exchange = await fetch('https://discord.com/api/v10/oauth2/token', { method: 'POST', signal: AbortSignal.timeout(10000), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, grant_type: 'authorization_code', redirect_uri: callback, code, code_verifier: verifier }) });
+      if (!exchange.ok) throw new Error('Discord token exchange failed');
+      const { access_token: accessToken } = await exchange.json();
+      if (!accessToken) throw new Error('Discord token unavailable');
+      const identity = await fetch('https://discord.com/api/v10/users/@me', { signal: AbortSignal.timeout(10000), headers: { Authorization: `Bearer ${accessToken}` } });
+      if (!identity.ok) throw new Error('Discord identity unavailable');
+      profile = await identity.json();
+      if (!discordId(profile.id) || typeof profile.username !== 'string') throw new Error('Invalid Discord identity');
+    } catch { return redirect(res, `${back}?oauth=failed`, [clear]); }
+    const person = { id: profile.id, username: profile.username, displayName: profile.global_name || profile.username, avatar: profile.avatar ? `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.png` : '', provider: 'discord' };
     db.prepare('INSERT INTO identities VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET username = excluded.username').run(person.id, person.username);
-    db.prepare('DELETE FROM sessions WHERE expires <= ? OR id = ?').run(Date.now(), digest(cookies.tsa_session || ''));
-    db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(digest(id), JSON.stringify(person), Date.now() + 604800000);
-    return redirect(res, `/#/${back}`, [cookie('tsa_session', id, 604800), cookie('tsa_oauth', '', 0)]);
+    return redirect(res, back, [startSession(person, cookies.tsa_session), clear]);
+  }
+  if (method === 'POST' && (path === '/etmi/register' || path === '/etmi/login')) {
+    const person = await authenticateEtmi(await body(req, 4096), { register: path === '/etmi/register', address: req.socket.remoteAddress });
+    res.setHeader('Set-Cookie', startSession(person, cookies.tsa_session));
+    return json(res, null, path === '/etmi/register' ? 201 : 200);
   }
   if (method === 'GET' && path === '/session') return json(res, { user, application: user ? readApp(user.id) : null });
   if (method === 'GET' && path === '/roster') {
@@ -137,7 +165,7 @@ async function handle(req, res) {
     });
     return json(res, [...rows.map(({ data }) => publishedRosterEntry(JSON.parse(data))).filter(Boolean), ...loreMembers.map((member) => ({ ...member, kind: 'lore' }))]);
   }
-  if (!user) fail(401, 'Sign in with Discord');
+  if (!user) fail(401, 'Sign in to TSA');
   if (method === 'POST' && path === '/logout') {
     db.prepare('DELETE FROM sessions WHERE id = ?').run(digest(cookies.tsa_session));
     res.setHeader('Set-Cookie', cookie('tsa_session', '', 0));
@@ -273,6 +301,6 @@ async function handle(req, res) {
 
 createServer((req, res) => handle(req, res).catch((error) => {
   if (!error.status) console.error(error);
-  if (!res.headersSent) json(res, { error: error.status ? error.message : 'Server error' }, error.status || 500);
+  if (!res.headersSent) json(res, { error: error.status ? error.message : 'Server error', code: error.status ? error.code : undefined }, error.status || 500);
   else res.end();
 })).listen(Number(process.env.TSA_API_PORT || 8787), '127.0.0.1');

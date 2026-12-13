@@ -16,7 +16,7 @@
 import { sessionStore } from '../state/session.js';
 import { demoUser } from '../data/demo-personnel.js';
 import { applicationStore } from '../state/application.js';
-import { live, request } from './live.js';
+import { live, request, restoreLiveSession } from './live.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -25,6 +25,12 @@ export async function login() {
   const user = { ...demoUser, verifiedAt: new Date().toISOString(), simulated: true };
   sessionStore.set(user);
   return user;
+}
+
+export async function loginEtmi(mode, username, password) {
+  await request(mode === 'register' ? '/etmi/register' : '/etmi/login', 'POST', { username, password });
+  await restoreLiveSession();
+  if (!sessionStore.get()) throw new Error('ET:MI session unavailable');
 }
 
 export async function logout() {

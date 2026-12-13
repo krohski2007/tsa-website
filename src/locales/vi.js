@@ -7,7 +7,8 @@ import { G } from './glossary.js';
 
 export default {
   roster: { addTo: 'Thêm thành viên vào {team}', add: 'Thêm vào đội', candidate: 'Hồ sơ đã duyệt', choose: 'Chọn đặc vụ', loading: 'Đang tải hồ sơ…', empty: 'Chưa có hồ sơ đã duyệt để thêm.', publishedHint: 'Tên lore và mật danh sẽ hiện công khai trong đội này. Nếu đặc vụ đang ở đội khác, thao tác này sẽ chuyển họ sang đây.', added: 'Đã thêm thành viên vào {team}.', invalid: 'Chỉ có thể thêm hồ sơ đã duyệt vào đội đang mở.', sampleStructure: 'Cơ cấu tổ chức dùng dữ liệu mẫu. Thành viên bổ sung do TSA công bố.',
-    memberType: 'Loại thành viên', createLore: 'Tạo nhân vật lore (OG)', loreRole: 'Nhân vật lore', loreName: 'Tên nhân vật', loreImage: 'Ảnh nhân vật', invalidLore: 'Nhập tên và chọn ảnh cho nhân vật lore.' },
+    memberType: 'Loại thành viên', createLore: 'Tạo nhân vật lore (OG)', loreRole: 'Nhân vật lore', loreName: 'Tên nhân vật', loreImage: 'Ảnh nhân vật', invalidLore: 'Nhập tên và chọn ảnh cho nhân vật lore.',
+    search: 'Tìm theo số hoặc tên Team', agents: 'Đặc vụ', noAgents: 'Đội này chưa có đặc vụ.', noTeams: 'Không tìm thấy Team phù hợp.' },
   adminFlow: { submit: 'Gửi hồ sơ TSA', sent: 'TSA đã nhận hồ sơ', submitted: 'Đã gửi TSA', waiting: 'Hồ sơ đang chờ TSA xem xét.', lorePolicy: 'TSA có thể điều chỉnh nhân vật để phù hợp với lore khi duyệt hồ sơ.', official: 'Bản lore chính thức' },
   meta: { description: `${G.tsaFull} — gìn giữ sự liên tục của thời gian. Cổng thông tin ${G.tsa}, ${G.universe}.` },
   site: { documentTitle: `${G.tsa} — ${G.tsaFull}`, slogan: 'Vì sự ổn định xuyên suốt thời gian.' },
@@ -159,6 +160,13 @@ export default {
   },
 
   login: {
+    accountTitle: 'Đăng nhập TSA',
+    etmi: {
+      title: 'Tài khoản ET:MI', cta: 'Đăng nhập bằng ET:MI', or: 'hoặc', login: 'Đăng nhập ET:MI', register: 'Tạo tài khoản ET:MI', username: 'Tên tài khoản', password: 'Mật khẩu',
+      rules: 'Tên từ 3–24 ký tự, gồm chữ không dấu, số hoặc . _ -. Mật khẩu ít nhất 15 ký tự.',
+      errors: { username: 'Tên tài khoản không hợp lệ.', password: 'Mật khẩu không hợp lệ. Khi tạo tài khoản, dùng ít nhất 15 ký tự.', credentials: 'Tên tài khoản hoặc mật khẩu chưa đúng.', register: 'Không thể tạo tài khoản với tên này. Hãy thử tên khác.', rateLimit: 'Có quá nhiều lượt thử. Vui lòng đợi rồi thử lại.', generic: 'Chưa thể đăng nhập vào TSA. Vui lòng thử lại.' },
+    },
+    oauth: { cancelled: 'Đã hủy đăng nhập Discord.', failed: 'Đăng nhập Discord chưa thành công. Vui lòng thử lại.', expired: 'Phiên đăng nhập Discord đã hết hạn. Vui lòng thử lại.' },
     eyebrow: 'Xác minh danh tính', title: 'Đăng nhập bằng Discord',
     leadApply: 'Để tạo nhân vật, trước hết hãy xác nhận danh tính. Bước này không gửi gì đi và không tạo hồ sơ.',
     leadLogin: 'Đăng nhập để xem hồ sơ hoặc hồ sơ nhân sự của bạn.',

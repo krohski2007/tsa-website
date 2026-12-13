@@ -21,7 +21,7 @@ function lockedView(root, access) {
   const app = getApplication();
   render(root, html`${pageHead({ num: '08', eyebrow: t('profile.lockedEyebrow'), title: t(`profile.locked.${access.reason}.title`), lead: t(`profile.locked.${access.reason}.body`),
     side: html`<div class="plock">${app ? statusStamp(app.status) : ''}${access.reason === 'login'
-      ? html`<button class="btn" type="button" data-l>${icons.discord}<span>${t('nav.loginDiscord')}</span></button>`
+      ? html`<button class="btn" type="button" data-l>${live ? '' : icons.discord}<span>${t(live ? 'login.accountTitle' : 'nav.loginDiscord')}</span></button>`
       : access.reason === 'pending' ? html`<a class="btn" href="#/status">${t('cta.status')} ${icons.arrow}</a>` : html`<a class="btn" href="#/apply">${t('cta.create')} ${icons.arrow}</a>`}</div>` })}
     <div class="section"></div>`);
 }
@@ -33,7 +33,7 @@ export default async function profilePage(root, { setTitle }) {
   const access = profileAccess();
   if (access.locked) {
     lockedView(root, access);
-    add(delegate(root, 'click', '[data-l]', () => openLogin({ reason: 'login' })));
+    add(delegate(root, 'click', '[data-l]', () => openLogin({ reason: 'login', next: 'profile' })));
     return () => add.run();
   }
   const user = getUser();
