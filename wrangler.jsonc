@@ -1,0 +1,20 @@
+// Cloudflare Workers: the TSA site + API on one origin. See README "Host on Cloudflare".
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tsa-website",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "tsa", "database_id": "REPLACE_D1_ID" }
+  ],
+  "kv_namespaces": [
+    { "binding": "BLOBS", "id": "REPLACE_KV_ID" }
+  ],
+  "observability": { "enabled": true }
+}

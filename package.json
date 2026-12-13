@@ -9,7 +9,11 @@
     "dev:api": "node --env-file-if-exists=.env server/api.js",
     "build": "vite build",
     "preview": "vite preview",
-    "gen-image": "node --env-file-if-exists=.env scripts/gen-image.mjs"
+    "gen-image": "node --env-file-if-exists=.env scripts/gen-image.mjs",
+    "build:cf": "vite build --mode cloudflare",
+    "deploy": "vite build --mode cloudflare && wrangler deploy",
+    "db:init": "wrangler d1 execute tsa --remote --file=server/schema.sql",
+    "dev:cf": "vite build --mode cloudflare && wrangler dev"
   },
   "dependencies": {
     "gsap": "^3.15.1",
@@ -19,6 +23,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
-    "vite": "^5.4.11"
+    "vite": "^5.4.11",
+    "wrangler": "^4.173.1"
   }
 }
