@@ -16,6 +16,7 @@ import { getDivision, getTeamByNumber, teamLabel } from '../data/organization.js
 import { initials } from '../utils/format.js';
 import { DEFAULT_SKIN } from '../three/model-viewer.js';
 import { live, syncLiveApplication } from '../services/live.js';
+import { still } from '../effects/motion.js';
 
 function lockedView(root, access) {
   const app = getApplication();
@@ -79,9 +80,16 @@ export default async function profilePage(root, { setTitle }) {
   add(mountShell(root));
   // badge tilts toward the pointer (transform only)
   const badge = root.querySelector('[data-badge]');
-  const tilt = (e) => { const r = badge.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; badge.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 8}deg)`; badge.style.setProperty('--sx', `${x * 100}%`); };
-  const untilt = () => { badge.style.transform = ''; };
-  if (matchMedia('(hover: hover)').matches) { badge.addEventListener('pointermove', tilt); badge.addEventListener('pointerleave', untilt); add(() => { badge.removeEventListener('pointermove', tilt); badge.removeEventListener('pointerleave', untilt); }); }
+  // measured once per hover, written at most once a frame, the sheen moved directly (no inherited variable)
+  const sheen = badge.querySelector('.badge__sheen');
+  let rect = null, px = 0, py = 0, raf = 0;
+  const paint = () => { raf = 0; const x = (px - rect.left) / rect.width - 0.5, y = (py - rect.top) / rect.height - 0.5;
+    badge.style.transform = `perspective(900px) rotateY(${(x * 10).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg)`;
+    if (sheen) sheen.style.transform = `translateX(${(x * 100).toFixed(1)}%)`; };
+  const enter = () => { rect = badge.getBoundingClientRect(); };
+  const tilt = (e) => { if (still()) return; rect ||= badge.getBoundingClientRect(); px = e.clientX; py = e.clientY; raf ||= requestAnimationFrame(paint); };
+  const untilt = () => { cancelAnimationFrame(raf); raf = 0; rect = null; badge.style.transform = ''; if (sheen) sheen.style.transform = ''; };
+  if (matchMedia('(hover: hover)').matches) { badge.addEventListener('pointerenter', enter); badge.addEventListener('pointermove', tilt); badge.addEventListener('pointerleave', untilt); add(() => { untilt(); badge.removeEventListener('pointerenter', enter); badge.removeEventListener('pointermove', tilt); badge.removeEventListener('pointerleave', untilt); }); }
 
   // pixel face from the skin when there is no avatar
   const slot = root.querySelector('[data-portrait]');

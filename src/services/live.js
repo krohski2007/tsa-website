@@ -8,8 +8,11 @@ export async function request(path, method = 'GET', data) {
     method, credentials: 'same-origin', signal: AbortSignal.timeout(20000),
     ...(data === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }),
   });
-  const result = await response.json();
-  if (!response.ok) throw Object.assign(new Error(result?.error || `HTTP ${response.status}`), { code: result?.code });
+  // an API that is down (or a proxy error page) may answer with no JSON at all
+  const body = await response.text();
+  let result = null;
+  try { result = body ? JSON.parse(body) : null; } catch { /* not JSON */ }
+  if (!response.ok) throw Object.assign(new Error(result?.error || `HTTP ${response.status}`), { code: result?.code, status: response.status });
   return result;
 }
 
@@ -31,7 +34,7 @@ export async function restoreLiveSession() {
   } catch (error) {
     sessionStore.set(null);
     applicationStore.set(null);
-    console.error(error);
+    console.warn('TSA API unavailable:', error.message);
   }
 }
 

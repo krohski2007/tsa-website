@@ -183,7 +183,8 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
   if (!hasWebGL()) return { dispose() {} };
   const lite = document.documentElement.classList.contains('perf-lite');
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(pixelRatio(lite ? 1.25 : 2));
+  let dpr = pixelRatio(lite ? 1.25 : 2);
+  renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // the shaders write raw token values
   renderer.domElement.className = 'core__canvas';
   renderer.domElement.setAttribute('aria-hidden', 'true');
@@ -240,8 +241,8 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
   new THREE.TextureLoader().load(picture, (t) => { textures.push(t); tileU.uMap.value = t; castle.visible = true; draw(); });
 
   // cinematic pass, dark theme only
-  let w = 0, h = 0, composer = null;
-  const cinema = () => !lite && !isDay();
+  let w = 0, h = 0, composer = null, bloomOff = false;
+  const cinema = () => !lite && !bloomOff && !isDay();
   const draw = () => {
     if (!cinema()) { renderer.render(scene, camera); return; }
     if (!composer) {
@@ -287,6 +288,19 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
   const resize = () => { w = el.clientWidth; h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); composer?.setSize(w, h, false); camera.aspect = w / h; frame(); draw(); };
   const ro = new ResizeObserver(resize); ro.observe(el);
 
+  // adaptive quality: if frames keep running late, render fewer pixels; at the floor, drop the bloom
+  let slow = 0, seen = 0;
+  const budget = (t, dt) => {
+    if (t - t0 < 2.5) return; // the opening frames compile shaders and load the picture
+    seen++; if (dt > 0.028) slow++;
+    if (seen < 45) return;
+    if (slow > seen * 0.6) {
+      if (dpr > 1.01) { dpr = Math.max(1, dpr - 0.35); renderer.setPixelRatio(dpr); resize(); }
+      else if (cinema()) { bloomOff = true; paint(); }
+    }
+    slow = 0; seen = 0;
+  };
+
   let px = 0, py = 0, lx = 0, ly = 0, loop = null, t0 = -1;
   const onMove = (e) => { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; };
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -308,16 +322,20 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
       camera.position.x = lx * 2.2; camera.position.y = base * 0.33 - ly * 1.2; camera.lookAt(0, -0.15, 0);
       pose(t, intro);
       draw();
+      budget(t, dt);
     }, { fps: 50 });
   };
   if (fine) addEventListener('pointermove', onMove, { passive: true });
   start();
   const offTheme = onTheme(() => { paint(); draw(); });
   const offPrefs = prefsStore.subscribe(() => start());
+  // the page can switch to perf-lite after a slow-frame probe: settle into the still frame at once
+  const perfWatch = new MutationObserver(() => { if (loop && document.documentElement.classList.contains('perf-lite')) start(); });
+  perfWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   return {
     dispose() {
-      loop?.dispose(); ro.disconnect(); offTheme(); offPrefs();
+      loop?.dispose(); ro.disconnect(); offTheme(); offPrefs(); perfWatch.disconnect();
       removeEventListener('pointermove', onMove);
       scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
       textures.forEach((t) => t.dispose());
