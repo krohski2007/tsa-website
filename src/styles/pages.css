@@ -21,7 +21,7 @@
 .frame::before { content: ''; position: absolute; left: -1px; top: -1px; width: 44px; height: 4px; background: var(--accent); pointer-events: none; }
 
 /* ---- console layout ---- */
-.cx { --pad: clamp(28px, 4vw, 72px); position: relative; display: grid; grid-template-columns: 210px minmax(0, 1fr); width: min(var(--max), 100% - 2 * var(--margin)); margin-inline: auto; padding-top: var(--topbar-h); }
+.cx { --pad: clamp(28px, 4vw, 72px); position: relative; display: grid; grid-template-columns: 210px minmax(0, 1fr); width: min(var(--max), 100% - 2 * var(--margin)); margin-inline: auto; padding: var(--topbar-h) 0 var(--s5); } /* bottom room: the sticky rail stops short of the footer, its band never meets the footer's */
 .cx__rail { position: sticky; top: calc(var(--topbar-h) + 16px); height: calc(100svh - var(--topbar-h) - 32px); margin-top: 16px; display: flex; flex-direction: column; gap: 20px; padding: 24px 20px 28px; background: var(--panel); color: var(--panel-ink);
   clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%); }
 .cx__rail::after { content: ''; position: absolute; inset: auto 0 0; height: 10px; background: var(--hazard); }
@@ -32,7 +32,7 @@
 .cx__toc button span { font: 700 11px/1 var(--mono); }
 .cx__toc button:hover { color: var(--panel-ink); }
 .cx__toc button.is-on { background: var(--accent); color: var(--on-accent); }
-.cx__main { min-width: 0; padding: 0 0 var(--s6) var(--pad); }
+.cx__main { min-width: 0; padding: 0 0 calc(var(--s6) - var(--s5)) var(--pad); }
 
 .cxh { position: relative; padding: clamp(48px, 9vh, 104px) 0 var(--s4); }
 .cxh__path { display: flex; align-items: center; gap: 12px; font: 700 12px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }

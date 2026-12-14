@@ -44,18 +44,30 @@ export function mountShell(root) {
     root.querySelector(`#sec-${b.dataset.toc}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   };
   root.addEventListener('click', onClick);
-  let io;
-  if (secs.length) {
-    const seen = new Map();
-    io = new IntersectionObserver((es) => {
-      es.forEach((e) => seen.set(e.target.dataset.sec, e.isIntersecting));
-      const on = secs.find((s) => seen.get(s.dataset.sec))?.dataset.sec;
-      if (on) btns.forEach((b) => b.classList.toggle('is-on', b.dataset.toc === on));
-    }, { rootMargin: '-35% 0px -55% 0px' });
-    secs.forEach((s) => io.observe(s));
-  }
+  // the current section is the last one whose top has passed 40% of the screen; at the very bottom of
+  // the page it is the last section, however short (the footer would otherwise keep it from counting)
+  let frame = 0;
+  let current = '';
+  const spy = () => {
+    frame = 0;
+    if (!secs.length) return;
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+    const mark = innerHeight * 0.4;
+    const on = atEnd ? secs[secs.length - 1] : secs.filter((s) => s.getBoundingClientRect().top <= mark).pop() || secs[0];
+    if (on.dataset.sec === current) return;
+    current = on.dataset.sec;
+    btns.forEach((b) => b.classList.toggle('is-on', b.dataset.toc === current));
+  };
+  const onScroll = () => { if (!frame) frame = requestAnimationFrame(spy); };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
   requestAnimationFrame(() => root.querySelector('[data-cxh]')?.classList.add('is-in'));
-  return () => { root.removeEventListener('click', onClick); io?.disconnect(); };
+  return () => {
+    root.removeEventListener('click', onClick);
+    removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll);
+    cancelAnimationFrame(frame);
+  };
 }
 
 /** Compact header for pages outside the console (profile lock etc.). Same look as the console head. */
