@@ -23,6 +23,9 @@ const milestoneStates = ['done', 'live', 'next'];
 const ONLINE_MS = 75_000;
 const GUEST_KEEP_MS = 600_000; // guests' presence rows are pruned after 10 minutes; accounts keep theirs for "last seen"
 const BOARD_MAX = 24;
+const PINS_MAX = 30;
+/** The public handle of an account on the network board: stable, but not its Discord or ET:MI id. */
+const publicRef = (id) => digest(`person:${id}`).slice(0, 16);
 const APP_MAX_CHARS = 1_900_000; // one application row; D1 rows stop at 2 MB
 
 function fail(status, message) { throw Object.assign(new Error(message), { status }); }
@@ -171,21 +174,58 @@ export function createApi({ db, blobs, config }) {
       { person: JSON.parse(row.person), section: row.section, lastSeen: new Date(row.seen).toISOString(), online: now - row.seen < ONLINE_MS }]));
   }
   /** Who is on the site right now, for the public board: accounts by name (unless they hide), everyone else as a count. */
-  async function onlineBoard(me) {
-    const since = Date.now() - ONLINE_MS;
-    const rows = await db.all('SELECT id, person, section, seen FROM presence WHERE seen > ?', since);
+  /**
+   * Who is on the site right now, for the public board: accounts by name (unless they hide), everyone
+   * else as a count. `pins` are public refs the caller pinned: they come back too, online or not
+   * (a hidden account reads as offline, with no last-seen time).
+   */
+  async function onlineBoard(me, pins = []) {
+    const now = Date.now();
+    const rows = await db.all("SELECT id, person, section, seen FROM presence WHERE seen > ? OR id NOT LIKE 'g:%'", now - ONLINE_MS);
     const admins = new Set((await db.all('SELECT id FROM admins')).map((row) => row.id));
+    const roleOf = (id) => (id === owner ? 'owner' : admins.has(id) ? 'admin' : 'member');
+    const wanted = new Set(pins);
     const people = [];
+    const pinned = [];
     let guests = 0;
     for (const row of rows) {
+      const online = now - row.seen < ONLINE_MS;
       const person = JSON.parse(row.person);
-      if (person.guest || person.hidden) { guests += 1; continue; }
-      people.push({ name: person.displayName || person.username || '', avatar: person.avatar || '', section: row.section,
-        role: row.id === owner ? 'owner' : admins.has(row.id) ? 'admin' : 'member', me: row.id === me });
+      if (person.guest) { if (online) guests += 1; continue; }
+      const ref = publicRef(row.id);
+      const entry = { ref, name: person.displayName || person.username || '', avatar: person.avatar || '', role: roleOf(row.id), me: row.id === me };
+      const shown = !person.hidden || row.id === me;
+      if (wanted.has(ref)) pinned.push(shown ? { ...entry, online, section: online ? row.section : '', seen: new Date(row.seen).toISOString() } : { ...entry, online: false, section: '', seen: null });
+      if (!online) continue;
+      if (person.hidden) { guests += 1; continue; }
+      people.push({ ...entry, online: true, section: row.section });
     }
     const rank = { owner: 0, admin: 1, member: 2 };
-    people.sort((a, b) => rank[a.role] - rank[b.role] || a.name.localeCompare(b.name));
-    return { total: people.length + guests, guests, people: people.slice(0, BOARD_MAX), more: Math.max(0, people.length - BOARD_MAX) };
+    const order = (a, b) => rank[a.role] - rank[b.role] || a.name.localeCompare(b.name);
+    people.sort(order);
+    pinned.sort((a, b) => b.online - a.online || order(a, b));
+    return { total: people.length + guests, guests, people: people.slice(0, BOARD_MAX), more: Math.max(0, people.length - BOARD_MAX),
+      pinned, self: me ? publicRef(me) : null };
+  }
+  /** An account's public profile on the network: who they are, whether they are on, and their agent if one is on a team. */
+  async function publicProfile(ref, me) {
+    if (!/^[\w-]{16}$/.test(ref)) fail(404, 'Not found');
+    const row = (await db.all("SELECT id, person, section, seen FROM presence WHERE id NOT LIKE 'g:%'")).find((r) => publicRef(r.id) === ref);
+    if (!row) fail(404, 'Not found');
+    const person = JSON.parse(row.person);
+    if (person.hidden && row.id !== me) fail(404, 'Not found');
+    const online = Date.now() - row.seen < ONLINE_MS;
+    const known = await db.first('SELECT firstSeen FROM people WHERE id = ?', row.id);
+    const app = await readApp(row.id);
+    const entry = publishedRosterEntry(app);
+    const teamRole = entry ? (await db.first('SELECT role FROM roster_roles WHERE id = ?', entry.id))?.role || 'agent' : null;
+    const admin = await db.first('SELECT id FROM admins WHERE id = ?', row.id);
+    return {
+      ref, name: person.displayName || person.username || '', avatar: person.avatar || '',
+      role: row.id === owner ? 'owner' : admin ? 'admin' : 'member', me: row.id === me,
+      online, section: online ? row.section : '', seen: new Date(row.seen).toISOString(), firstSeen: known?.firstSeen || null,
+      agent: entry ? { name: entry.name, callsign: entry.callsign, portrait: entry.avatar, teamNumber: entry.teamNumber, teamRole } : null,
+    };
   }
   async function adminRoster() {
     const ids = [owner, ...(await db.all('SELECT id FROM admins ORDER BY id')).map((row) => row.id)];
@@ -287,16 +327,18 @@ export function createApi({ db, blobs, config }) {
     if (method === 'POST' && path === '/presence') {
       // Everyone with the site open says so about every 45 s and gets the board back. Guests are a hash of
       // address and browser, never stored raw; an account can ask to be counted as a guest instead.
-      const input = await body(request, 1024);
+      const input = await body(request, 2048);
       const section = typeof input.section === 'string' && /^[a-z-]{0,24}$/.test(input.section) ? input.section : '';
+      const pins = Array.isArray(input.pins) ? input.pins.filter((ref) => typeof ref === 'string' && /^[\w-]{16}$/.test(ref)).slice(0, PINS_MAX) : [];
       const now = Date.now();
       const id = user ? user.id : `g:${digest(`${address}|${request.headers.get('user-agent') || ''}`).slice(0, 22)}`;
       const person = user ? { username: user.username, displayName: user.displayName, avatar: user.avatar || '', hidden: input.hidden === true } : { guest: true };
       await db.run('INSERT INTO presence VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET person = excluded.person, section = excluded.section, seen = excluded.seen',
         id, JSON.stringify(person), section, now);
       if (Math.random() < 0.05) await db.run("DELETE FROM presence WHERE id LIKE 'g:%' AND seen < ?", now - GUEST_KEEP_MS);
-      return json(await onlineBoard(user?.id));
+      return json(await onlineBoard(user?.id, pins));
     }
+    if (method === 'GET' && path.startsWith('/people/')) return json(await publicProfile(decodeURIComponent(path.split('/')[2] || ''), user?.id));
     if (method === 'GET' && path === '/progress') return json({ milestones: await readMilestones() });
     if (method === 'GET' && path === '/notices') return json(await readNotices(false));
     if (!user) fail(401, 'Sign in to TSA');

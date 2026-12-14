@@ -19,6 +19,7 @@ import { toast } from './components/modal.js';
 import { loadProgress } from './services/hub.js';
 import { setPresenceSection, refreshPresence } from './services/presence.js';
 import { initNoticeBar } from './components/notice-bar.js';
+import { initNetDock } from './components/net-dock.js';
 import { sessionStore } from './state/session.js';
 
 document.documentElement.classList.toggle('fx-off', !effectsOn());
@@ -45,6 +46,7 @@ Promise.all([restoreLiveSession(), loadProgress()]).then(() => {
     toast(t(`login.oauth.${signInError}`));
   }
   initNoticeBar();
+  initNetDock();
   // everyone with the site open shows on the home page's network board (and admins in the hub)
   sessionStore.subscribe(refreshPresence);
   startRouter({ onRoute: (id) => {

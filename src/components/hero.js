@@ -16,7 +16,6 @@ import { asset } from '../utils/asset.js';
 import { ctaButton } from './navigation.js';
 import { atmo, barcode, bits, pixels, brackets, ghost, leader, termlog, typeLog, scramble } from '../gfx/index.js';
 import { site } from '../data/content.js';
-import { netBoardSlot } from './net-board.js';
 import { divisions, divisionStats } from '../data/organization.js';
 import { follower, pauseOffscreen, still, OUT } from '../effects/motion.js';
 
@@ -73,8 +72,6 @@ export function heroSection(alt) {
         <div class="obj__body core" data-core></div>
         ${brackets()}
       </figure>
-
-      ${netBoardSlot()}
 
       <p class="poster__wide" aria-hidden="true"><span>${t('site.slogan')}</span><i></i><b>&gt;&gt;</b></p>
     </div>
