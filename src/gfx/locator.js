@@ -2,7 +2,7 @@ import { raw } from '../utils/dom.js';
 import { topo, topoSvg } from './topo.js';
 import { seed } from './seed.js';
 
-const MAP = { w: 360, h: 220, cell: 6, levels: 10, every: 5, scale: 1.2 };
+const MAP = { w: 360, h: 220, cell: 7, levels: 10, every: 5, scale: 1.2 };
 
 /**
  * Locator inset for an inner-page header: a small contour map of "where this page sits", a gold

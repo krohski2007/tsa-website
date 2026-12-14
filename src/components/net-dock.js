@@ -233,12 +233,16 @@ export function initNetDock() {
     </article>`;
   }
 
-  /** Redraws the panel body; keeps keyboard focus and scroll where they were. */
+  /** Redraws the panel body; keeps keyboard focus and scroll where they were. While the panel is
+   *  closed nothing is drawn: the body is marked stale and drawn once when it opens. */
+  let stale = false;
   function body(enter) {
     const el = $('[data-body]');
     if (!el) return;
+    if (!open && !enter) { stale = true; return; }
+    stale = false;
     const key = document.activeElement?.closest?.('.netdock') ? document.activeElement.dataset.key : null;
-    const scroll = el.scrollTop;
+    const scroll = enter ? 0 : el.scrollTop;
     render(el, view === 'list' ? listView() : profileView());
     if (enter) {
       el.scrollTop = 0;
@@ -250,7 +254,7 @@ export function initNetDock() {
 
   function updated() {
     const el = $('[data-updated]');
-    if (!el || !snap) return;
+    if (!el || !snap || !open) return;
     const s = Math.round((Date.now() - snap.at) / 1000);
     el.textContent = snap.demo ? t('net.demo') : s < 10 ? t('net.justNow') : t('net.ago', { n: s });
   }
@@ -264,6 +268,7 @@ export function initNetDock() {
     $('[data-toggle]').setAttribute('aria-expanded', String(open));
     dock.classList.toggle('is-open', open);
     if (open) {
+      if (stale) body(); else updated();
       panel.hidden = false;
       panel.getBoundingClientRect(); // start from the closed pose
       panel.classList.add('is-open');

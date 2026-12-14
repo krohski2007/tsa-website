@@ -39,3 +39,6 @@
 :is(.dstrip, .footer, .enlist, .cx__rail, .netpanel, .mplayer, .notice-card, .rboard__head, .otree__hq) {
   background-image: var(--topo-panel); background-size: cover; background-position: 50% 50%; background-repeat: no-repeat;
 }
+
+/* the menu shows the page map (topo-field.js fieldMarkup), so opening it never redraws one */
+.mpanel__bg > .topo-svg { position: absolute; inset: 0; }
