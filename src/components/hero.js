@@ -78,16 +78,55 @@ export function heroSection(alt) {
 
     <div class="dstrip">
       <div class="container dstrip__in">
-        <ul class="dstrip__list" aria-label="${t('p8.hero.realms')}">${divisions.map(unit)}</ul>
+        <div class="dstrip__deck">
+          <div class="dstrip__rail" aria-hidden="true"><i class="dstrip__cursor"></i></div>
+          <ul class="dstrip__list" aria-label="${t('p8.hero.realms')}">${divisions.map(unit)}</ul>
+        </div>
         <span class="dstrip__code" aria-hidden="true">■□//TSA-00 &lt;&lt; [*VIGILIA] <i>▼</i></span>
       </div>
     </div>
   </section>`;
 }
 
+/**
+ * The Division strip's index rail: a gold cursor steps from one Division to the next every few seconds
+ * and lights the one it rests on; pointing at or focusing a Division sends the cursor there instead.
+ * With motion off the cursor stays put (it still follows the pointer, without the slide).
+ */
+const INDEX_MS = 3200;
+function indexStrip(deck) {
+  const items = [...deck.querySelectorAll('.dstrip__item')];
+  if (!items.length) return () => {};
+  let at = 0; let held = false; let seen = true;
+  const cols = () => parseInt(getComputedStyle(deck).getPropertyValue('--cols'), 10) || items.length;
+  const go = (i) => {
+    at = i;
+    deck.style.setProperty('--at', String(i % cols()));
+    items.forEach((n, k) => n.classList.toggle('is-lit', k === i));
+  };
+  const step = () => { if (!held && seen && !document.hidden && !still()) go((at + 1) % items.length); };
+  const hold = (e) => { const li = e.target.closest?.('.dstrip__item'); if (li) { held = true; go(items.indexOf(li)); } };
+  const release = () => { held = false; };
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
+  io.observe(deck);
+  deck.addEventListener('pointerover', hold);
+  deck.addEventListener('focusin', hold);
+  deck.addEventListener('pointerleave', release);
+  deck.addEventListener('focusout', release);
+  go(0);
+  const timer = setInterval(step, INDEX_MS);
+  return () => {
+    clearInterval(timer); io.disconnect();
+    deck.removeEventListener('pointerover', hold); deck.removeEventListener('focusin', hold);
+    deck.removeEventListener('pointerleave', release); deck.removeEventListener('focusout', release);
+  };
+}
+
 export function mountHero(root) {
   const hero = root.querySelector('.hero');
   if (!hero) return () => {};
+  const deck = hero.querySelector('.dstrip__deck');
+  const stopIndex = deck ? indexStrip(deck) : () => {};
 
   const hud = hero.querySelector('.obj__hud');
   const off = pauseOffscreen([hero]);
@@ -109,6 +148,7 @@ export function mountHero(root) {
     q('.obj__body').forEach((n) => n.animate([{ opacity: 0, transform: 'translateX(40px) scale(0.98)' }, { opacity: 1, transform: 'none' }], { ...o, duration: 700, delay: 160 }));
     q('.gfx-lead__line, .id__bar, .poster__wide i').forEach((n, i) => n.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 520, easing: SNAP, fill: 'backwards', delay: 380 + i * 90 }));
     q('.poster__stamp > *, .poster__id > *, .gfx-lead__label, .obj__x, .gfx-br').forEach((n, i) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'steps(3)', fill: 'backwards', delay: 260 + i * 45 }));
+    q('.dstrip__rail').forEach((n) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, fill: 'backwards', delay: 480 }));
     q('.dstrip__item').forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { ...o, duration: 380, delay: 520 + i * 70 }));
     const stopLog = typeLog(hero.querySelector('.gfx-log'), { delay: 700 });
     tm = setTimeout(() => { const stops = [...hero.querySelectorAll('[data-scramble]')].map((n) => scramble(n)); stopScramble = () => { stops.forEach((f) => f()); stopLog(); }; }, 420);
@@ -121,5 +161,5 @@ export function mountHero(root) {
     map = createCitadel(stage, { picture: asset('assets/v8/castle-night.webp'), still });
     stage.classList.add('is-ready');
   }).catch(() => {});
-  return () => { gone = true; map?.dispose(); clearTimeout(tm); stopScramble?.(); off(); f.stop(); removeEventListener('pointermove', onMove); };
+  return () => { gone = true; stopIndex(); map?.dispose(); clearTimeout(tm); stopScramble?.(); off(); f.stop(); removeEventListener('pointermove', onMove); };
 }
