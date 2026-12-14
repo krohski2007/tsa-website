@@ -2,7 +2,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; background: var(--bg); scrollbar-gutter: stable; }
-body { min-height: 100svh; background: var(--bg); color: var(--ink); font: 400 var(--fs-body)/1.6 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { min-height: 100svh; background: transparent; color: var(--ink); font: 400 var(--fs-body)/1.6 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 #app { overflow-x: clip; }
 img, svg, canvas, video { display: block; max-width: 100%; }
 button, input, textarea, select { font: inherit; color: inherit; }

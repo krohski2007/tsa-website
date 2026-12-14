@@ -234,7 +234,7 @@ export function closeMenu(restore = true) {
     closing = null;
     menuEl.classList.remove('is-open');
     document.body.classList.remove('menu-open');
-    if (!document.querySelector('.modal')) document.body.classList.remove('is-locked');
+    if (!document.querySelector('.modal:not(.is-closing)')) document.body.classList.remove('is-locked');
   };
   if (still()) done();
   else {

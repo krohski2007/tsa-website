@@ -3,6 +3,8 @@ import { effectsOn } from '../state/prefs.js';
 
 export const still = () => !effectsOn();
 export const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
+/** Popup curve (same as --ease-pop): fast in, a short overshoot, then still. */
+export const POP = 'cubic-bezier(0.05, 0.9, 0.1, 1.05)';
 
 /** Smoothed follower: call set(x, y) any time; step(x, y) runs per frame and stops once settled. */
 export function follower(step, { speed = 5 } = {}) {
@@ -18,6 +20,7 @@ export function follower(step, { speed = 5 } = {}) {
   };
   return {
     set(nx, ny) { tx = nx; ty = ny; if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } },
+    jump(nx, ny) { cancelAnimationFrame(raf); raf = 0; x = tx = nx; y = ty = ny; step(x, y); },
     stop() { cancelAnimationFrame(raf); raf = 0; },
   };
 }

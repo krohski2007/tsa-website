@@ -1,6 +1,9 @@
 import { icons } from './icons.js';
 import { html } from '../utils/dom.js';
 import { t } from '../i18n/index.js';
+import { still } from '../effects/motion.js';
+
+const DROP_MS = 170; // matches --t-drop: the exit runs, then the node goes
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -34,11 +37,16 @@ export function openModal({ label, body, onClose }) {
   document.getElementById('overlay-root').appendChild(wrap);
   document.body.classList.add('is-locked');
   const untrap = trapFocus(wrap);
+  let closed = false;
   const close = () => {
+    if (closed) return;
+    closed = true;
     untrap();
     document.removeEventListener('keydown', onEsc);
-    wrap.remove();
-    if (!document.querySelector('.modal, .menu.is-open')) document.body.classList.remove('is-locked');
+    // the card drops back while the backdrop fades; it no longer counts as open from this moment
+    wrap.classList.add('is-closing');
+    if (still()) wrap.remove(); else setTimeout(() => wrap.remove(), DROP_MS);
+    if (!document.querySelector('.modal:not(.is-closing), .menu.is-open')) document.body.classList.remove('is-locked');
     opener?.focus?.();
     onClose?.();
   };
@@ -56,5 +64,8 @@ export function toast(message, ms = 3200) {
   t.setAttribute('role', 'status');
   t.textContent = message;
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), ms);
+  setTimeout(() => {
+    t.classList.add('is-leaving');
+    setTimeout(() => t.remove(), still() ? 0 : DROP_MS);
+  }, ms);
 }

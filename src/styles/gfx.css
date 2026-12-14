@@ -8,8 +8,8 @@
 @keyframes atmo-floor { to { transform: translateY(80px); } }
 .atmo__dots { position: absolute; right: 0; top: 0; width: 46%; height: 70%; background: radial-gradient(circle, var(--ink-3) 1px, transparent 1.5px) 0 0 / 18px 18px; opacity: 0.4; mask-image: linear-gradient(225deg, #000, transparent 70%); }
 .atmo__fog { position: absolute; inset: 0; background: radial-gradient(40% 50% at 66% 46%, color-mix(in srgb, var(--fog) 90%, transparent), transparent 70%), radial-gradient(50% 40% at 10% 100%, color-mix(in srgb, var(--fog) 70%, transparent), transparent); }
-.gfx-contour { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--hud); stroke-width: 1; opacity: 0.32; mask-image: radial-gradient(70% 70% at 70% 40%, #000, transparent); }
-.gfx-contour path { vector-effect: non-scaling-stroke; }
+.gfx-contour { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--hud); stroke-width: 1; opacity: 0.4; mask-image: radial-gradient(70% 70% at 70% 40%, #000, transparent); }
+.gfx-contour path { vector-effect: non-scaling-stroke; } .gfx-contour .topo-svg__minor { stroke: var(--hud); opacity: 0.55; } .gfx-contour .topo-svg__major { stroke: var(--hud); }
 
 /* data stamps */
 .gfx-bar { display: block; width: 150px; height: 30px; }

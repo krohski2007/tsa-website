@@ -16,7 +16,7 @@
 .brand-trigger__word { font: 800 32px/1 var(--display); letter-spacing: 0.02em; }
 .brand-trigger__hint { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; background: var(--ink); color: var(--bg); font: 800 13px/1 var(--display); letter-spacing: 0.18em; text-transform: uppercase; }
 .brand-trigger:hover .brand-trigger__hint { background: var(--accent); color: var(--on-accent); }
-.user-menu { position: absolute; right: max(var(--margin), calc((100vw - var(--max)) / 2)); top: calc(var(--topbar-h) - 4px); z-index: 70; min-width: 260px; padding: 8px; border: 2px solid var(--ink); background: var(--surface); box-shadow: var(--shadow); animation: rise 200ms var(--ease-out); }
+.user-menu { position: absolute; right: max(var(--margin), calc((100vw - var(--max)) / 2)); top: calc(var(--topbar-h) - 4px); z-index: 70; min-width: 260px; padding: 8px; border: 2px solid var(--ink); background: var(--surface); box-shadow: var(--shadow); transform-origin: 100% 0; animation: pop var(--t-pop) var(--ease-pop), fade 180ms ease-out; }
 .user-menu .label { display: block; padding: 8px 12px 4px; color: var(--ink-3); }
 .user-menu a, .user-menu button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 12px; font-size: 15px; font-weight: 500; text-align: left; }
 .user-menu a:hover, .user-menu button:hover { background: var(--ink); color: var(--bg); }
@@ -44,11 +44,6 @@
 .footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: var(--s3); font: 700 11px/1.6 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
 @media (max-width: 760px) { .footer__top { grid-template-columns: 1fr 1fr; } .footer__crest { grid-column: 1 / -1; } }
 
-/* route wipe (components/page-transition.js) */
-.curtain { position: fixed; inset: 0; z-index: 85; pointer-events: none; visibility: hidden; background: var(--panel); transform: translate3d(-101%, 0, 0); }
-.curtain.is-on { visibility: visible; will-change: transform; }
-.curtain__edge { position: absolute; top: 0; bottom: 0; right: -18px; width: 18px; background: var(--hazard); }
-.curtain__code { position: absolute; left: var(--margin); bottom: var(--s4); font: 800 clamp(48px, 9vw, 140px)/0.85 var(--display); letter-spacing: 0.02em; color: var(--accent); }
 /* press feedback (effects/burst.js): corner brackets close in; primary actions add a gold square */
 .fx-spr { position: fixed; left: 0; top: 0; z-index: 140; width: 160px; height: 160px; margin: -80px 0 0 -80px; pointer-events: none; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2; }
 .fx-spr > * { transform-box: view-box; transform-origin: 0 0; opacity: 0; } /* the viewBox is centred on 0,0 */

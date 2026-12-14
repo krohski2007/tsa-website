@@ -8,7 +8,7 @@ import { html, render, delegate, prefersReducedMotion } from '../utils/dom.js';
 import { t, L, fmtDate, onLangChange } from '../i18n/index.js';
 import { icons } from './icons.js';
 import { activeNotices } from '../services/hub.js';
-import { still, OUT } from '../effects/motion.js';
+import { still, POP } from '../effects/motion.js';
 
 const SEEN = 'tsa.notices.closed';
 const closed = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN)) || []); } catch { return new Set(); } };
@@ -33,7 +33,7 @@ function draw(animate) {
     <p class="notice-card__text" role="status">${L(notice.text)}</p>
     <p class="notice-card__by">${notice.author ? `— ${notice.author} · ` : ''}${fmtDate(notice.at)}</p>`);
   const calm = still() || prefersReducedMotion() || document.documentElement.classList.contains('perf-lite');
-  if (animate && !calm) box.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: OUT });
+  if (animate && !calm) { box.animate([{ transform: 'translateY(16px) scale(0.92)' }, { transform: 'none' }], { duration: 480, easing: POP }); box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); }
 }
 
 /** Reloads the active notices, e.g. after an admin posts or hides one. */

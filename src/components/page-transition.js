@@ -1,41 +1,31 @@
 /**
- * Route wipe: a dossier shutter (field-dark slab with a hazard edge) slides in from the left,
- * the page swaps while it covers the viewport, then it leaves to the right. transform only.
+ * Route change as a workspace switch (v10): the page you leave slides a little to the left and
+ * fades out fast; the new one slides in from the right on the pop curve (a short overshoot, then
+ * still). Transform and opacity only, on the page element itself; nothing covers the screen.
+ * With motion off it is an instant swap.
  */
-import { still } from '../effects/motion.js';
+import { still, POP } from '../effects/motion.js';
 import { pulse } from './rgb-effect.js';
 
-let el = null, covering = null, anim = null;
-const SNAP = 'cubic-bezier(0.7, 0, 0.2, 1)';
-const frame = () => new Promise((r) => { const t = setTimeout(r, 80); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); r(); })); });
-
-function build() {
-  el = document.createElement('div');
-  el.className = 'curtain';
-  el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = '<i class="curtain__edge"></i><span class="curtain__code">TSA // TRANSIT</span>';
-  document.body.append(el);
-}
+const IN = 'cubic-bezier(0.4, 0, 1, 1)';
+let leaving = null;
 
 export function cover() {
   if (still()) return Promise.resolve();
-  if (covering) return covering; // a second click while closing joins the same wipe
-  if (!el) build();
-  anim?.cancel();
-  el.classList.add('is-on');
-  anim = el.animate([{ transform: 'translate3d(-101%, 0, 0)' }, { transform: 'translate3d(0, 0, 0)' }], { duration: 320, easing: SNAP, fill: 'forwards' });
-  covering = anim.finished.catch(() => {});
-  return covering;
+  if (leaving) return leaving; // a second click while leaving joins the same switch
+  const page = document.querySelector('#main > .page');
+  if (!page) return Promise.resolve();
+  page.style.pointerEvents = 'none';
+  const out = page.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate3d(-56px, 0, 0)' }], { duration: 190, easing: IN, fill: 'forwards' });
+  leaving = out.finished.catch(() => {});
+  return leaving;
 }
 
-export async function reveal(root) {
+export function reveal(root) {
   const title = root.querySelector('[data-rgb-title]');
-  if (!covering) { pulse(title); return; }
-  await frame(); // let the new page paint underneath first
-  covering = null;
-  const out = el.animate([{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(101%, 0, 0)' }], { duration: 420, easing: SNAP, fill: 'forwards' });
-  anim?.cancel();
-  anim = out;
-  setTimeout(() => pulse(title), 120);
-  out.finished.then(() => { if (anim === out) { out.cancel(); anim = null; el.classList.remove('is-on'); } }).catch(() => {});
+  if (!leaving) { pulse(title); return; }
+  leaving = null;
+  root.animate([{ transform: 'translate3d(72px, 0, 0)' }, { transform: 'none' }], { duration: 620, easing: POP });
+  root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+  setTimeout(() => pulse(title), 140);
 }

@@ -13,6 +13,11 @@
   --void: #010307; /* the sealed headquarters: darker than the page */
   --panel: #0f1a2e; --panel-2: #172540; --panel-ink: #eaf0fa; --panel-ink-2: #9dabc5; --panel-line: rgba(180, 200, 235, 0.16);
   --panel-ok: #7fd4b0; /* "online" green on the always-dark panels */
+  /* topographic map (components/topo-field.js): page field, the lit lines under the pointer lens, and the panels' own map */
+  --topo-line: rgba(150, 182, 240, 0.075); --topo-major: rgba(150, 182, 240, 0.17);
+  --topo-lit: rgba(178, 205, 255, 0.5); --topo-lit-major: rgba(226, 189, 90, 0.85);
+  --panel-topo: rgba(180, 200, 235, 0.075); --panel-topo-major: rgba(180, 200, 235, 0.16);
+  --topo-panel: none; /* filled in by topo-field.js */
   /* the one accent: gold. --accent-ink is the gold that may sit as text on this field */
   --accent: #e2bd5a; --accent-ink: #e2bd5a; --on-accent: #0a111e;
   --ok: #7fd4b0; --warn: #f0c46a; --danger: #ff8a9a; --gold: var(--accent);
@@ -39,6 +44,8 @@
   --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: 120px;
   --max: 1320px; --margin: 56px; --gutter: 24px; --topbar-h: 72px; --radius: 0px; --cut: 18px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1); --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
+  /* popups (v10): in on a fast curve with a short overshoot, out quicker than in, toward where they came from */
+  --ease-pop: cubic-bezier(0.05, 0.9, 0.1, 1.05); --ease-drop: cubic-bezier(0.4, 0, 1, 1); --t-pop: 460ms; --t-drop: 160ms;
   --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
 }
 .day {
@@ -47,6 +54,8 @@
   --ink: #0b1424; --ink-2: #33415a; --ink-3: #536079;
   --line: rgba(11, 20, 36, 0.13); --line-2: rgba(11, 20, 36, 0.3);
   --hud: rgba(47, 95, 208, 0.45); --tint: #2f5fd0; --fog: #d5e0f0;
+  --topo-line: rgba(47, 95, 208, 0.1); --topo-major: rgba(47, 95, 208, 0.2);
+  --topo-lit: rgba(47, 95, 208, 0.55); --topo-lit-major: rgba(154, 118, 26, 0.9);
   --void: #060b15;
   --panel: #0c1628; --panel-2: #15233f; --panel-ink: #eaf0fa; --panel-ink-2: #9dabc5; --panel-line: rgba(180, 200, 235, 0.16);
   --accent: #c9a23a; --accent-ink: #7a5c12; --on-accent: #0b1424;

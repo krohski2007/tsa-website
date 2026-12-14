@@ -1,0 +1,41 @@
+/* v10 topographic layer (components/topo-field.js, gfx/topo.js). Loaded after pages.css so the
+   panel map can join backgrounds that are written with the `background` shorthand. */
+
+/* the field: fixed behind every page; the page body is transparent so it shows between surfaces */
+.topo { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 900ms var(--ease-out); contain: strict; }
+.topo.is-ready { opacity: 1; }
+.topo__map { position: absolute; left: 0; top: 0; width: 100vw; height: 135vh; }
+@supports (animation-timeline: scroll()) {
+  /* the map drifts a third of a screen over the whole page: depth without a scroll handler */
+  .topo__map { animation: topo-drift linear both; animation-timeline: scroll(root); }
+}
+@keyframes topo-drift { to { transform: translate3d(0, -35vh, 0); } }
+
+.topo-svg { display: block; width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.topo-svg path { vector-effect: non-scaling-stroke; }
+.topo-svg__minor { stroke: var(--topo-line); }
+.topo-svg__major { stroke: var(--topo-major); stroke-width: 1.3; }
+.topo-svg__peak { display: none; }
+
+/* the lens: a round window that follows a fine pointer and shows the same map, lit */
+.topo__lens { position: absolute; left: 0; top: 0; width: 460px; height: 460px; overflow: hidden; border-radius: 50%; opacity: 0;
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent); mask-image: radial-gradient(closest-side, #000 30%, transparent);
+  transition: opacity 360ms var(--ease-out); will-change: transform; }
+.topo.is-lit .topo__lens { opacity: 1; }
+.topo__lens-in { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; will-change: transform; }
+.topo__map--lit .topo-svg__minor { stroke: var(--topo-lit); }
+.topo__map--lit .topo-svg__major { stroke: var(--topo-lit-major); stroke-width: 1.5; }
+.topo__map--lit .topo-svg__peak { display: inline; }
+.topo__map--lit .topo-svg__peak path { stroke: var(--topo-lit-major); stroke-width: 1.5; }
+.topo__map--lit .topo-svg__peak text { fill: var(--ink-2); stroke: none; font: 700 12px/1 var(--mono); letter-spacing: 0.08em; }
+
+.fx-off .topo__lens, .perf-lite .topo__lens { display: none; }
+.perf-lite .topo__map { animation: none; }
+@media (prefers-reduced-motion: reduce) { .topo__lens { display: none; } .topo__map { animation: none; } }
+@media (hover: none), (pointer: coarse) { .topo__lens { display: none; } }
+@media print { .topo { display: none; } }
+
+/* the always-dark panels carry a quieter map of their own (drawn once, colours from tokens.css) */
+:is(.dstrip, .footer, .enlist, .cx__rail, .netpanel, .mplayer, .notice-card, .rboard__head, .otree__hq) {
+  background-image: var(--topo-panel); background-size: cover; background-position: 50% 50%; background-repeat: no-repeat;
+}

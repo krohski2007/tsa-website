@@ -36,7 +36,7 @@ function unit(d, i) {
 
 export function heroSection(alt) {
   return html`<section class="hero" aria-labelledby="hero-title">
-    ${atmo('tsa-hero', { lines: 18 })}
+    ${atmo('tsa-hero', { lines: 0 })}
     ${ghost('ETERNAL', { cls: 'hero__ghost' })}
 
     <div class="container poster">

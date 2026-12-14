@@ -17,7 +17,7 @@ Frontend prototype of the TSA (Temporal Security Agency) portal. Vanilla JS + Vi
 - `src/effects/` — motion and visual effects
 - `src/data/` — content; real org data goes in `src/data/org/official.js`
 - `src/locales/vi.js`, `en.js` — all UI text (i18n). Never hard-code strings in pages.
-- CSS order: tokens → base → ui → shell → menu → home → pages. Colors only in `styles/tokens.css`.
+- CSS order: tokens → base → ui → gfx → shell → menu → home → pages → topo → loading. Colors only in `styles/tokens.css`.
 
 ## Rules
 - Animate only `transform` and `opacity`. Respect `perf-lite` and the "Hiệu ứng" (effects) toggle: every new effect must turn off with it and with `prefers-reduced-motion`.

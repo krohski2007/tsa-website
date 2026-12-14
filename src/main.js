@@ -20,11 +20,13 @@ import { loadProgress } from './services/hub.js';
 import { setPresenceSection, refreshPresence } from './services/presence.js';
 import { initNoticeBar } from './components/notice-bar.js';
 import { initNetDock } from './components/net-dock.js';
+import { initTopoField } from './components/topo-field.js';
 import { sessionStore } from './state/session.js';
 
 document.documentElement.classList.toggle('fx-off', !effectsOn());
 document.documentElement.classList.add('js');
 
+initTopoField();
 const nav = initNavigation();
 initBackgroundMusic();
 initFooter();

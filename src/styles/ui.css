@@ -60,9 +60,9 @@
 /* ---------- the player: a dossier slab under the button, in the site's HUD language ---------- */
 .mplayer { --mp-ease: var(--ease-out); position: fixed; top: var(--top, 72px); right: var(--right, 16px); z-index: 140; width: min(340px, calc(100vw - 16px)); max-height: calc(100dvh - var(--top, 72px) - 12px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
   padding: 18px 18px 14px; background: var(--panel); color: var(--panel-ink); box-shadow: var(--shadow);
-  opacity: 0; transform: translateY(-8px) scale(0.97); transform-origin: top right;
-  transition: opacity 150ms ease, transform 150ms ease; }
-.mplayer.is-open { opacity: 1; transform: none; transition: opacity 220ms var(--mp-ease), transform 320ms var(--mp-ease); }
+  opacity: 0; transform: translateY(-6px) scale(0.88); transform-origin: top right;
+  transition: opacity 140ms ease-in, transform var(--t-drop) var(--ease-drop); }
+.mplayer.is-open { opacity: 1; transform: none; transition: opacity 200ms ease-out, transform var(--t-pop) var(--ease-pop); }
 .mplayer[hidden] { display: none; }
 .mplayer .gfx-brs { inset: 6px; opacity: 0.5; }
 .mplayer .gfx-br { border-color: var(--panel-ink-2); } .mplayer .gfx-br::after { background: var(--accent); }
@@ -213,8 +213,11 @@ html.fx-off .music-btn__bar, html.perf-lite .music-btn__bar { transition: none; 
 
 /* dialogs */
 .modal { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; padding: 20px; }
-.modal__backdrop { position: absolute; inset: 0; background: color-mix(in srgb, var(--deep) 78%, transparent); animation: fade 200ms ease-out; }
-.modal__card { position: relative; width: min(480px, 100%); max-height: calc(100svh - 40px); overflow: auto; padding: 40px 36px 36px; background: var(--surface); border-top: 10px solid transparent; border-image: var(--hazard) 10; box-shadow: var(--shadow); animation: rise 280ms var(--ease-out); }
+.modal__backdrop { position: absolute; inset: 0; background: color-mix(in srgb, var(--deep) 78%, transparent); animation: fade 220ms ease-out; }
+.modal.is-closing { pointer-events: none; }
+.modal.is-closing .modal__backdrop { animation: fade-out var(--t-drop) ease-in forwards; }
+.modal.is-closing .modal__card { animation: drop var(--t-drop) var(--ease-drop) forwards; }
+.modal__card { position: relative; width: min(480px, 100%); max-height: calc(100svh - 40px); overflow: auto; padding: 40px 36px 36px; background: var(--surface); border-top: 10px solid transparent; border-image: var(--hazard) 10; box-shadow: var(--shadow); animation: pop var(--t-pop) var(--ease-pop), fade 200ms ease-out; }
 .modal__close { position: absolute; right: 8px; top: 8px; }
 .modal__content { display: grid; gap: 16px; } .motif { display: flex; align-items: center; gap: 12px; color: var(--ink-2); }
 .modal__title { font-size: 40px; } .modal__body { color: var(--ink-2); } .modal__actions { display: grid; gap: 14px; margin-top: 6px; }
@@ -229,7 +232,8 @@ html.fx-off .music-btn__bar, html.perf-lite .music-btn__bar { transition: none; 
 .etmi-login__form .field { gap: 4px; }
 .etmi-login__error { color: var(--danger); }
 .etmi-login__error:empty { display: none; }
-.toast { position: fixed; left: 50%; bottom: 28px; z-index: 160; translate: -50% 0; padding: 12px 18px; border-left: 6px solid var(--accent); background: var(--ink); color: var(--bg); font-size: var(--fs-small); animation: rise 260ms var(--ease-out); }
+.toast { position: fixed; left: 50%; bottom: 28px; z-index: 160; translate: -50% 0; padding: 12px 18px; border-left: 6px solid var(--accent); background: var(--ink); color: var(--bg); font-size: var(--fs-small); transform-origin: 50% 100%; animation: pop-up var(--t-pop) var(--ease-pop), fade 200ms ease-out; }
+.toast.is-leaving { animation: drop var(--t-drop) var(--ease-drop) forwards; }
 
 /* demo switcher (prototype only) */
 .demo { position: fixed; right: 16px; bottom: 16px; z-index: 140; width: min(340px, calc(100vw - 32px)); border: 2px solid var(--ink); background: var(--surface); box-shadow: var(--shadow); }
@@ -239,6 +243,11 @@ html.fx-off .music-btn__bar, html.perf-lite .music-btn__bar { transition: none; 
 .demo__grid button[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 @keyframes fade { from { opacity: 0; } } @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+/* popup set (v10): pop and pop-up carry only the scale, so a separate short fade can run beside them */
+@keyframes pop { from { transform: scale(0.86); } }
+@keyframes pop-up { from { transform: translateY(18px) scale(0.9); } }
+@keyframes drop { to { opacity: 0; transform: scale(0.94); } }
+@keyframes fade-out { to { opacity: 0; } }
 
 /* ---------- site notice: a system card in the lower left, under modals and toasts ---------- */
 .notice-card { position: fixed; left: 16px; bottom: 16px; z-index: 130; width: min(380px, calc(100vw - 32px)); padding: 14px 16px 16px 20px; background: var(--panel); color: var(--panel-ink); border-left: 4px solid var(--accent); box-shadow: var(--shadow); }
@@ -294,8 +303,8 @@ html.perf-lite .identity__role::after { animation: none; opacity: 0; }
 
 .netpanel { position: relative; display: flex; flex-direction: column; width: min(var(--nd-w), calc(100vw - 2 * var(--nd-right))); max-height: min(600px, calc(100dvh - var(--topbar-h) - var(--nd-bottom) - 90px));
   padding-top: 5px; background: var(--panel); color: var(--panel-ink); box-shadow: var(--shadow), 0 0 0 1px var(--panel-line);
-  opacity: 0; transform: translateY(12px) scale(0.97); transform-origin: 100% 100%; transition: opacity 160ms ease, transform 160ms ease; }
-.netpanel.is-open { opacity: 1; transform: none; transition: opacity 220ms var(--ease-out), transform 340ms var(--ease-out); }
+  opacity: 0; transform: translateY(10px) scale(0.88); transform-origin: 100% 100%; transition: opacity 140ms ease-in, transform var(--t-drop) var(--ease-drop); }
+.netpanel.is-open { opacity: 1; transform: none; transition: opacity 200ms ease-out, transform var(--t-pop) var(--ease-pop); }
 .netpanel[hidden] { display: none; }
 .netpanel__band { position: absolute; inset: 0 0 auto; height: 5px; background: var(--hazard); }
 .netpanel > .gfx-brs { inset: 6px; opacity: 0.45; }
