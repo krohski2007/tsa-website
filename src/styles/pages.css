@@ -24,7 +24,7 @@
 .cx { --pad: clamp(28px, 4vw, 72px); position: relative; display: grid; grid-template-columns: 210px minmax(0, 1fr); width: min(var(--max), 100% - 2 * var(--margin)); margin-inline: auto; padding-top: var(--topbar-h); }
 .cx__rail { position: sticky; top: calc(var(--topbar-h) + 16px); height: calc(100svh - var(--topbar-h) - 32px); margin-top: 16px; display: flex; flex-direction: column; gap: 20px; padding: 24px 20px 28px; background: var(--panel); color: var(--panel-ink);
   clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%); }
-.cx__rail::after { content: ''; position: absolute; inset: auto 0 0; height: 10px; background: var(--hazard); }
+.cx__rail::after { content: ''; position: absolute; inset: auto 0 0 -10px; height: 10px; background: var(--hazard); animation: hz-march 1.1s linear infinite; }
 .cx__num { font: 800 96px/0.8 var(--display); letter-spacing: -0.03em; color: var(--accent); }
 .cx__vt { writing-mode: vertical-rl; rotate: 180deg; font: 800 15px/1 var(--display); letter-spacing: 0.3em; text-transform: uppercase; color: var(--panel-ink-2); }
 .cx__toc { margin-top: auto; } .cx__toc .label { margin-bottom: 10px; color: var(--panel-ink-2); }
@@ -59,8 +59,8 @@
 .cxs__n { align-self: flex-start; padding: 3px 8px; background: var(--ink); color: var(--bg); font: 700 12px/1.3 var(--mono); letter-spacing: 0.1em; } .cxs__h i { display: none; }
 
 /* pages outside the console (profile lock, apply, status) share the head look */
-.cxh--solo, .page-head { position: relative; padding: calc(var(--topbar-h) + clamp(40px, 8vh, 96px)) 0 var(--s4); }
-.cxh--solo::after, .page-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: var(--hazard); }
+.cxh--solo, .page-head { position: relative; overflow-x: clip; padding: calc(var(--topbar-h) + clamp(40px, 8vh, 96px)) 0 var(--s4); }
+.cxh--solo::after, .page-head::after { content: ''; position: absolute; left: -10px; right: 0; bottom: 0; height: 10px; background: var(--hazard); animation: hz-march 1.1s linear infinite; }
 .cxh__solo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4); align-items: end; } .cxh__side { display: grid; gap: 14px; justify-items: start; }
 .page-head__inner { display: grid; gap: 20px; justify-items: start; } .page-head__inner > * { max-width: 900px; }
 .page-head .t-page { font: 800 var(--fs-page)/1 var(--display); }

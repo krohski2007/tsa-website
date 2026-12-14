@@ -45,5 +45,11 @@ h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.02; l
 .cut { clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
 .cut-bl { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
 .hazard { height: 10px; background: var(--hazard); }
+/* Hazard bands run like a conveyor: each band is 10px wider on the left and slides one stripe period
+   (7px across a 45deg stripe = 9.9px) on a loop. Hosts clip the overflow. Off when effects are off. */
+@keyframes hz-march { to { transform: translateX(9.9px); } }
+@keyframes hz-glint { 0% { transform: translateX(-100%); } 42%, 100% { transform: translateX(500%); } }
+html:is(.fx-off, .perf-lite) :is(.topbar, .footer, .dstrip, .enlist, .page-head, .cxh--solo, .cx__rail, .mpanel, .netdock__btn, .netpanel__band):is(::before, ::after) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { :is(.topbar, .footer, .dstrip, .enlist, .page-head, .cxh--solo, .cx__rail, .mpanel, .netdock__btn, .netpanel__band):is(::before, ::after) { animation: none !important; } }
 .reg { font: 700 11px/1.4 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
 .reg b { color: var(--accent-ink); font-weight: 700; }
