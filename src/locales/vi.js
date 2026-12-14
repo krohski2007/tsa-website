@@ -14,6 +14,13 @@ export default {
     all: 'Tất cả', filter: 'Lọc theo loại', latest: 'Mới nhất', more: 'Xem các bản cũ hơn', commit: 'Mã commit',
     empty: 'Chưa có dữ liệu devlog cho bản này.', note: 'Tự động cập nhật mỗi lần web được đưa lên.',
   },
+  net: {
+    code: 'TSA // MẠNG LƯỚI', title: 'Đang online', count: '{n} người đang online',
+    members: 'Đặc vụ', guests: 'Khách', at: 'đang ở {place}', you: 'Bạn',
+    nobody: 'Chưa có đặc vụ nào đăng nhập.', guestsLine: '{n} khách đang xem', more: '+ {n} đặc vụ khác',
+    hide: 'Ẩn tôi khỏi danh sách', justNow: 'Vừa cập nhật', ago: '{n} giây trước',
+    demo: 'Demo · chỉ trình duyệt này',
+  },
   music: {
     title: 'Nhạc nền TSA', button: 'Âm thanh: {title}, {state}', playing: 'đang phát', paused: 'đang dừng',
     play: 'Phát', pause: 'Tạm dừng', prev: 'Bài trước', next: 'Bài tiếp', seek: 'Vị trí trong bài',
@@ -417,7 +424,7 @@ export default {
     },
     waitingBadge: '{n} hồ sơ chờ duyệt', you: 'Bạn',
     roles: { owner: 'Chủ web', admin: 'Admin', applicant: 'Thành viên' },
-    where: { home: 'Trang chủ', world: 'Thế giới', organization: 'Cơ cấu', divisions: 'Divisions', timeline: 'Timeline', apply: 'Ứng tuyển', status: 'Trạng thái', profile: 'Hồ sơ', admin: 'Admin Hub', none: 'Không rõ' },
+    where: { home: 'Trang chủ', world: 'Thế giới', organization: 'Cơ cấu', divisions: 'Divisions', timeline: 'Timeline', apply: 'Ứng tuyển', devlog: 'Devlog', status: 'Trạng thái', profile: 'Hồ sơ', admin: 'Admin Hub', none: 'Không rõ' },
     overview: { pending: 'Hồ sơ chờ duyệt', notices: 'Thông báo đang hiện', live: 'Phần đang chiếu', none: 'Chưa có', online: 'Admin trực tuyến', count: '{n}/{total} đang online', onlineNow: 'Đang online', at: 'đang ở {where}', lastSeen: 'Hoạt động {time}', never: 'Chưa online lần nào', refreshNote: 'Tự cập nhật mỗi 30 giây.', go: 'Đi tới', accounts: 'Tài khoản', newWeek: '+{n} trong 7 ngày', recent: 'Hoạt động gần đây', all: 'Xem toàn bộ lịch sử', noActivity: 'Chưa có thao tác nào.' },
     review: {
       queue: 'Hồ sơ', waiting: 'Chờ xử lý', all: 'Tất cả hồ sơ', queueLabel: 'Hàng chờ', empty: 'Không có hồ sơ nào.', original: 'Bản nộp ban đầu', official: 'Bản lore chính thức',

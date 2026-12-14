@@ -14,7 +14,7 @@ export function ago(iso) {
   return fmt.format(0, 'second');
 }
 
-const PLACES = new Set(['home', 'world', 'organization', 'divisions', 'timeline', 'apply', 'status', 'profile', 'admin']);
+const PLACES = new Set(['home', 'world', 'organization', 'divisions', 'timeline', 'apply', 'devlog', 'status', 'profile', 'admin']);
 /** The page an admin has open, by name; an unknown route id shows as "unknown". */
 export const where = (id) => t(`hub.where.${PLACES.has(id) ? id : 'none'}`);
 

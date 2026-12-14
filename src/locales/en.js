@@ -12,6 +12,13 @@ export default {
     all: 'All', filter: 'Filter by type', latest: 'Latest', more: 'Show older updates', commit: 'Commit',
     empty: 'No devlog data for this build yet.', note: 'Updated automatically every time the site is published.',
   },
+  net: {
+    code: 'TSA // NETWORK', title: 'Online now', count: '{n} people online',
+    members: 'Agents', guests: 'Guests', at: 'on {place}', you: 'You',
+    nobody: 'No agents signed in.', guestsLine: '{n} guests browsing', more: '+ {n} more agents',
+    hide: 'Hide me from the list', justNow: 'Just updated', ago: '{n}s ago',
+    demo: 'Demo · this browser only',
+  },
   music: {
     title: 'TSA soundtrack', button: 'Sound: {title}, {state}', playing: 'playing', paused: 'paused',
     play: 'Play', pause: 'Pause', prev: 'Previous track', next: 'Next track', seek: 'Position in track',
@@ -415,7 +422,7 @@ export default {
     },
     waitingBadge: '{n} applications waiting', you: 'You',
     roles: { owner: 'Owner', admin: 'Admin', applicant: 'Member' },
-    where: { home: 'Home', world: 'World', organization: 'Organization', divisions: 'Divisions', timeline: 'Timeline', apply: 'Apply', status: 'Status', profile: 'Profile', admin: 'Admin Hub', none: 'Unknown' },
+    where: { home: 'Home', world: 'World', organization: 'Organization', divisions: 'Divisions', timeline: 'Timeline', apply: 'Apply', devlog: 'Devlog', status: 'Status', profile: 'Profile', admin: 'Admin Hub', none: 'Unknown' },
     overview: { pending: 'Applications awaiting review', notices: 'Notices showing', live: 'Part in progress', none: 'None', online: 'Admins online', count: '{n}/{total} online', onlineNow: 'Online', at: 'on {where}', lastSeen: 'Active {time}', never: 'Not seen online yet', refreshNote: 'Refreshes every 30 seconds.', go: 'Go to', accounts: 'Accounts', newWeek: '+{n} in 7 days', recent: 'Recent activity', all: 'See all activity', noActivity: 'Nothing has happened yet.' },
     review: {
       queue: 'Applications', waiting: 'Awaiting review', all: 'All applications', queueLabel: 'Queue', empty: 'No applications.', original: 'Original submission', official: 'Official lore',

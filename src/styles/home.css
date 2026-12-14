@@ -448,3 +448,86 @@
 
 @media (max-width: 960px) { .world, .enlist__grid { grid-template-columns: minmax(0, 1fr); } .world__plate { order: -1; width: min(100%, 500px); justify-self: center; } }
 @media (max-width: 640px) { .world__facts div { grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; } .world__facts dd { grid-column: 2; } .enlist__steps { grid-template-columns: 1fr; gap: var(--s3); } .dossier { padding: 22px 22px 30px; } }
+
+/* ---- Home: network board (who is online). A dark slab on the hero, open on desktop, a bar on phones. ---- */
+/* docked to the hero's bottom right, like a chat window: grows up, never past the HQ label above it */
+.netboard { position: absolute; z-index: 3; right: 0; bottom: 64px; display: flex; flex-direction: column; width: 308px; max-height: calc(83% - 220px); padding-top: 5px;
+  background: var(--panel); color: var(--panel-ink); box-shadow: var(--shadow), 0 0 0 1px var(--panel-line); }
+.netboard::before { content: ''; position: absolute; inset: 0 0 auto; height: 5px; background: var(--hazard); }
+.netboard .gfx-brs { inset: 6px; opacity: 0.5; }
+.netboard .gfx-br { border-color: var(--panel-ink-2); } .netboard .gfx-br::after { background: var(--accent); }
+
+.netboard__bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 12px; width: 100%; padding: 12px 14px 12px 16px;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.netboard__ping { position: relative; width: 10px; height: 10px; }
+.netboard__ping i { position: absolute; inset: 0; background: var(--panel-ok); }
+.netboard__ping i + i { background: none; border: 1px solid var(--panel-ok); animation: net-ping 2.2s var(--ease-out) infinite; }
+.netboard__label { display: grid; gap: 3px; min-width: 0; }
+.netboard__code { font-size: 10px; letter-spacing: 0.16em; color: var(--panel-ink-2); white-space: nowrap; }
+.netboard__label strong { font: 700 22px/1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; }
+.netboard__faces { display: flex; transition: opacity 200ms var(--ease-out), transform 260ms var(--ease-out); }
+.netboard__faces span { display: grid; place-items: center; width: 24px; height: 24px; margin-left: -7px; overflow: hidden; border: 2px solid var(--panel);
+  background: var(--panel-2); font: 700 9px/1 var(--mono); color: var(--panel-ink-2); }
+.netboard__faces span:first-child { margin-left: 0; }
+.netboard__faces span.is-owner, .netboard__faces span.is-admin { border-color: var(--accent); }
+.netboard__faces img, .netrow__face img { width: 100%; height: 100%; object-fit: cover; }
+.netboard.is-open .netboard__faces { display: none; }
+.netboard__total b { display: inline-block; font: 700 40px/0.8 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.netboard__chev { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--panel-line); color: var(--panel-ink-2); }
+.netboard__chev svg { width: 16px; height: 16px; transition: transform 280ms var(--ease-out); }
+.netboard.is-open .netboard__chev svg { transform: rotate(180deg); }
+@media (hover: hover) { .netboard__bar:hover .netboard__chev { border-color: var(--accent); color: var(--accent); } }
+
+.netboard__body { display: flex; flex-direction: column; min-height: 0; padding: 0 16px 12px; }
+.netboard__body[hidden] { display: none; }
+.netboard__bar, .netboard__meter, .netboard__foot { flex-shrink: 0; }
+.netboard.is-open .netboard__body { animation: net-open 360ms var(--ease-out) both; }
+.netboard__meter { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: end; gap: 16px; padding: 12px 0; border-block: 1px solid var(--panel-line); }
+.netboard__meter > div:not(.netboard__signal) { display: grid; gap: 4px; }
+.netboard__meter .label { font-size: 10px; letter-spacing: 0.14em; color: var(--panel-ink-2); }
+.netboard__meter b { font-size: 18px; line-height: 1; }
+.netboard__signal { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; align-items: end; height: 28px; }
+.netboard__signal i { height: 100%; background: color-mix(in srgb, var(--accent) 45%, transparent); transform-origin: 50% 100%; transform: scaleY(0.08); transition: transform 600ms var(--ease-out); }
+.netboard__signal i.is-now { background: var(--accent); }
+
+.netboard__list { display: grid; align-content: start; flex: 0 1 auto; min-height: 72px; margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; list-style: none; }
+.netrow { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto; align-items: center; gap: 4px 10px; padding: 7px 0; border-bottom: 1px dashed var(--panel-line); }
+.netrow.is-fresh { animation: net-row 520ms var(--ease-out) both; }
+.netrow__face { position: relative; display: grid; place-items: center; width: 32px; height: 32px; background: var(--panel-2); font: 700 11px/1 var(--mono); color: var(--panel-ink-2); }
+.netrow.is-owner .netrow__face, .netrow.is-admin .netrow__face { box-shadow: 0 0 0 1px var(--accent); }
+.netrow__face img { position: absolute; inset: 0; }
+.netrow__dot { position: absolute; right: -3px; bottom: -3px; width: 9px; height: 9px; background: var(--panel-ok); border: 2px solid var(--panel); }
+.netrow__who { display: grid; gap: 2px; min-width: 0; }
+.netrow__who strong { overflow: hidden; font: 600 15px/1.2 var(--sans); white-space: nowrap; text-overflow: ellipsis; }
+.netrow__who small { overflow: hidden; font-size: 12px; color: var(--panel-ink-2); white-space: nowrap; text-overflow: ellipsis; }
+.netrow__role, .netrow__me { padding: 3px 6px; border: 1px solid var(--panel-line); font: 700 10px/1 var(--mono); font-style: normal; letter-spacing: 0.1em; text-transform: uppercase; color: var(--panel-ink-2); }
+.netrow__role { border-color: color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent); }
+.netrow.is-owner .netrow__role { background: var(--accent); color: var(--on-accent); }
+.netboard__more { padding: 8px 0 0; font-size: 11px; color: var(--panel-ink-2); }
+.netboard__empty { padding: 12px 0 4px; font-size: 13px; color: var(--panel-ink-2); }
+.netboard__guests { display: flex; flex-shrink: 0; align-items: center; gap: 10px; margin: 0; padding: 10px 0 0; font-size: 13px; color: var(--panel-ink-2); }
+.netboard__guests:empty { display: none; }
+.netboard__list.is-clipped { mask-image: linear-gradient(#000 calc(100% - 36px), transparent); }
+.netboard__list:focus-visible { box-shadow: none; outline: 1px solid var(--accent); outline-offset: 2px; }
+.netboard__guestdots { display: flex; gap: 3px; }
+.netboard__guestdots i { width: 6px; height: 6px; border: 1px solid var(--panel-ink-2); }
+
+.netboard__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; margin-top: 10px; font-size: 10px; letter-spacing: 0.06em; color: var(--panel-ink-2); }
+.netboard__switch { display: inline-flex; align-items: center; gap: 8px; padding: 2px 0; border: 0; background: none; color: var(--panel-ink-2); font: 500 12px/1 var(--sans); cursor: pointer; }
+.netboard__track { position: relative; width: 28px; height: 16px; border: 1px solid var(--panel-ink-2); }
+.netboard__track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 8px; height: 8px; background: var(--panel-ink-2); transition: transform 200ms var(--ease-out); }
+.netboard__switch[aria-checked='true'] { color: var(--panel-ink); }
+.netboard__switch[aria-checked='true'] .netboard__track { border-color: var(--accent); }
+.netboard__switch[aria-checked='true'] .netboard__track::after { background: var(--accent); transform: translateX(12px); }
+
+@keyframes net-ping { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(2.8); } }
+@keyframes net-open { from { opacity: 0; transform: translateY(8px); } }
+@keyframes net-row { from { opacity: 0; transform: translateX(12px); } }
+@media (prefers-reduced-motion: reduce) { .netboard *, .netboard::before { animation: none !important; transition: none !important; } }
+html:is(.fx-off, .perf-lite) .netboard * { animation: none !important; transition: none !important; }
+
+@media (max-width: 1100px) and (min-width: 901px) { .netboard { max-height: calc(83% - 250px); width: 288px; } .netboard__meter { display: none; } .netboard__list { border-top: 1px solid var(--panel-line); } }
+@media (max-width: 900px) {
+  .netboard { position: relative; right: auto; bottom: auto; order: 1; width: auto; max-height: none; margin: 22px 0 18px; }
+  .netboard__list { max-height: 280px; }
+}

@@ -16,9 +16,9 @@ import { effectsOn } from './state/prefs.js';
 import { initBackgroundMusic } from './components/background-music.js';
 import { live, restoreLiveSession, watchLiveReviews, watchLiveRole } from './services/live.js';
 import { toast } from './components/modal.js';
-import { loadProgress, trackPresence } from './services/hub.js';
+import { loadProgress } from './services/hub.js';
+import { setPresenceSection, refreshPresence } from './services/presence.js';
 import { initNoticeBar } from './components/notice-bar.js';
-import { canReviewApplications } from './state/admin-access.js';
 import { sessionStore } from './state/session.js';
 
 document.documentElement.classList.toggle('fx-off', !effectsOn());
@@ -45,12 +45,11 @@ Promise.all([restoreLiveSession(), loadProgress()]).then(() => {
     toast(t(`login.oauth.${signInError}`));
   }
   initNoticeBar();
-  // admins with the site open show as online in the hub
-  const presence = () => trackPresence(canReviewApplications(), document.body.dataset.route || '');
-  sessionStore.subscribe(presence);
+  // everyone with the site open shows on the home page's network board (and admins in the hub)
+  sessionStore.subscribe(refreshPresence);
   startRouter({ onRoute: (id) => {
     document.documentElement.classList.remove('is-booting');
-    presence();
+    setPresenceSection(id);
     nav.refreshBar();
     hud.route(id);
   } });

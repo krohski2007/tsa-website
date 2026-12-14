@@ -21,6 +21,8 @@ const fields = Object.fromEntries(['name', 'callsign', 'description', 'weapon', 
 const reviewStates = ['pending_review', 'info_requested', 'approved', 'not_selected'];
 const milestoneStates = ['done', 'live', 'next'];
 const ONLINE_MS = 75_000;
+const GUEST_KEEP_MS = 600_000; // guests' presence rows are pruned after 10 minutes; accounts keep theirs for "last seen"
+const BOARD_MAX = 24;
 const APP_MAX_CHARS = 1_900_000; // one application row; D1 rows stop at 2 MB
 
 function fail(status, message) { throw Object.assign(new Error(message), { status }); }
@@ -168,6 +170,23 @@ export function createApi({ db, blobs, config }) {
     return Object.fromEntries((await db.all('SELECT id, person, section, seen FROM presence')).map((row) => [row.id,
       { person: JSON.parse(row.person), section: row.section, lastSeen: new Date(row.seen).toISOString(), online: now - row.seen < ONLINE_MS }]));
   }
+  /** Who is on the site right now, for the public board: accounts by name (unless they hide), everyone else as a count. */
+  async function onlineBoard(me) {
+    const since = Date.now() - ONLINE_MS;
+    const rows = await db.all('SELECT id, person, section, seen FROM presence WHERE seen > ?', since);
+    const admins = new Set((await db.all('SELECT id FROM admins')).map((row) => row.id));
+    const people = [];
+    let guests = 0;
+    for (const row of rows) {
+      const person = JSON.parse(row.person);
+      if (person.guest || person.hidden) { guests += 1; continue; }
+      people.push({ name: person.displayName || person.username || '', avatar: person.avatar || '', section: row.section,
+        role: row.id === owner ? 'owner' : admins.has(row.id) ? 'admin' : 'member', me: row.id === me });
+    }
+    const rank = { owner: 0, admin: 1, member: 2 };
+    people.sort((a, b) => rank[a.role] - rank[b.role] || a.name.localeCompare(b.name));
+    return { total: people.length + guests, guests, people: people.slice(0, BOARD_MAX), more: Math.max(0, people.length - BOARD_MAX) };
+  }
   async function adminRoster() {
     const ids = [owner, ...(await db.all('SELECT id FROM admins ORDER BY id')).map((row) => row.id)];
     const [people, seen] = await Promise.all([directory(), presenceMap()]);
@@ -265,6 +284,19 @@ export function createApi({ db, blobs, config }) {
     if (method === 'GET' && path === '/roster') {
       return json(await rosterRows());
     }
+    if (method === 'POST' && path === '/presence') {
+      // Everyone with the site open says so about every 45 s and gets the board back. Guests are a hash of
+      // address and browser, never stored raw; an account can ask to be counted as a guest instead.
+      const input = await body(request, 1024);
+      const section = typeof input.section === 'string' && /^[a-z-]{0,24}$/.test(input.section) ? input.section : '';
+      const now = Date.now();
+      const id = user ? user.id : `g:${digest(`${address}|${request.headers.get('user-agent') || ''}`).slice(0, 22)}`;
+      const person = user ? { username: user.username, displayName: user.displayName, avatar: user.avatar || '', hidden: input.hidden === true } : { guest: true };
+      await db.run('INSERT INTO presence VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET person = excluded.person, section = excluded.section, seen = excluded.seen',
+        id, JSON.stringify(person), section, now);
+      if (Math.random() < 0.05) await db.run("DELETE FROM presence WHERE id LIKE 'g:%' AND seen < ?", now - GUEST_KEEP_MS);
+      return json(await onlineBoard(user?.id));
+    }
     if (method === 'GET' && path === '/progress') return json({ milestones: await readMilestones() });
     if (method === 'GET' && path === '/notices') return json(await readNotices(false));
     if (!user) fail(401, 'Sign in to TSA');
@@ -313,7 +345,7 @@ export function createApi({ db, blobs, config }) {
     if (user.role === 'applicant') fail(403, 'Admin access required');
 
     /* ---------- Admin Hub: presence, progress, notices ---------- */
-    const markSeen = (where) => db.run('INSERT INTO presence VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET person = excluded.person, section = excluded.section, seen = excluded.seen',
+    const markSeen = (where) => db.run('INSERT INTO presence VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET section = excluded.section, seen = excluded.seen',
       user.id, JSON.stringify({ username: user.username, displayName: user.displayName, avatar: user.avatar || '' }), where, Date.now());
     if (path === '/admin/presence' && method === 'POST') {
       const { section } = await body(request, 2048);

@@ -12,6 +12,7 @@
   /* dossier panel: the black slab that carries art and data on both themes */
   --void: #010307; /* the sealed headquarters: darker than the page */
   --panel: #0f1a2e; --panel-2: #172540; --panel-ink: #eaf0fa; --panel-ink-2: #9dabc5; --panel-line: rgba(180, 200, 235, 0.16);
+  --panel-ok: #7fd4b0; /* "online" green on the always-dark panels */
   /* the one accent: gold. --accent-ink is the gold that may sit as text on this field */
   --accent: #e2bd5a; --accent-ink: #e2bd5a; --on-accent: #0a111e;
   --ok: #7fd4b0; --warn: #f0c46a; --danger: #ff8a9a; --gold: var(--accent);

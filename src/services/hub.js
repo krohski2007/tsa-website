@@ -64,18 +64,6 @@ export const accessList = async () => (live ? request('/admin/access') : { peopl
 export const grantAdmin = (id) => request('/admin/access', 'POST', { id });
 export const revokeAdmin = (id) => request('/admin/access', 'DELETE', { id });
 
-/* ---------- presence: an admin with the site open says so every 30 s ---------- */
-let beat = 0, section = '', watching = false;
-const ping = () => { if (!document.hidden) request('/admin/presence', 'POST', { section }).catch(() => {}); };
-export function trackPresence(isAdmin, where = '') {
-  section = where;
-  if (!live) return;
-  if (!isAdmin) { clearInterval(beat); beat = 0; return; }
-  if (!beat) beat = setInterval(ping, 30_000);
-  if (!watching) { watching = true; document.addEventListener('visibilitychange', () => { if (beat && !document.hidden) ping(); }); }
-  ping();
-}
-
 /* ---------- accounts and activity ---------- */
 const NOTES = 'tsa.demo.accountNotes';
 /** Every account on TSA with its role, application and team. Demo: this browser's applicant and the sample record. */

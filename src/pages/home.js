@@ -6,6 +6,7 @@ import { t, L } from '../i18n/index.js';
 import { icons, insignia } from '../components/icons.js';
 import { ctaButton } from '../components/navigation.js';
 import { heroSection, mountHero } from '../components/hero.js';
+import { mountNetBoard } from '../components/net-board.js';
 import { eraRift, mountEraRift } from '../components/era-rift.js';
 import { dossierCard, mountDossier } from '../components/agent-dossier.js';
 import { pauseOffscreen, revealOnScroll } from '../effects/motion.js';
@@ -155,6 +156,7 @@ export default function homePage(root, { setTitle }) {
     </section>`);
 
   add(mountHero(root));
+  add(mountNetBoard(root.querySelector('[data-netboard]')));
   add(mountDossier(root));
   add(mountEraRift(root));
   add(revealOnScroll(root));
