@@ -40,6 +40,20 @@ h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.02; l
 .marker { display: flex; gap: 14px; align-items: center; padding-top: 12px; border-top: 3px solid var(--ink); margin-bottom: var(--s4); }
 .marker__num { padding: 2px 8px; background: var(--ink); color: var(--bg); font: 700 var(--fs-label)/1.4 var(--mono); letter-spacing: 0.12em; }
 .marker__title { font: 700 14px/1 var(--display); letter-spacing: 0.18em; text-transform: uppercase; }
+/* v10: section rules (home .marker, inner .cxs__h) draw out from a gold node as they scroll in.
+   Scroll-linked (view timeline), so no script and no state; without support the rule just shows. */
+:is(.marker, .cxs__h) { position: relative; border-top-color: transparent !important; }
+:is(.marker, .cxs__h)::before { content: ''; position: absolute; left: 0; right: 0; top: -3px; height: 3px; background: var(--ink); transform-origin: 0 50%; }
+:is(.marker, .cxs__h)::after { content: ''; position: absolute; left: -3px; top: -6px; width: 9px; height: 9px; background: var(--accent); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.marker, .cxs__h)::before { animation: rule-draw linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+    :is(.marker, .cxs__h)::after { animation: rule-node linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+  }
+}
+@keyframes rule-draw { from { transform: scaleX(0); } }
+@keyframes rule-node { 0% { transform: scale(0) rotate(-90deg); } 60% { transform: scale(1.5) rotate(0deg); } 100% { transform: none; } }
+.perf-lite :is(.marker, .cxs__h)::before, .perf-lite :is(.marker, .cxs__h)::after { animation: none; }
 
 /* dossier primitives: one cut corner, hazard band, register code */
 .cut { clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }

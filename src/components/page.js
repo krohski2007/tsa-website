@@ -6,6 +6,7 @@
 import { html } from '../utils/dom.js';
 import { t } from '../i18n/index.js';
 import { insignia } from './icons.js';
+import { locator } from '../gfx/locator.js';
 
 export function shell({ num = '', eyebrow, title, lead = '', sections = [], cls = '', style = '', headExtra = '', mark = '', body }) {
   return html`<div class="cx ${cls}" style="${style}">
@@ -17,7 +18,7 @@ export function shell({ num = '', eyebrow, title, lead = '', sections = [], cls 
     </aside>
     <div class="cx__main">
       <header class="cxh" data-cxh>
-        ${mark ? html`<span class="cxh__mark" aria-hidden="true">${mark}</span>` : ''}
+        ${mark ? html`<span class="cxh__mark" aria-hidden="true">${mark}</span>` : locator(`${num}-${eyebrow}`)}
         <p class="cxh__path"><span>${t('p9.path')}</span><i aria-hidden="true"></i><span>${num ? `${num} · ` : ''}${eyebrow}</span></p>
         <h1 class="cxh__title" data-rgb-title><span>${title}</span></h1>
         ${lead ? html`<p class="cxh__lead">${lead}</p>` : ''}

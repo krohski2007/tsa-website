@@ -1,7 +1,7 @@
 /* Top bar, footer, route wipe, entrances. */
 .topbar { position: fixed; inset: 0 0 auto; z-index: 60; height: var(--topbar-h); }
 /* the hazard band sits on the very top edge of every screen */
-.topbar::before { content: ''; position: absolute; inset: 0 0 auto; height: 6px; background: var(--hazard); }
+.topbar::before { content: ''; position: absolute; inset: 0 0 auto; height: 6px; background: var(--hazard), var(--bg); } /* backed, so the page does not show between the stripes */
 .topbar__inner { position: relative; height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 6px; }
 .topbar__inner::before { content: ''; position: absolute; inset: 6px calc(50% - 50vw) 0; z-index: -1; background: var(--bg); border-bottom: 2px solid var(--ink); opacity: 0; transition: opacity 200ms; }
 .topbar.is-solid .topbar__inner::before { opacity: 1; }
