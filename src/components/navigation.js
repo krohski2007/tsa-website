@@ -107,7 +107,7 @@ const GLYPH = [
   '<path d="M13 27L27 13M18 30L30 18"/>',
   '<path d="M20 12l8 15H12z"/>',
   '<path d="M20 12v8l6 4"/>',
-  '<path d="M12 20h14M21 15l5 5-5 5"/>',
+  '<path d="M13 13h14M13 18h14M13 23h9M13 28h5"/>',
   '<circle cx="20" cy="20" r="4"/><path d="M20 10v4M20 26v4M10 20h4M26 20h4"/>',
   '<rect x="14" y="14" width="12" height="12"/><path d="M14 20h12"/>',
 ];

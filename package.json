@@ -5,15 +5,16 @@
   "description": "Temporal Security Agency — official portal (ETERNAL MISSION). Frontend phase.",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/devlog.mjs && vite",
     "dev:api": "node --env-file-if-exists=.env server/api.js",
-    "build": "vite build",
+    "build": "node scripts/devlog.mjs && vite build",
     "preview": "vite preview",
     "gen-image": "node --env-file-if-exists=.env scripts/gen-image.mjs",
-    "build:cf": "vite build --mode cloudflare",
-    "deploy": "vite build --mode cloudflare && wrangler deploy",
+    "build:cf": "node scripts/devlog.mjs && vite build --mode cloudflare",
+    "deploy": "npm run build:cf && wrangler deploy",
     "db:init": "wrangler d1 execute tsa --remote --file=server/schema.sql",
-    "dev:cf": "vite build --mode cloudflare && wrangler dev"
+    "dev:cf": "npm run build:cf && wrangler dev",
+    "devlog": "node scripts/devlog.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",

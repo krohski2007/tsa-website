@@ -6,6 +6,14 @@
 import { G } from './glossary.js';
 
 export default {
+  devlog: {
+    eyebrow: 'Nhật ký phát triển', title: 'Devlog', section: 'Các bản cập nhật',
+    lead: 'Mọi đợt cập nhật, cải tiến và sửa lỗi của web TSA, theo từng ngày. Cùng nội dung với kênh thông báo trên Discord.',
+    stats: { build: 'Bản mới nhất', changes: 'Thay đổi', fixes: 'Lỗi đã sửa', patches: 'Đợt cập nhật' },
+    types: { new: 'Mới', improve: 'Cải tiến', fix: 'Sửa lỗi' },
+    all: 'Tất cả', filter: 'Lọc theo loại', latest: 'Mới nhất', more: 'Xem các bản cũ hơn', commit: 'Mã commit',
+    empty: 'Chưa có dữ liệu devlog cho bản này.', note: 'Tự động cập nhật mỗi lần web được đưa lên.',
+  },
   music: {
     title: 'Nhạc nền TSA', button: 'Âm thanh: {title}, {state}', playing: 'đang phát', paused: 'đang dừng',
     play: 'Phát', pause: 'Tạm dừng', prev: 'Bài trước', next: 'Bài tiếp', seek: 'Vị trí trong bài',
@@ -139,7 +147,7 @@ export default {
     theme: 'Đổi giao diện sáng và tối',
     index: 'Mục lục',
     teams: G.teams, teamsDesc: `Danh bạ ${G.team} toàn cục`,
-    apply: 'Ứng tuyển', applyDesc: 'Tạo hồ sơ nhân vật',
+    apply: 'Ứng tuyển', applyDesc: 'Tạo hồ sơ nhân vật', devlog: 'Devlog', devlogDesc: 'Cập nhật và sửa lỗi',
     status: 'Trạng thái hồ sơ', statusDesc: 'Theo dõi hồ sơ đã gửi',
     groupOrg: 'Tổ chức', groupArchive: 'Lưu trữ', groupAgent: 'Đặc vụ',
     youAreHere: 'Bạn đang ở đây', close: 'Đóng', escHint: 'Esc để đóng',

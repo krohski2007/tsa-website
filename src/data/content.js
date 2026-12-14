@@ -21,7 +21,7 @@ export const nav = [
   { id: 'organization', num: '03', code: 'ORDO', key: 'nav.organization', descKey: 'nav.organizationDesc', href: '#/organization' },
   { id: 'divisions', num: '04', code: 'LEGIONES', key: 'nav.divisions', descKey: 'nav.divisionsDesc', href: '#/divisions' },
   { id: 'timeline', num: '05', code: 'CHRONICA', key: 'nav.timeline', descKey: 'nav.timelineDesc', href: '#/timeline', sealed: true },
-  { id: 'apply', num: '06', code: 'VOCATIO', key: 'nav.apply', descKey: 'nav.applyDesc', href: '#/apply' },
+  { id: 'devlog', num: '06', code: 'ANNALES', key: 'nav.devlog', descKey: 'nav.devlogDesc', href: '#/devlog' },
   { id: 'status', num: '07', code: 'STATUS', key: 'nav.status', descKey: 'nav.statusDesc', href: '#/status' },
   { id: 'profile', num: '08', code: 'DOSSIER', key: 'nav.agentProfile', descKey: 'nav.agentProfileDesc', href: '#/profile', gated: true },
 ];

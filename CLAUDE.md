@@ -24,6 +24,15 @@ Frontend prototype of the TSA (Temporal Security Agency) portal. Vanilla JS + Vi
 - Theme: `html.day` = light (default), no class = dark. Test both.
 - `index.html` has an import map so the unbundled sources run under Live Server (CDN). Any new bare import (`gsap`, `lenis`, `postprocessing`) needs a matching CDN entry there, or that mode breaks.
 
+## Commits (feed the Devlog page and the Discord bot)
+Every commit that changes what players see adds one or more `Devlog:` lines to its message body, in Vietnamese, written for players (what changed for them, not how):
+```
+Devlog(new): Thêm trang Devlog ghi lại các đợt cập nhật.
+Devlog(improve): Trình phát nhạc mượt hơn.
+Devlog(fix): Sửa panel nhạc bị lệch khỏi nút.
+```
+Types: `new`, `improve`, `fix`. `Devlog: -` keeps a tooling-only commit off the log. `scripts/devlog.mjs` turns these into `public/devlog.json` (generated, gitignored) on `npm run dev` and every build; the Discord workflow posts the same lines. Commits older than this rule get their notes from `src/data/devlog-notes.js`.
+
 ## Available libraries
 - `three` — 3D
 - `gsap` (+ `gsap/ScrollTrigger`) — animation timelines, scroll-driven effects

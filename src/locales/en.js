@@ -4,6 +4,14 @@
 import { G } from './glossary.js';
 
 export default {
+  devlog: {
+    eyebrow: 'Development log', title: 'Devlog', section: 'Updates',
+    lead: 'Every update, improvement and fix to the TSA site, day by day. The same notes go to the Discord channel.',
+    stats: { build: 'Latest build', changes: 'Changes', fixes: 'Fixes', patches: 'Updates' },
+    types: { new: 'New', improve: 'Improved', fix: 'Fixed' },
+    all: 'All', filter: 'Filter by type', latest: 'Latest', more: 'Show older updates', commit: 'Commit',
+    empty: 'No devlog data for this build yet.', note: 'Updated automatically every time the site is published.',
+  },
   music: {
     title: 'TSA soundtrack', button: 'Sound: {title}, {state}', playing: 'playing', paused: 'paused',
     play: 'Play', pause: 'Pause', prev: 'Previous track', next: 'Next track', seek: 'Position in track',
@@ -137,7 +145,7 @@ export default {
     theme: 'Switch light and dark',
     index: 'Index',
     teams: G.teams, teamsDesc: `Global ${G.team} directory`,
-    apply: 'Apply', applyDesc: 'Create a character on one page',
+    apply: 'Apply', applyDesc: 'Create a character on one page', devlog: 'Devlog', devlogDesc: 'Updates and fixes',
     status: 'Application status', statusDesc: 'Follow a submitted application',
     groupOrg: 'Organisation', groupArchive: 'Archive', groupAgent: 'Agent',
     youAreHere: 'You are here', close: 'Close', escHint: 'Esc to close',

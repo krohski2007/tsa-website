@@ -36,7 +36,11 @@ jobs:
               title: ("[" + .repository.name + ":" + $branch + "] " + (.commits | length | tostring) + " commit mới"),
               url: .compare,
               color: 14859610,
-              description: ([.commits[-10:][] | "[`" + .id[0:7] + "`](" + .url + ") " + (.message | split("\n")[0])] | join("\n")),
+              description: ([.commits[-10:][] | "[`" + .id[0:7] + "`](" + .url + ") " + (
+                # the player-facing "Devlog:" lines when the commit has them (same text as the Devlog page on the site)
+                [.message | split("\n")[] | select(test("^Devlog(\\((new|improve|fix)\\))?:")) | sub("^Devlog(\\([a-z]+\\))?:\\s*"; "") | select(. != "-" and . != "skip")] as $notes
+                | if ($notes | length) > 0 then ($notes | join(" · ")) else (.message | split("\n")[0]) end
+              )] | join("\n")),
               footer: { text: "TEMPORAL SECURITY AGENCY // ETERNAL MISSION" },
               timestamp: .head_commit.timestamp
             }]
