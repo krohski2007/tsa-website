@@ -38,6 +38,11 @@ jobs:
           })
           if (messages.some(lines => lines.length < 2)) process.exit(0)
           if (!process.env.WEBHOOK) throw new Error('Missing Discord webhook')
+          const author = {
+            name: event.sender.login,
+            url: event.sender.html_url,
+            icon_url: event.sender.avatar_url
+          }
           const url = new URL(process.env.WEBHOOK)
           url.searchParams.set('wait', 'true')
           async function announce() {
@@ -46,7 +51,7 @@ jobs:
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                   username: 'TSA-builder', allowed_mentions: { parse: [] },
-                  embeds: [{ title, description: body.join('\n'), color: 14859610,
+                  embeds: [{ author, title, description: body.join('\n'), color: 14859610,
                     footer: { text: 'TEMPORAL SECURITY AGENCY // ETERNAL MISSION' } }]
                 })
               })
