@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schemas.premid.app/metadata/1.17",
+  "apiVersion": 1,
+  "author": { "name": "TSA", "id": "0" },
+  "service": "TSA — Eternal Mission",
+  "description": {
+    "en": "Explore the Temporal Security Agency in Eternal Mission. Private Closed Alpha activity."
+  },
+  "url": "tsa-website.tsa-website.workers.dev",
+  "regExp": "^https://tsa-website[.]tsa-website[.]workers[.]dev/(?:index[.]html)?(?:[?#]|$)",
+  "allowURLOverrides": false,
+  "version": "1.0.0",
+  "logo": "https://wsrv.nl/?url=krohski2007.github.io/tsa-website/assets/icons/insignia.svg&w=512&h=512&fit=contain&bg=e9eef5&output=png&filename=tsa.png",
+  "thumbnail": "https://krohski2007.github.io/tsa-website/assets/v8/sky-sm.webp",
+  "color": "#C5A13E",
+  "category": "games",
+  "tags": ["tsa", "etmi", "fantasy"]
+}
