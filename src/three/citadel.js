@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { createLoop, pixelRatio, hasWebGL } from './scene-manager.js';
 import { onTheme, isDay } from '../utils/theme.js';
 import { prefsStore } from '../state/prefs.js';
+import { createTree } from './xmas-tree.js';
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, NoiseEffect, BlendFunction } from 'postprocessing';
 
 const TAU = Math.PI * 2;
@@ -42,7 +43,7 @@ float angle01(vec2 p) { return fract(atan(p.y, p.x) / 6.2831853 + 1.0); }
 const CASTLE_V = /* glsl */`varying vec2 L; varying float vY;
 void main() { L = uv; vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const CASTLE_F = /* glsl */`
-uniform sampler2D uMap; uniform vec3 uGold; uniform vec2 uUv0, uUv1; uniform float uTime, uBuild, uScan;
+uniform sampler2D uMap; uniform vec3 uGold; uniform vec2 uUv0, uUv1; uniform float uTime, uBuild, uScan, uDim;
 varying vec2 L; varying float vY;
 ${COMMON}
 float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -74,6 +75,7 @@ void main() {
   float alpha = max(body * built, scaff + front * 0.16);
   alpha *= (0.38 + energy * 0.62) * smoothstep(0.0, 0.16, vL.y);
   alpha *= 1.0 - 0.14 * step(0.9, hash(vec3(floor(uTime * 18.0), 3.0, 3.0)));
+  alpha *= uDim;
 
   if (alpha < 0.01) discard;
   gl_FragColor = vec4(color, alpha);
@@ -177,9 +179,10 @@ void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(uColor,
 
 /**
  * @param {HTMLElement} el  the stage; gets a canvas
- * @param {{ picture: string, still: () => boolean }} opts  picture: URL of the castle (transparent PNG/WebP)
+ * @param {{ picture: string, still: () => boolean, tree?: boolean }} opts  picture: URL of the castle (transparent PNG/WebP);
+ *   tree: the Christmas edition, a holographic fir in front and the castle set back behind it, dimmed
  */
-export function createCitadel(el, { picture, still = () => false } = {}) {
+export function createCitadel(el, { picture, still = () => false, tree: xmas = false } = {}) {
   if (!hasWebGL()) return { dispose() {} };
   const lite = document.documentElement.classList.contains('perf-lite');
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -225,9 +228,14 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
   const cone = new THREE.Mesh(coneGeo, sm(CONE_F, coneU)); cone.renderOrder = 1; scene.add(cone);
 
   // the castle (its picture arrives later)
-  const tileU = { ...U({ uMap: null, uGold: C(), uScan: -9, uBuild: -0.2, uUv0: UV0, uUv1: UV1 }), uTime: time };
+  const tileU = { ...U({ uMap: null, uGold: C(), uScan: -9, uBuild: -0.2, uUv0: UV0, uUv1: UV1, uDim: xmas ? 0.22 : 1 }), uTime: time };
   const castle = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), new THREE.ShaderMaterial({ vertexShader: CASTLE_V, fragmentShader: CASTLE_F, uniforms: tileU, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
   castle.position.set(0, BASE_Y + CH / 2, 0); castle.renderOrder = 2; castle.visible = false; scene.add(castle);
+  if (xmas) { castle.position.set(0, BASE_Y + CH * 0.62, -3.4); castle.scale.setScalar(1.2); }
+
+  // Christmas: the projector casts a fir of light in front of the castle
+  const fir = xmas ? createTree({ base: BASE_Y - 0.1, height: CH * 0.96, radius: 2.15, lite, time }) : null;
+  if (fir) { scene.add(fir.points, fir.star); fir.materials.forEach((m) => mats.push({ m, glow: true })); }
 
   // Sparks around the projected base.
   const SPARKS = lite ? 60 : 180;
@@ -257,17 +265,19 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
 
   const paint = () => {
     const day = isDay();
-    scene.background = cinema() ? token('--bg') : null;
+    scene.background = cinema() ? (xmas ? new THREE.Color(0, 0, 0) : token('--bg')) : null;
+    renderer.domElement.classList.toggle('core__canvas--screen', !!xmas && !day);
     const ink2 = token('--ink-2'), tint = token('--tint'), gold = token('--projection');
     const line = day ? ink2 : tint;
     mats.forEach(({ m, glow: g }) => { m.blending = day || !g ? THREE.NormalBlending : THREE.AdditiveBlending; m.needsUpdate = true; });
-    glowU.uColor.value.copy(day ? new THREE.Color(1, 1, 1) : tint); glowU.uGold.value.copy(gold); glowU.uStrength.value = day ? 0.7 : 0.75;
+    glowU.uColor.value.copy(day ? new THREE.Color(1, 1, 1) : tint); glowU.uGold.value.copy(gold); glowU.uStrength.value = (day ? 0.7 : 0.75) * (xmas ? 0.3 : 1);
     plateU.forEach((u, i) => { u.uLine.value.copy(line); u.uGold.value.copy(gold); u.uStrength.value = (day ? 0.36 : 0.48) * (1 - i * 0.14); });
-    beamU.uGold.value.copy(gold); beamU.uStrength.value = day ? 0.6 : 0.9;
-    tileU.uGold.value.copy(gold);
+    beamU.uGold.value.copy(gold); beamU.uStrength.value = (day ? 0.6 : 0.9) * (xmas ? 0.3 : 1);
+    tileU.uGold.value.copy(gold); tileU.uDim.value = xmas ? (day ? 0.12 : 0.24) : 1;
     emitU.uGold.value.copy(gold); emitU.uStrength.value = day ? 0.9 : 1;
-    coneU.uGold.value.copy(gold); coneU.uTint.value.copy(tint); coneU.uStrength.value = day ? 0.74 : 0.95;
+    coneU.uGold.value.copy(gold); coneU.uTint.value.copy(tint); coneU.uStrength.value = (day ? 0.74 : 0.95) * (xmas ? 0.16 : 1);
     sparkU.uColor.value.copy(gold); sparkU.uStrength.value = day ? 0.85 : 1;
+    fir?.paint(token, day);
   };
   paint();
 
@@ -310,10 +320,11 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
     plateU.forEach((u, i) => { u.uSpin.value = t * (i % 2 ? -1 : 1) * (0.006 + i * 0.003); });
     plates.forEach((m, i) => { m.rotation.z = t * (i % 2 ? -1 : 1) * 0.02; });
     tileU.uScan.value = BASE_Y - 0.5 + ((t * 0.7) % (CH + 3));
+    fir?.pose(t, -0.05 + (1 - Math.pow(1 - intro, 3)) * 1.12, tileU.uScan.value, camera, dpr);
   };
   const start = () => {
     loop?.dispose(); loop = null;
-    if (still() || document.documentElement.classList.contains('perf-lite')) { pose(0, 1); tileU.uScan.value = -99; draw(); return; }
+    if (still() || document.documentElement.classList.contains('perf-lite')) { pose(0, 1); tileU.uScan.value = -99; fir?.pose(0, 1.07, -99, camera, dpr); draw(); return; }
     loop = createLoop(el, (t, dt) => {
       if (t0 < 0) t0 = t;
       const intro = Math.min(1, (t - t0) / 3.4);

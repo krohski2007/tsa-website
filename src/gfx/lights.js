@@ -1,6 +1,6 @@
 /**
- * Christmas lights in the HUD's own line language: string lights on a twisted wire, a cone tree of
- * light strands, and the ice that freezes a sealed card. Geometry is computed once, here.
+ * Christmas lights in the HUD's own line language: string lights on a twisted wire, and the ice
+ * that freezes a sealed card. Geometry is computed once, here.
  *
  * Glow never animates inside one SVG: halos sit in their own <svg> planes (one per twinkle phase),
  * and CSS fades those planes as whole elements, so the compositor does the work (transform/opacity only).
@@ -50,69 +50,6 @@ export function garland({ w = 1600, h = 120, spans = 5, sag = 26, gap = 46, top 
     ${anchors.map(([x, y]) => `<circle class="garland__hook" cx="${x}" cy="${y}" r="3"/>`).join('')}
     ${pts.map(([x, y, a], i) => bulb(x, y, a, COLORS[i % 4])).join('')}
   </svg>`)}</div>`;
-}
-
-/* ---------- the tree of light ---------- */
-
-const TREE = { apex: [360, 104], base: [360, 606], rx: 282, ry: 44, strands: 20, beads: 15 };
-
-/** Strands run from the star to a ring on the ground, like the light cones in a town square.
- *  Strands behind the hologram are drawn in the back plane, dimmer; the rest cross in front of it.
- *  A bead's colour steps one place per strand, which reads as a spiral wound around the cone. */
-function treeBeads() {
-  const { apex: [ax, ay], base: [bx, by], rx, ry, strands, beads } = TREE;
-  const out = [];
-  for (let k = 0; k < strands; k++) {
-    const a = (k / strands) * Math.PI * 2 + Math.PI / strands;
-    const z = Math.cos(a); // 1 = facing the viewer
-    const px = bx + rx * Math.sin(a); const py = by + ry * z;
-    const pts = [];
-    for (let j = 1; j <= beads; j++) {
-      const t = Math.pow(j / beads, 1.12);
-      pts.push({ x: ax + (px - ax) * t, y: ay + (py - ay) * t, r: 1.5 + t * 1.9, c: COLORS[(j + k) % 4], phase: (j + k * 2) % 3 });
-    }
-    out.push({ k, z, px, py, pts });
-  }
-  return out;
-}
-
-const TICKS = Array.from({ length: 90 }, (_, i) => {
-  const a = (i / 90) * Math.PI * 2; const long = i % 5 === 0;
-  const { base: [bx, by], rx, ry } = TREE; const r0 = long ? 1.07 : 1.045;
-  return `M${f(bx + Math.cos(a) * rx * 1.02)} ${f(by + Math.sin(a) * ry * 1.02)}L${f(bx + Math.cos(a) * rx * r0)} ${f(by + Math.sin(a) * ry * r0)}`;
-}).join('');
-
-export function lightTree(core = '') {
-  const S = treeBeads();
-  const { apex: [ax, ay], base: [bx, by], rx, ry } = TREE;
-  const box = 'viewBox="0 0 720 720"';
-  const strand = (s) => `<path class="tree__strand" d="M${ax} ${ay}L${f(s.px)} ${f(s.py)}"/>`;
-  const beads = (s, back) => s.pts.map((p) => `<circle class="led led-${p.c}${back ? ' led--far' : ''}" cx="${f(p.x)}" cy="${f(p.y)}" r="${f(back ? p.r * 0.8 : p.r)}"/>`).join('');
-  const back = S.filter((s) => s.z < -0.05); const front = S.filter((s) => s.z >= -0.05);
-  const hoop = (t, cls) => `<ellipse class="${cls}" cx="${bx}" cy="${f(ay + (by - ay) * t)}" rx="${f(rx * t)}" ry="${f(ry * t)}"/>`;
-  const glow = (p) => `<svg class="glow-plane glow-plane--${p}" ${box}>${front.flatMap((s) => s.pts.filter((q) => q.phase === p).map((q) => halo(q.x, q.y, q.c, 7 + q.r * 3.2))).join('')}</svg>`;
-  return html`<div class="tree" aria-hidden="true">
-    ${raw(`<svg class="tree__back" ${box}>
-      <ellipse class="tree__pool" cx="${bx}" cy="${by + 8}" rx="${rx * 1.18}" ry="${ry * 1.9}"/>
-      <path class="tree__ticks" d="${TICKS}"/>
-      <ellipse class="tree__ring" cx="${bx}" cy="${by}" rx="${rx}" ry="${ry}"/>
-      <ellipse class="tree__ring tree__ring--dash" cx="${bx}" cy="${by}" rx="${f(rx * 1.12)}" ry="${f(ry * 1.12)}"/>
-      ${hoop(0.36, 'tree__hoop')}${hoop(0.68, 'tree__hoop')}
-      <g class="tree__far">${back.map((s) => strand(s) + beads(s, true)).join('')}</g>
-    </svg>`)}
-    <div class="tree__core">${core}</div>
-    ${raw(glow(0) + glow(1) + glow(2))}
-    ${raw(`<svg class="tree__front" ${box}>
-      ${front.map((s) => strand(s)).join('')}
-      ${front.map((s) => beads(s, false)).join('')}
-      <g transform="translate(${ax} ${ay - 10})">
-        <circle r="46" fill="url(#led-halo-w)" class="tree__aura"/>
-        <path class="tree__star" d="M0-34L6.5-12 24-24 12-6.5 34 0 12 6.5 24 24 6.5 12 0 34-6.5 12-24 24-12 6.5-34 0-12-6.5-24-24-6.5-12Z"/>
-        <path class="tree__star-in" d="M0-18L3.5-3.5 18 0 3.5 3.5 0 18-3.5 3.5-18 0-3.5-3.5Z"/>
-        <path class="tree__mast" d="M0 40V58"/>
-      </g>
-    </svg>`)}
-  </div>`;
 }
 
 /* ---------- ice over a sealed card ---------- */

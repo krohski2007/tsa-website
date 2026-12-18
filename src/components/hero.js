@@ -13,7 +13,7 @@ import { html, raw } from '../utils/dom.js';
 import { t, L } from '../i18n/index.js';
 import { icons, insignia } from './icons.js';
 import { asset } from '../utils/asset.js';
-import { garland, lightTree, flake } from '../gfx/lights.js';
+import { garland, flake } from '../gfx/lights.js';
 import { alps } from '../gfx/alps.js';
 import { ctaButton } from './navigation.js';
 import { atmo, barcode, pixels, brackets, ghost, leader, termlog, typeLog, scramble } from '../gfx/index.js';
@@ -68,7 +68,7 @@ export function heroSection(alt) {
           <span class="obj__count"><span>${t('christmas.tminus')} // 25.12</span><b data-xmas>&nbsp;</b></span>
         </div>
         <div class="obj__stage">
-          ${lightTree(html`<div class="obj__body core" data-core></div>`)}
+          <div class="obj__body core" data-core></div>
           <span class="id__num" aria-hidden="true">[ <span data-scramble>${CODE}</span> ]</span>
         </div>
         ${brackets()}
@@ -175,7 +175,7 @@ export function mountHero(root) {
   const stage = hero.querySelector('[data-core]');
   import('../three/citadel.js').then(({ createCitadel }) => {
     if (gone) return;
-    map = createCitadel(stage, { picture: asset('assets/v8/castle-night.webp'), still });
+    map = createCitadel(stage, { picture: asset('assets/v8/castle-night.webp'), still, tree: true });
     stage.classList.add('is-ready');
   }).catch(() => {});
   return () => { gone = true; stopIndex(); stopCount(); map?.dispose(); clearTimeout(tm); stopScramble?.(); off(); f.stop(); removeEventListener('pointermove', onMove); };

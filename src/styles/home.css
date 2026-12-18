@@ -50,10 +50,11 @@
 
 /* The tree of light, the hologram inside it and the etched serial share one 720 × 720 drawing. */
 .obj { grid-area: 1 / 2 / 3 / 3; position: relative; display: grid; place-items: center; margin: -36px 0 4px; }
-.obj__stage { position: relative; width: min(100%, max(480px, 70svh)); }
-.obj__body { position: absolute; inset: 6% 2% -3%; }
-.core__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; mask-image: radial-gradient(ellipse 48% 50% at 50% 55%, var(--ink) 60%, transparent 100%); opacity: 0; transition: opacity 700ms var(--ease-out); }
+.obj__stage { position: relative; width: min(100%, max(480px, 70svh)); aspect-ratio: 1; }
+.obj__body { position: absolute; inset: 4% -12% -2%; }
+.core__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; mask-image: radial-gradient(ellipse 52% 64% at 50% 52%, var(--ink) 64%, transparent 100%); opacity: 0; transition: opacity 700ms var(--ease-out); }
 .core.is-ready .core__canvas { opacity: 1; }
+.core__canvas--screen { mix-blend-mode: screen; } /* dark Christmas hologram: black drops out, light adds onto the landscape */
 .id__num { position: absolute; left: 50%; top: 93%; transform: translateX(-50%); display: flex; gap: .4em; align-items: center; white-space: nowrap; padding: 5px 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--signal); font: 700 clamp(15px, 1.3vw, 20px)/1 var(--display); letter-spacing: .14em; }
 .obj__count { position: absolute; left: 3%; top: 15%; display: grid; gap: 6px; padding-left: 12px; border-left: 2px solid var(--gold); font: 700 10px/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
 .obj__count b { font: 800 clamp(22px, 2vw, 32px)/1 var(--display); letter-spacing: .06em; color: var(--ink); }
@@ -451,3 +452,4 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
 .dnode.is-sealed .dnode__top { margin-top: 18px; }
 .dnode .frost__icicles { height: 30px; }
 .obj__x--a { display: none; }
+@media (max-width: 900px) { .obj__count { top: auto; bottom: 20%; left: 0; } .obj__count b { font-size: 20px; } }
