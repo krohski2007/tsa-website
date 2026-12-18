@@ -451,3 +451,18 @@ html:is(.fx-off, .perf-lite) :is(.netdock *, .netdock *::before, .netdock *::aft
   /* a site notice takes the same corner on phones: the dock waits until it is closed */
   body:has(.notice-card) .netdock { display: none; }
 }
+
+.link, .notice-card__close { min-height: 44px; min-width: 44px; }
+.modal__card { background-image: linear-gradient(155deg, var(--bg-2), transparent 42%); }
+.note, .devempty, .rboard__empty, .etmi-login__error:not(:empty) {
+  padding: 14px 16px; border: 1px solid var(--line-2); border-inline-start: 4px solid var(--accent); background-color: var(--surface);
+}
+.note--warn { border-inline-start-color: var(--gold); }
+.etmi-login__error:not(:empty), .note--error { border-inline-start-color: var(--danger); }
+.netempty, .mplayer__empty { border-inline-start: 2px solid var(--panel-line); padding-inline-start: 12px; }
+@media (max-width: 900px) {
+  .netdock:not(.is-open) .netdock__btn { gap: 7px; min-height: 44px; padding: 6px 9px; }
+  .netdock:not(.is-open) :is(.netdock__faces, .netdock__title) { display: none; }
+  .netdock:not(.is-open) .netdock__code { display: block; font-weight: 700; letter-spacing: .06em; }
+  .netdock:not(.is-open) .netdock__count { font-size: 22px; }
+}

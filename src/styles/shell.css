@@ -93,3 +93,26 @@
 @media (max-width: 640px) { .hud__left, .hud__right, .hud__code, .hud__px { display: none; } .hud__c { width: 10px; height: 10px; } .hud__c--tl, .hud__c--tr { top: 8px; } .hud__c--tl, .hud__c--bl { left: 5px; } .hud__c--tr, .hud__c--br { right: 5px; } .hud__c--bl, .hud__c--br { bottom: 5px; } }
 @media (max-height: 520px) { .hud__left, .hud__right, .hud__code { display: none; } }
 @media print { .hud { display: none; } }
+
+/* Winter header and footer. Keep the HUD and the masthead controls on one line. */
+.topbar__inner::before { background: var(--surface); border-bottom: 1px solid var(--line-2); }
+.topbar__right :is(.music-btn,.theme-btn,.lang,.login-btn) { border: 1px solid var(--signal); }
+.topbar__right :is(.music-btn,.theme-btn,.login-btn,.identity) { min-height: 44px; min-width: 44px; }
+.topbar__right .theme-btn, .topbar__right .music-btn { width: 44px; height: 44px; }
+.lang .lang__btn { min-width: 44px; min-height: 44px; }
+.topbar__right .login-btn { justify-content: center; }
+.topbar__right .login-btn:not(:hover), .brand-trigger__hint { background: var(--cta); color: var(--cta-ink); }
+.footer { overflow: hidden; isolation: isolate; padding-bottom: 84px; }
+.footer .winter-trim { color: var(--accent); opacity: .48; width: min(14%, 256px); top: 10px; right: -2%; z-index: -1; }
+.footer__col :is(a,button), .footer .switch { min-width: 44px; min-height: 44px; }
+@media (max-width: 640px) {
+  .topbar__right { gap: 4px; }
+  .topbar__inner { gap: 4px; }
+  .brand-trigger { padding: 0; gap: 4px; }
+  .topbar__right .lang__btn { padding-inline: 4px; }
+  .footer .winter-trim { width: 42%; }
+}
+@media (max-width: 360px) {
+  .topbar__inner { width: calc(100% - 14px); }
+  .brand-trigger__word { display: none; }
+}

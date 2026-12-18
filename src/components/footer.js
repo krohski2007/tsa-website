@@ -8,6 +8,7 @@ import { prefsStore, effectsOn } from '../state/prefs.js';
 import { t, onLangChange } from '../i18n/index.js';
 import { langSwitch } from './navigation.js';
 import { live } from '../services/live.js';
+import { ornaments } from '../gfx/winter.js';
 
 /** Footer: always the deep night colour, in both themes. States the demo status plainly. */
 export function initFooter() {
@@ -17,6 +18,7 @@ export function initFooter() {
     const agency = nav.filter((n) => !['apply', 'status', 'profile'].includes(n.id));
     root.innerHTML = String(html`
       <div class="container">
+        ${ornaments()}
         <div class="footer__top">
           <div class="footer__crest">${insignia({ title: t('a11y.insignia') })}<strong>${site.fullName}</strong><p>${t('nav.creed')}</p></div>
           <nav class="footer__col" aria-label="${t('footer.agency')}"><h2>${t('footer.agency')}</h2>${agency.map((n) => html`<a href="${n.href}">${t(n.key)}</a>`)}</nav>

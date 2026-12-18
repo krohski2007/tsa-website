@@ -101,3 +101,7 @@
   .mitem__name { font-size: 22px; }
 }
 @media (max-width: 520px) { .mitem__chev { display: none; } .menu__close kbd, .menu__brand-code { display: none; } .mpanel__foot { gap: 12px; } }
+
+.mpanel__bg { background: radial-gradient(ellipse at 83% 12%, var(--sky), transparent 64%); }
+.mpanel__bg .winter-trim { left: 44%; top: var(--topbar-h); width: min(29%, 355px); }
+@media (max-width: 900px) { .mpanel__bg .winter-trim { right: 0; left: auto; } }

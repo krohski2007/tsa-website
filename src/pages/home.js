@@ -36,7 +36,8 @@ const vaultGfx = (() => {
     <path class="ovault__line" d="M${cx - 138} ${cy - 138}h18M${cx - 138} ${cy - 138}v18M${cx + 138} ${cy + 138}h-18M${cx + 138} ${cy + 138}v-18"/>
   </svg>`;
 })();
-const mark = (n, title) => html`<div class="marker"><span class="marker__num">0${n}</span><span class="marker__title">${title}</span><span class="marker__reg reg" aria-hidden="true">TSA-0${n}</span></div>`;
+const mark = (n, title) => html`<div class="marker"><span class="marker__num">0${n}</span><span class="marker__title">${title}</span><span class="marker__reg reg" aria-hidden="true">
+  <svg viewBox="-32 -32 64 64"><use href="#ice-crystal"/></svg>TSA-0${n}</span></div>`;
 
 /** The command chart: the HQ seal, a bus with data running down it, one dossier card per
  *  Division. A sealed Division's card is taped over and its role redacted. */

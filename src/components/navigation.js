@@ -5,6 +5,7 @@
 import { html, raw, delegate, on } from '../utils/dom.js';
 import { icons, insignia } from './icons.js';
 import { nav, site } from '../data/content.js';
+import { ornaments } from '../gfx/winter.js';
 import { sessionStore, getUser } from '../state/session.js';
 import { applicationStore, hasUnread } from '../state/application.js';
 import { recruitmentCTA, profileAccess } from '../state/cta.js';
@@ -157,7 +158,7 @@ function renderMenu() {
   const at = Math.max(0, nav.findIndex(isActive));
   menuEl.innerHTML = String(html`
     <div class="mpanel" role="dialog" aria-modal="true" aria-label="${t('nav.siteMenu')}" id="site-menu">
-      <div class="mpanel__bg" data-close-menu aria-hidden="true">${atmo('tsa-menu', { lines: 0 })}${raw(fieldMarkup())}</div>
+      <div class="mpanel__bg" data-close-menu aria-hidden="true">${atmo('tsa-menu', { lines: 0 })}${raw(fieldMarkup())}${ornaments()}</div>
       <div class="mpanel__bar container">
         <a class="menu__brand" href="#/" aria-label="${t('nav.homeAria')}">${insignia({ cls: 'menu__insignia', title: '' })}<span>${site.name}</span><span class="menu__brand-code" aria-hidden="true">// INDEX</span></a>
         <button class="menu__close" type="button" data-close-menu><span class="menu__close-x" aria-hidden="true"></span><span>${t('nav.close')}</span><kbd aria-hidden="true">Esc</kbd><span class="sr-only">${t('nav.closeMenu')}</span></button>
