@@ -18,7 +18,7 @@ const DICTS = { vi, en };
 const LOCALES = { vi: 'vi-VN', en: 'en-GB' };
 const KEY = 'tsa.lang';
 /** Maintenance: while set, the site stays in this language and the switch is locked. Set to null to unlock. */
-export const LANG_LOCKED = 'vi';
+export const LANG_LOCKED = 'en';
 
 function readStored() {
   try {
