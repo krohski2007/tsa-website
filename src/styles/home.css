@@ -10,6 +10,20 @@
 .hero > .atmo { opacity: .36; }
 .hero__ghost { position: absolute; left: -1.5vw; top: 28%; z-index: -2; font-size: clamp(220px, 31vw, 560px); opacity: .16; }
 .poster { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); grid-template-rows: auto 1fr auto; padding-block: 24px; }
+/* alpine backdrop, one ink (gfx/alps.js): each layer is the ink mixed into the field; snow is its light tone */
+.alps { position: absolute; z-index: -1; left: 50%; bottom: -1px; transform: translateX(-50%); width: 100vw; max-width: none; height: min(72%, 40vw); pointer-events: none; mask-image: linear-gradient(108deg, transparent 30%, var(--ink) 58%); }
+.al { fill: color-mix(in srgb, var(--alps-ink) var(--k), var(--bg)); }
+.al--far { --k: 14%; } .al--ridge { --k: 22%; } .al--hill { --k: 17%; } .al--drift { --k: 26%; } .al--floor { --k: 30%; }
+.al--cap, .al--snow, .al--snow2 { fill: color-mix(in srgb, var(--alps-snow) var(--k), var(--bg)); }
+.al--cap { --k: 34%; } .al--snow { --k: 26%; } .al--snow2 { --k: 38%; }
+.al-grove { --pk: 30%; --ps: 34%; }
+.al-grove--mid { --pk: 44%; --ps: 48%; } .al-grove--near { --pk: 56%; --ps: 60%; }
+.mp-body { fill: color-mix(in srgb, var(--alps-ink) var(--pk), var(--bg)); }
+.mp-bough { fill: color-mix(in srgb, var(--alps-ink) calc(var(--pk) * .72), var(--bg)); }
+.mp-snow { fill: color-mix(in srgb, var(--alps-snow) var(--ps), var(--bg)); }
+.day .al--far { --k: 22%; } .day .al--ridge { --k: 30%; } .day .al-grove { --pk: 40%; } .day .al-grove--mid { --pk: 58%; } .day .al-grove--near { --pk: 72%; }
+.day .al--cap, .day .al--snow, .day .al--snow2 { --k: 92%; }
+.day .mp-snow { fill: var(--alps-snow); }
 /* string lights across the top, just under the bar */
 .hero__lights { position: absolute; z-index: 1; left: 0; right: 0; top: calc(var(--topbar-h) - 8px); height: 70px; }
 .poster { padding-top: 56px; }
@@ -100,6 +114,7 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
   .poster__lead { margin-top: 8px; padding-top: 10px; font-size: 17px; }
   .poster__ctas { margin-top: 16px; }
   .poster__wide span { letter-spacing: .2em; }
+  .alps { height: min(73vw, 400px); mask-image: none; }
   .obj { margin: 0 auto 12px; width: min(100%, 500px); }
   .dstrip__deck { --cols: 2; }
   .dstrip__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dstrip__item { border-top: 1px solid var(--panel-line); }

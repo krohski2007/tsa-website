@@ -14,6 +14,7 @@ import { t, L } from '../i18n/index.js';
 import { icons, insignia } from './icons.js';
 import { asset } from '../utils/asset.js';
 import { garland, lightTree, flake } from '../gfx/lights.js';
+import { alps } from '../gfx/alps.js';
 import { ctaButton } from './navigation.js';
 import { atmo, barcode, pixels, brackets, ghost, leader, termlog, typeLog, scramble } from '../gfx/index.js';
 import { site } from '../data/content.js';
@@ -42,6 +43,7 @@ export function heroSection(alt) {
     ${garland({ cls: 'hero__lights', spans: 6, sag: 22 })}
 
     <div class="container poster">
+      ${alps()}
       <div class="poster__stamp" aria-hidden="true">
         <span class="stamp__code"><i class="stamp__corner"></i>//HQ-INTERMEDIA</span>
         <span class="stamp__coord">00°00'00" N · ∞°00'00" E</span>
