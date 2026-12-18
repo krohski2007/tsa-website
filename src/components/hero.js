@@ -60,7 +60,7 @@ export function heroSection(alt) {
         <div class="poster__ctas">${ctaButton('btn')}<a class="btn btn--ghost" href="#world">${t('home.enter')}</a></div>
       </div>
 
-      <figure class="obj" role="img" aria-label="${t('christmas.tree', { scene: alt })}">
+      <figure class="obj" role="img" aria-label="${t('christmas.hq', { scene: alt })}">
         <div class="obj__hud" aria-hidden="true">
           ${leader({ label: html`HQ // <b>${t('home2.org.hqSub')}</b>`, value: '1129.40', cls: 'obj__leader' })}
           <span class="obj__x obj__x--a">✕</span><span class="obj__x obj__x--b">✕</span>
@@ -175,7 +175,7 @@ export function mountHero(root) {
   const stage = hero.querySelector('[data-core]');
   import('../three/citadel.js').then(({ createCitadel }) => {
     if (gone) return;
-    map = createCitadel(stage, { picture: asset('assets/v8/castle-night.webp'), still, tree: true });
+    map = createCitadel(stage, { picture: asset('assets/v8/castle-night.webp'), still, xmas: true });
     stage.classList.add('is-ready');
   }).catch(() => {});
   return () => { gone = true; stopIndex(); stopCount(); map?.dispose(); clearTimeout(tm); stopScramble?.(); off(); f.stop(); removeEventListener('pointermove', onMove); };

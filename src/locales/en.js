@@ -4,7 +4,7 @@
 import { G } from './glossary.js';
 
 export default {
-  christmas: { edition: 'Christmas Edition', tree: 'A holographic Christmas tree projected in front of {scene}', tminus: 'T-minus', left: '{d}D {h}H {m}M', merry: 'Merry Christmas', frozen: 'Frozen', intake: 'Winter intake // 2026' },
+  christmas: { edition: 'Christmas Edition', hq: 'The TSA headquarters dressed for Christmas, lights along its spires and snow on its roofs: {scene}', tminus: 'T-minus', left: '{d}D {h}H {m}M', merry: 'Merry Christmas', frozen: 'Frozen', intake: 'Winter intake // 2026' },
   devlog: {
     eyebrow: 'Development log', title: 'Devlog', section: 'Updates',
     lead: 'Every update, improvement and fix to the TSA site, day by day. The same notes go to the Discord channel.',

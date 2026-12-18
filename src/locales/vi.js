@@ -6,7 +6,7 @@
 import { G } from './glossary.js';
 
 export default {
-  christmas: { edition: 'Phiên bản Giáng sinh', tree: 'Cây thông Giáng sinh hologram chiếu trước {scene}', tminus: 'Còn', left: '{d}N {h}G {m}P', merry: 'Giáng sinh an lành', frozen: 'Đóng băng', intake: 'Đợt tuyển mùa đông // 2026' },
+  christmas: { edition: 'Phiên bản Giáng sinh', hq: 'Trụ sở TSA trang hoàng Giáng sinh, đèn chạy dọc các ngọn tháp và tuyết phủ trên mái: {scene}', tminus: 'Còn', left: '{d}N {h}G {m}P', merry: 'Giáng sinh an lành', frozen: 'Đóng băng', intake: 'Đợt tuyển mùa đông // 2026' },
   devlog: {
     eyebrow: 'Nhật ký phát triển', title: 'Devlog', section: 'Các bản cập nhật',
     lead: 'Mọi đợt cập nhật, cải tiến và sửa lỗi của web TSA, theo từng ngày. Cùng nội dung với kênh thông báo trên Discord.',
