@@ -4,28 +4,34 @@
 :root {
   color-scheme: dark;
   /* field and surfaces */
-  --bg: #070c16; --bg-2: #0b1220; --surface: #0f1828; --surface-2: #162235;
-  --ink: #eaf0fa; --ink-2: #b3c0d6; --ink-3: #8593ad;
+  --bg: #081c36; --bg-2: #102f51; --surface: #102b4a; --surface-2: #183d62;
+  --ink: #f2fbff; --ink-2: #c1def6; --ink-3: #98bddc;
+  /* Winter illustration inks, from the snowy highlights to the nearest firs. */
+  --snow: #fff; --starlight: #fff5cc; --gold: #ffd57c;
+  --sky: #18467a; --horizon: #4487bd; --ridge: #2b5b8d; --drift: #215080;
+  --pine: #071c38; --bough: #133c62; --frost: #76b7ed; --flake: #e9f9ff;
+  --crystal: #b1e7ff; --crystal-dark: #2366a2; --bauble: #72c5ff;
+  --signal: #91daff; --projection: #a6e6ff; --cta: #a6e2ff; --cta-ink: #072744;
   --line: rgba(180, 200, 235, 0.13); --line-2: rgba(180, 200, 235, 0.3);
   /* HUD layer: thin blue-white lines and the atmosphere tint (not an accent: it is the base family) */
   --hud: rgba(150, 182, 240, 0.5); --tint: #6f9cff; --fog: #13213a;
   /* dossier panel: the black slab that carries art and data on both themes */
   --void: #010307; /* the sealed headquarters: darker than the page */
-  --panel: #0f1a2e; --panel-2: #172540; --panel-ink: #eaf0fa; --panel-ink-2: #9dabc5; --panel-line: rgba(180, 200, 235, 0.16);
+  --panel: #0b294b; --panel-2: #153c64; --panel-ink: #f2fbff; --panel-ink-2: #b4d4ef; --panel-line: rgba(180, 215, 245, 0.21);
   --panel-ok: #7fd4b0; /* "online" green on the always-dark panels */
   /* topographic map (components/topo-field.js): page field, the lit lines under the pointer lens, and the panels' own map */
   --topo-line: rgba(150, 182, 240, 0.075); --topo-major: rgba(150, 182, 240, 0.17);
   --topo-lit: rgba(178, 205, 255, 0.5); --topo-lit-major: rgba(226, 189, 90, 0.85);
   --panel-topo: rgba(180, 200, 235, 0.075); --panel-topo-major: rgba(180, 200, 235, 0.16);
   --topo-panel: none; /* filled in by topo-field.js */
-  /* the one accent: gold. --accent-ink is the gold that may sit as text on this field */
-  --accent: #e2bd5a; --accent-ink: #e2bd5a; --on-accent: #0a111e;
-  --ok: #7fd4b0; --warn: #f0c46a; --danger: #ff8a9a; --gold: var(--accent);
+  /* Ice blue for controls. Reserve the warm ink for lights and tiny registration marks. */
+  --accent: #89d6ff; --accent-ink: #abdeff; --on-accent: #062343;
+  --ok: #7fd4b0; --warn: #f0c46a; --danger: #ff8a9a;
   /* hatch band: fine gold diagonal stripes on the field (the old hazard band, made lighter) */
   --hazard: repeating-linear-gradient(-45deg, var(--accent) 0 2px, transparent 2px 7px);
   --shadow: 0 24px 48px -28px rgba(0, 4, 14, 0.9);
-  --deep: #050a13; --deep-ink: #eaf0fa; --deep-ink-2: #9dabc5;
-  --enlist-bg: #050a13; --enlist-halo: #13213a;
+  --deep: #061a32; --deep-ink: var(--panel-ink); --deep-ink-2: var(--panel-ink-2);
+  --enlist-bg: var(--deep); --enlist-halo: var(--panel-2);
   /* legacy names still read by a few components; they resolve into this world */
   --glass: var(--surface); --glass-edge: var(--line-2); --glass-hi: transparent;
   --glow: transparent; --glow-2: transparent; --halo: 0;
@@ -50,19 +56,21 @@
 }
 .day {
   color-scheme: light;
-  --bg: #edf1f7; --bg-2: #e3e9f2; --surface: #f8fafd; --surface-2: #d9e1ee;
-  --ink: #0b1424; --ink-2: #33415a; --ink-3: #536079;
-  --line: rgba(11, 20, 36, 0.13); --line-2: rgba(11, 20, 36, 0.3);
+  --bg: #eff8ff; --bg-2: #ddecfb; --surface: #fbfdff; --surface-2: #d7edff;
+  --ink: #09284c; --ink-2: #264c71; --ink-3: #426282;
+  --line: rgba(12, 64, 118, 0.15); --line-2: rgba(12, 64, 118, 0.34);
+  --sky: #b3dfff; --horizon: #f8fdff; --ridge: #91bee6; --drift: #e5f4ff;
+  --pine: #154978; --bough: #4785bb; --frost: #fcfeff; --flake: #fff;
+  --crystal: #fff; --crystal-dark: #518fcc; --bauble: #256eb6;
+  --signal: #15558f; --projection: #1e65ab; --cta: #104d8a; --cta-ink: var(--snow);
   --hud: rgba(47, 95, 208, 0.45); --tint: #2f5fd0; --fog: #d5e0f0;
-  --topo-line: rgba(47, 95, 208, 0.1); --topo-major: rgba(47, 95, 208, 0.2);
+  --topo-line: rgba(47, 108, 168, 0.08); --topo-major: rgba(47, 108, 168, 0.17);
   --topo-lit: rgba(47, 95, 208, 0.55); --topo-lit-major: rgba(154, 118, 26, 0.9);
   --void: #060b15;
-  --panel: #0c1628; --panel-2: #15233f; --panel-ink: #eaf0fa; --panel-ink-2: #9dabc5; --panel-line: rgba(180, 200, 235, 0.16);
-  --accent: #c9a23a; --accent-ink: #7a5c12; --on-accent: #0b1424;
-  --ok: #1f6a52; --warn: #7a5c12; --danger: #9b2335; --gold: var(--accent);
+  --accent: #7cc6fa; --accent-ink: #104f89; --on-accent: #09284c;
+  --ok: #1f6a52; --warn: #7a5c12; --danger: #9b2335;
   --shadow: 0 24px 48px -30px rgba(11, 20, 36, 0.45);
-  --deep: #0c1628; --deep-ink: #eaf0fa; --deep-ink-2: #9dabc5;
-  --enlist-bg: #0c1628; --enlist-halo: #15233f;
+  --deep: #0b294b;
   --cube-top: #f8fafd; --cube-l: #b6c3d8; --cube-r: #d5deec; --cube-edge: rgba(11, 20, 36, 0.45);
   --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
 }

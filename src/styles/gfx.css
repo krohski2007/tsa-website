@@ -50,3 +50,21 @@
 .gfx-sign { display: block; width: 140px; color: var(--ink-2); opacity: 0.8; pointer-events: none; }
 
 .perf-lite :is(.atmo__floor-in, .gfx-orbit .is-dash) { animation: none; }
+
+/* Two seamless planes above the landscape, below the HUD, dialogs and menus. */
+.snowfall { position: fixed; inset: 0; overflow: hidden; z-index: 5; pointer-events: none; contain: strict; color: var(--flake); opacity: .46; }
+.flurry { position: absolute; top: calc(-1 * var(--stride)); left: -60px; width: calc(100% + 120px); max-width: none; height: calc(100% + var(--stride)); fill: currentColor; }
+.flurry:first-child { opacity: .8; }
+.flurry:last-child { opacity: .9; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.fx-off, .perf-lite) .flurry { animation: snowfall 16s linear infinite; }
+  html:not(.fx-off, .perf-lite) .flurry:last-child { animation-duration: 10s; animation-delay: -5s; }
+}
+@keyframes snowfall {
+  0% { transform: translate3d(0, 0, 0); }
+  32% { transform: translate3d(-38px, calc(.32 * var(--stride)), 0); }
+  70% { transform: translate3d(16px, calc(.7 * var(--stride)), 0); }
+  100% { transform: translate3d(0, var(--stride), 0); }
+}
+.winter-paused :is(.flurry, .winter-glint, .winter-drop) { animation-play-state: paused !important; }
+@media print { .snowfall { display: none; } }

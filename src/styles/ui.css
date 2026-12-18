@@ -1,10 +1,10 @@
 /* Controls and small parts shared by every page. */
-.btn { --b-bg: var(--accent); --b-fg: var(--on-accent); --b-bd: var(--accent);
+.btn { --b-bg: var(--cta); --b-fg: var(--cta-ink); --b-bd: var(--cta);
   position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 10px 30px 10px 26px;
   border: 2px solid var(--b-bd); background: var(--b-bg); color: var(--b-fg);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
   font: 800 17px/1.1 var(--display); letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
-  transition: transform 180ms var(--ease-out), background-color 180ms, color 180ms, border-color 180ms; }
+  transition: transform 180ms var(--ease-out); }
 .btn svg { width: 16px; height: 10px; flex: none; transition: transform 200ms var(--ease-out); }
 /* hover: a hazard band runs along the bottom edge; nothing glows */
 .btn::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; z-index: -1; background: var(--hazard); transform: scaleX(0); transform-origin: 0 50%; transition: transform 260ms var(--ease-out); }

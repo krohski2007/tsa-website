@@ -21,12 +21,14 @@ import { setPresenceSection, refreshPresence } from './services/presence.js';
 import { initNoticeBar } from './components/notice-bar.js';
 import { initNetDock } from './components/net-dock.js';
 import { initTopoField } from './components/topo-field.js';
+import { initSnow } from './gfx/winter.js';
 import { sessionStore } from './state/session.js';
 
 document.documentElement.classList.toggle('fx-off', !effectsOn());
 document.documentElement.classList.add('js');
 
 initTopoField();
+initSnow();
 const nav = initNavigation();
 initBackgroundMusic();
 initFooter();

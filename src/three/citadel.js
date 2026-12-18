@@ -258,7 +258,7 @@ export function createCitadel(el, { picture, still = () => false } = {}) {
   const paint = () => {
     const day = isDay();
     scene.background = cinema() ? token('--bg') : null;
-    const ink2 = token('--ink-2'), tint = token('--tint'), gold = token('--accent');
+    const ink2 = token('--ink-2'), tint = token('--tint'), gold = token('--projection');
     const line = day ? ink2 : tint;
     mats.forEach(({ m, glow: g }) => { m.blending = day || !g ? THREE.NormalBlending : THREE.AdditiveBlending; m.needsUpdate = true; });
     glowU.uColor.value.copy(day ? new THREE.Color(1, 1, 1) : tint); glowU.uGold.value.copy(gold); glowU.uStrength.value = day ? 0.7 : 0.75;
