@@ -801,6 +801,7 @@ body:not([data-route="home"]) #main { background: radial-gradient(ellipse 72% 49
 .cx__ice { position: absolute; top: 16%; right: -42%; width: 122%; max-width: none; color: var(--accent); opacity: .25; pointer-events: none; }
 .cx__rail .loc { position: relative; inset: auto; width: 100%; margin-top: 18px; --ink: var(--panel-ink); --ink-3: var(--panel-ink-2); --bg: var(--panel-2); --line-2: var(--panel-line); }
 .cx__rail .loc__cap { letter-spacing: .02em; }
+.cx__rail .loc__map { background: var(--panel-2); } /* opaque, so the rail crystal does not show through the map */
 .cx__toc button { align-items: center; min-height: 44px; }
 .cx__toc button.is-on { border-left: 3px solid var(--gold); }
 .cxs { padding-top: clamp(32px, 4vw, 52px); }

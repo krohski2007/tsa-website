@@ -73,7 +73,7 @@ export function initNetDock() {
   document.body.append(dock);
 
   let snap = null;
-  let open = desktop() && (() => { try { return localStorage.getItem(OPEN_KEY) === 'open'; } catch { return false; } })();
+  let open = desktop() && (() => { try { return localStorage.getItem(OPEN_KEY) !== 'closed'; } catch { return true; } })();
   let view = 'list'; // or 'profile'
   let profile = { ref: null, state: 'idle', data: null };
   let shown = new Set();

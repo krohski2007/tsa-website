@@ -51,7 +51,6 @@ export function heroSection(alt) {
         ${termlog(LOG, { cls: 'obj__log' })}
       </div>
 
-
       <div class="poster__text">
         <p class="poster__tag"><svg viewBox="-32 -32 64 64" aria-hidden="true"><use href="#ice-crystal"/></svg>
           <span>${t('christmas.edition')}</span><span>${site.universe}</span></p>
@@ -62,10 +61,8 @@ export function heroSection(alt) {
       </div>
 
       <figure class="obj" role="img" aria-label="${t('christmas.globe', { scene: alt })}">
-
         <div class="obj__hud" aria-hidden="true">
           ${leader({ label: html`HQ // <b>${t('home2.org.hqSub')}</b>`, value: '1129.40', cls: 'obj__leader' })}
-
           <span class="obj__x obj__x--a">✕</span><span class="obj__x obj__x--b">✕</span>
           <span class="obj__px">${pixels('obj-a', 7)}</span>
         </div>
@@ -145,7 +142,6 @@ export function mountHero(root) {
   let tm = 0; let stopScramble = null;
   if (!played && !still()) {
     played = true;
-
     const o = { easing: OUT, fill: 'backwards' };
     const q = (s) => hero.querySelectorAll(s);
     q('.poster__wipe').forEach((n) => n.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 560, easing: SNAP, fill: 'both', delay: 120 }));

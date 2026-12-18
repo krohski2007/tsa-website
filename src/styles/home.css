@@ -271,10 +271,10 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
   28% { opacity: 0.72; }
   100% { opacity: 0; transform: skewX(-16deg) translateX(410%); }
 }
-.fx-off :is(.obj__acquire, .orgmap__scan), .perf-lite :is(.obj__acquire, .orgmap__scan) { display: none; }
+.fx-off .orgmap__scan, .perf-lite .orgmap__scan { display: none; }
 .fx-off .erift__signal-trace, .perf-lite .erift__signal-trace { transition: none; }
 @media (prefers-reduced-motion: reduce) {
-  .obj__acquire, .orgmap__scan { display: none; }
+  .orgmap__scan { display: none; }
   .erift__signal-trace { transition: none; }
 }
 .orgmap__hqtxt { display: grid; gap: 6px; }

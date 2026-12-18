@@ -51,8 +51,8 @@
 
 .perf-lite :is(.atmo__floor-in, .gfx-orbit .is-dash) { animation: none; }
 
-/* Two seamless planes above the landscape, below the HUD, dialogs and menus. */
-.snowfall { position: fixed; inset: 0; overflow: hidden; z-index: 5; pointer-events: none; contain: strict; color: var(--flake); opacity: .46; }
+/* Two seamless planes behind the page content (above the contour map), so flakes never cover text. */
+.snowfall { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; contain: strict; color: var(--flake); opacity: .46; }
 .flurry { position: absolute; top: calc(-1 * var(--stride)); left: -60px; width: calc(100% + 120px); max-width: none; height: calc(100% + var(--stride)); fill: currentColor; }
 .flurry:first-child { opacity: .8; }
 .flurry:last-child { opacity: .9; }
