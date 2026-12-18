@@ -43,6 +43,21 @@ function winterSymbols() {
   return html`<svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <g id="ice-crystal">${crystal()}</g>
+      <radialGradient id="winter-light"><stop stop-color="var(--snow)"/><stop offset=".25" stop-color="var(--starlight)" stop-opacity=".75"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></radialGradient>
+      <g id="ice-star">
+        <circle r="28" fill="url(#winter-light)"/>
+        <path fill="var(--gold)" d="M0-27L4-6 15-14 7-3 22 0 7 3 15 14 4 6 0 27-4 6-15 14-7 3-22 0-7-3-15-14-4-6Z"/>
+        <path fill="var(--snow)" d="M0-20L2-2 16 0 2 2 0 20-2 2-16 0-2-2Z"/>
+      </g>
+      <g id="ice-pine">
+        <path fill="var(--pine)" d="M-3-48H3L4 1H-4Z"/>
+        ${[1, .83, .68, .52, .38, .26].map((s, i) => html`<g transform="translate(0 ${-i * 26 - 8}) scale(${s} ${.6 + s * .48})">
+          <path fill="var(--pine)" d="M0-67L-16-38-12-39-32-20-24-23-49-5-33-7-37-2-16-7-21-1-2-6 8-1 7-5 27 0 21-7 41-2 37-7 49-5 23-27 32-23 11-45 15-43Z"/>
+          <path fill="var(--bough)" d="M0-67L-17-36-13-37-35-15-20-21-40-7-10-17-21-8 0-14 13-9 4-17 35-10 10-35Z"/>
+          <path fill="var(--frost)" d="M0-67Q-12-38-27-28L-17-30-46-10-28-13-32-9-5-23 5-20 2-25 22-19 18-23 32-19 9-43 14-40Z"/>
+          <path fill="var(--ridge)" d="M0-58L-7-29 1-32 18-25 5-40Z"/>
+        </g>`)}
+      </g>
       <radialGradient id="led-halo-r"><stop style="stop-color:var(--led-r)" stop-opacity=".95"/><stop offset=".22" style="stop-color:var(--led-r)" stop-opacity=".5"/><stop offset=".55" style="stop-color:var(--led-r)" stop-opacity=".14"/><stop offset="1" style="stop-color:var(--led-r)" stop-opacity="0"/></radialGradient>
       <radialGradient id="led-halo-g"><stop style="stop-color:var(--led-g)" stop-opacity=".95"/><stop offset=".22" style="stop-color:var(--led-g)" stop-opacity=".5"/><stop offset=".55" style="stop-color:var(--led-g)" stop-opacity=".14"/><stop offset="1" style="stop-color:var(--led-g)" stop-opacity="0"/></radialGradient>
       <radialGradient id="led-halo-i"><stop style="stop-color:var(--led-i)" stop-opacity=".95"/><stop offset=".22" style="stop-color:var(--led-i)" stop-opacity=".5"/><stop offset=".55" style="stop-color:var(--led-i)" stop-opacity=".14"/><stop offset="1" style="stop-color:var(--led-i)" stop-opacity="0"/></radialGradient>

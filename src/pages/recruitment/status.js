@@ -4,7 +4,7 @@
  * states come from the demo switcher and are labelled as demo — no real review exists.
  */
 import { html, render, delegate, disposer } from '../../utils/dom.js';
-import { winterPost } from '../../gfx/winter-post.js';
+import { letterPost } from '../../gfx/winter-letter.js';
 import { t, L, fmtDate, fmtDateTime } from '../../i18n/index.js';
 import { icons, insignia } from '../../components/icons.js';
 import { statusStamp } from '../../components/status-badge.js';
@@ -91,7 +91,7 @@ export default async function statusPage(root, { setTitle }) {
 
   if (!user) {
     render(root, html`<section class="page-head"><div class="container page-head__inner">
-      ${winterPost('post')}
+      ${letterPost()}
       <span class="label">${t('status.pageTitle')}</span>
       <h1 class="t-page" data-rgb-title>${t('status.loginTitle')}</h1>
       <p class="page-head__intro">${t('status.loginBody')}</p>
@@ -102,7 +102,7 @@ export default async function statusPage(root, { setTitle }) {
   }
   if (!app || app.status === 'draft') {
     render(root, html`<section class="page-head"><div class="container page-head__inner">
-      ${winterPost('post')}
+      ${letterPost()}
       <span class="label">${t('status.pageTitle')}</span>
       <h1 class="t-page" data-rgb-title>${t(app ? 'status.draft.title' : 'status.none.title')}</h1>
       <p class="page-head__intro">${t(app ? 'status.draft.body' : 'status.none.body')}</p>
@@ -117,7 +117,7 @@ export default async function statusPage(root, { setTitle }) {
   const last = app.statusHistory[app.statusHistory.length - 1];
   render(root, html`
     <section class="page-head page-head--compact"><div class="container page-head__inner">
-      ${winterPost('post')}
+      ${letterPost()}
       <div class="page-head__eyebrow"><span class="label">${t('status.record')}</span><span class="mono">${app.id}</span>${isDemo ? html`<span class="tag-placeholder">${t('common.demo')}</span>` : ''}</div>
       <h1 class="t-page" data-rgb-title>${t('status.pageTitle')}</h1>
       ${app.reviewNotice ? html`<p class="notice" role="status">${unread ? html`<span class="avatar__dot avatar__dot--inline" aria-hidden="true"></span>` : ''}${t('status.reviewNotice', { status: t(`status.${app.reviewNotice.status}.label`) })} · ${fmtDateTime(app.reviewNotice.at)}</p>`
