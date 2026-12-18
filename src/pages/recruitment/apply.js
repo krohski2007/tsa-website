@@ -6,6 +6,7 @@
  * services/applications.js (local mock storage). Nothing leaves the browser.
  */
 import { html, render, delegate, disposer } from '../../utils/dom.js';
+import { winterPost } from '../../gfx/winter-post.js';
 import { t, fmtDate } from '../../i18n/index.js';
 import { icons, insignia } from '../../components/icons.js';
 import { openLogin } from '../../components/login-modal.js';
@@ -29,6 +30,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 function guest(root, add) {
   render(root, html`
     <section class="page-head"><div class="container page-head__inner">
+      ${winterPost('post')}
       <span class="label">${t('apply.eyebrow')}</span>
       <h1 class="t-page" data-rgb-title>${t('apply.title')}</h1>
       <p class="page-head__intro">${t('apply.guestIntro')}</p>
@@ -44,6 +46,7 @@ function guest(root, add) {
 function locked(root, app) {
   render(root, html`
     <section class="page-head"><div class="container page-head__inner">
+      ${winterPost('post')}
       <span class="label">${t('apply.eyebrow')}</span>
       <h1 class="t-page" data-rgb-title>${t('apply.lockedTitle')}</h1>
       <p class="page-head__intro">${t('apply.lockedBody')}</p>
@@ -80,6 +83,7 @@ export default async function applyPage(root, { setTitle }) {
 
   render(root, html`
     <section class="page-head page-head--compact"><div class="container page-head__inner">
+      ${winterPost('post')}
       <div class="page-head__eyebrow"><span class="label">${t('apply.eyebrow')}</span>${editingSubmitted ? html`<span class="stamp">${t('apply.editingSubmitted')}</span>` : ''}</div>
       <h1 class="t-page" data-rgb-title>${t('apply.title')}</h1>
       <p class="page-head__intro">${t('apply.intro')}</p>

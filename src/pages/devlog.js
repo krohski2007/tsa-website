@@ -64,7 +64,7 @@ export default async function devlogPage(root, { setTitle }) {
   const latest = releases[0];
 
   render(root, shell({
-    num: '06', eyebrow: t('devlog.eyebrow'), title: t('devlog.title'), lead: t('devlog.lead'),
+    num: '06', eyebrow: t('devlog.eyebrow'), title: t('devlog.title'), lead: t('devlog.lead'), print: 'logbook',
     headExtra: latest ? html`<dl class="devstats">
       <div><dt>${t('devlog.stats.build')}</dt><dd class="mono">${build(latest.date)}</dd></div>
       <div><dt>${t('devlog.stats.changes')}</dt><dd class="mono">${pad(all.length)}</dd></div>

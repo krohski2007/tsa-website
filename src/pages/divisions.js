@@ -10,7 +10,7 @@ export default function divisionsPage(root, { setTitle }) {
   const add = disposer();
   const first = divisions.find((d) => !d.sealed)?.id;
   render(root, shell({
-    num: '04', eyebrow: t('p8.head.divisions'), title: t('p8.divs.title'), lead: t('p8.divs.lead'),
+    num: '04', eyebrow: t('p8.head.divisions'), title: t('p8.divs.title'), lead: t('p8.divs.lead'), print: 'compass',
     body: html`${sec('list', 1, t('p9.divs.list'), html`
       <p class="strips__hint">${t('p9.divs.hint')}</p>
       <ul class="strips" data-strips>${divisions.map((d) => {

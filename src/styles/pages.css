@@ -46,10 +46,10 @@
 .cxh__mark { position: absolute; right: 0; top: 50%; width: min(30vw, 360px); translate: 0 -46%; z-index: -1; color: var(--div-ink, var(--ink)); opacity: 0.1; pointer-events: none; }
 .cxh__mark svg { width: 100%; height: auto; }
 .js .cxh:not(.is-in) :is(.cxh__path, .cxh__lead, .cxh__row, .tlhead) { opacity: 0; transform: translateY(18px); }
-.js .cxh:not(.is-in) .cxh__title > span { clip-path: inset(0 100% 0 0); }
+.js .cxh:not(.is-in) .cxh__title > span { opacity: 0; transform: translateX(-16px); }
 .js .cxh:not(.is-in) .cxh__mark { opacity: 0; transform: translateX(32px); }
 .cxh.is-in :is(.cxh__path, .cxh__lead, .cxh__row, .tlhead) { transition: opacity 360ms var(--ease-out), transform 460ms var(--ease-out); }
-.cxh.is-in .cxh__title > span { transition: clip-path 520ms var(--ease-snap) 60ms; }
+.cxh.is-in .cxh__title > span { transition: transform 420ms var(--ease-out), opacity 320ms; }
 .cxh.is-in .cxh__lead { transition-delay: 160ms; } .cxh.is-in :is(.cxh__row, .tlhead) { transition-delay: 220ms; }
 .cxh.is-in .cxh__mark { transition: opacity 600ms var(--ease-out), transform 700ms var(--ease-out); }
 .cxh.is-in .cxh__scan { transform: scaleX(1); transition: transform 600ms var(--ease-snap) 200ms; }
@@ -222,7 +222,7 @@
 .you { display: grid; gap: 14px; justify-items: start; padding: 26px; position: sticky; top: calc(var(--topbar-h) + 24px); } .you .label { color: var(--ink-3); } .you p:not(.label) { font: 400 20px/1.4 var(--serif); }
 /* directory */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--s3); }
-.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 14px; color: var(--ink-2); transition: background-color 250ms, color 250ms, border-color 250ms; }
+.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--line-2); font-size: 14px; font-weight: 600; color: var(--ink-2); background: var(--surface); transition: transform 180ms var(--ease-out); }
 .chip i { width: 7px; height: 7px; rotate: 45deg; background: var(--div-ink); } .chip:hover { border-color: var(--ink-3); color: var(--ink); }
 .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .dir { border-top: 1px solid var(--line-2); }
@@ -243,7 +243,7 @@ a.dir__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 /* ---- 04 divisions: strips ---- */
 .strips__hint { margin: -16px 0 var(--s3); color: var(--ink-3); font-size: 14px; }
 .strips { display: flex; gap: 10px; height: clamp(460px, 66vh, 640px); }
-.strip { flex: 1 1 0; min-width: 0; transition: flex-grow 800ms cubic-bezier(0.65, 0, 0.25, 1); }
+.strip { flex: 1 1 0; min-width: 0; }
 .strip.is-open { flex-grow: 5; }
 .strip > a { position: relative; display: block; height: 100%; overflow: hidden; border: 1px solid var(--line-2); background: color-mix(in srgb, var(--surface) 40%, transparent); color: var(--ink); contain: paint; }
 .strip__glow { position: absolute; inset: 0; background: radial-gradient(60% 70% at 85% 90%, color-mix(in srgb, var(--div) 34%, transparent), transparent), linear-gradient(180deg, transparent 50%, color-mix(in srgb, var(--div) 10%, transparent)); opacity: 0.25; transition: opacity 800ms var(--ease); }
@@ -788,4 +788,82 @@ html.perf-lite .hubroster__row.is-online .hubroster__dot::after, html.perf-lite 
   .patch__item { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; }
   .patch__item p { grid-column: 1 / -1; grid-row: 2; }
   .patch__item::before { left: -14px; }
+}
+
+/* A winter print in each chapter. Keep copy out of the illustration, including long localized headings. */
+body:not([data-route="home"]) #main { background: radial-gradient(ellipse 72% 490px at 95% 8%, var(--sky), transparent); }
+.winter-post { position: absolute; pointer-events: none; width: 40%; right: 0; top: 50%; transform: translateY(-50%); }
+.cxh:not(.cxh--solo) { padding-block: clamp(38px, 6vh, 68px) 36px; }
+.cxh:has(.winter-post) { min-height: min(27vw, 360px); }
+.cxh .winter-trim { top: 0; right: 0; }
+.cx--div .cxh { min-height: 300px; }
+.cxh__mark { right: 18%; width: min(19vw, 224px); }
+.cx__ice { position: absolute; top: 16%; right: -42%; width: 122%; max-width: none; color: var(--accent); opacity: .25; pointer-events: none; }
+.cx__rail .loc { position: relative; inset: auto; width: 100%; margin-top: 18px; --ink: var(--panel-ink); --ink-3: var(--panel-ink-2); --bg: var(--panel-2); --line-2: var(--panel-line); }
+.cx__rail .loc__cap { letter-spacing: .02em; }
+.cx__toc button { align-items: center; min-height: 44px; }
+.cx__toc button.is-on { border-left: 3px solid var(--gold); }
+.cxs { padding-top: clamp(32px, 4vw, 52px); }
+.cxs__h { margin-bottom: 28px; }
+.cxh__scan, .page-head::after { height: 6px; }
+.cxh__path, .page-head__inner > .label { font-weight: 700; color: var(--signal); }
+.cxh__lead { margin-top: 18px; }
+.devstats > div { background: var(--surface); }
+.devstats dd, .dov__stats dd { color: var(--signal); font-weight: 700; }
+.devstats, .dov__stats, .apply-overview { font-variant-numeric: tabular-nums; }
+.devstats { position: relative; max-width: 100%; }
+.cxh:has(.devstats) .winter-post { top: 37%; width: 36%; }
+.page-head__inner, .building__inner { position: relative; }
+.page-head__inner:has(.winter-post) { min-height: min(27vw, 400px); align-content: center; }
+.page-head .t-page { font-size: clamp(46px, 6.4vw, 94px); }
+.page-head--compact .winter-post { width: 30%; }
+.page-head--compact .page-head__inner { min-height: min(19vw, 300px); }
+.building__mark { color: var(--signal); width: 46px; height: 52px; }
+.building__inner > .winter-trim { width: min(27%, 350px); left: 24%; top: calc(-1 * var(--s5)); }
+.building__inner .winter-post { width: 50%; }
+@media (min-width: 761px) {
+  .cxh:not(.cxh--solo) :is(.cxh__title, .cxh__lead), .page-head__inner:has(.winter-post) > :not(.winter-post) { max-width: 59%; }
+  .cxh:not(.cxh--solo) .cxh__title { font-size: clamp(56px, 6.1vw, 88px); }
+  .page-head--compact .page-head__inner:has(.winter-post) > :not(.winter-post) { max-width: 68%; }
+  .page-head__inner:has(.winter-post) .page-head__intro { max-width: min(48ch, 59%); }
+  .building__inner:has(.winter-post) .t-page { max-width: 49%; }
+}
+@media (max-height: 760px) { .cx__rail .loc { display: none; } }
+@media (max-width: 760px) {
+  .winter-post, .cxh:has(.devstats) .winter-post, .page-head--compact .winter-post, .building__inner .winter-post {
+    position: relative; display: block; transform: none; top: auto; width: min(75%, 255px); margin: 0 auto; order: 1;
+  }
+  .cxh:not(.cxh--solo) { display: flex; flex-direction: column; align-items: start; padding-block: 32px 18px; }
+  .cxh:not(.cxh--solo) .winter-post { width: min(65%, 200px); margin-top: 16px; }
+  .cxh__title { font-size: clamp(44px, 11vw, 56px); }
+  .cxh__row { margin-top: 12px; }
+  .cxh__mark { right: 0; top: 58%; width: 36%; }
+  .cxh .winter-trim { width: 29%; right: -1%; }
+  .cx--div .cxh { min-height: auto; }
+  .page-head__inner { gap: 14px; }
+  .page-head { padding-block: calc(var(--topbar-h) + 32px) 22px; }
+  .page-head--compact .winter-post { display: none; }
+  .building__inner > .winter-trim { width: 53%; right: 0; left: auto; }
+  .building__inner { gap: 18px; }
+  .building__inner .winter-post { width: min(94%, 350px); }
+  .devstats { width: 100%; }
+  .devfilter { gap: 6px; }
+  .cxs__h { margin-bottom: 20px; }
+  .dov__stats > div { padding: 14px; min-height: 104px; }
+}
+
+/* Shared edge details on entry forms, unit records, tables and release notes. */
+.apply-overview li { padding: 18px 20px; background: var(--surface); border-top: 3px solid var(--accent); }
+.apply-overview .mono { font-weight: 700; color: var(--signal); }
+.apply-overview strong { font-weight: 700; }
+:is(.frame, .patch__card, .opanel, .srecord__meta, .apply-overview li, .strip.is-open > a) {
+  background-image: linear-gradient(130deg, transparent 68%, color-mix(in srgb, var(--sky) 44%, transparent));
+}
+.roster__team, .oteam { min-height: 48px; }
+:is(.roster__team, .oteam, .chip, .strip > a):focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+:is(.roster__team, .oteam, .chip):active { transform: translateY(1px); }
+:is(.dir__row:not(.dir__row--head), .kv > div):hover { background-color: var(--surface-2); }
+.input:focus-visible, .textarea:focus-visible, .select:focus-visible { border-color: var(--signal); box-shadow: inset 3px 0 var(--signal); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not(.fx-off, .perf-lite) .chip:hover { transform: translateY(-2px); }
 }

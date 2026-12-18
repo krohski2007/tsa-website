@@ -7,18 +7,22 @@ import { html } from '../utils/dom.js';
 import { t } from '../i18n/index.js';
 import { insignia } from './icons.js';
 import { locator } from '../gfx/locator.js';
+import { winterPost } from '../gfx/winter-post.js';
+import { ornaments } from '../gfx/winter.js';
 
-export function shell({ num = '', eyebrow, title, lead = '', sections = [], cls = '', style = '', headExtra = '', mark = '', body }) {
+export function shell({ num = '', eyebrow, title, lead = '', sections = [], cls = '', style = '', headExtra = '', mark = '', print, body }) {
   return html`<div class="cx ${cls}" style="${style}">
     <aside class="cx__rail">
       <span class="cx__num" aria-hidden="true">${num}</span>
+      <svg class="cx__ice" viewBox="-32 -32 64 64" aria-hidden="true"><use href="#ice-crystal"/></svg>
       <span class="cx__vt" aria-hidden="true">${eyebrow}</span>
+      ${mark ? '' : locator(`${num}-${eyebrow}`)}
       ${sections.length ? html`<nav class="cx__toc" aria-label="${t('p9.rail')}"><p class="label">${t('p9.rail')}</p><ol>${sections.map((s, i) => html`
         <li><button type="button" data-toc="${s.id}"><span>${String(i + 1).padStart(2, '0')}</span>${s.label}</button></li>`)}</ol></nav>` : ''}
     </aside>
     <div class="cx__main">
       <header class="cxh" data-cxh>
-        ${mark ? html`<span class="cxh__mark" aria-hidden="true">${mark}</span>` : locator(`${num}-${eyebrow}`)}
+        ${mark ? html`<span class="cxh__mark" aria-hidden="true">${mark}</span>${ornaments()}` : winterPost(print)}
         <p class="cxh__path"><span>${t('p9.path')}</span><i aria-hidden="true"></i><span>${num ? `${num} · ` : ''}${eyebrow}</span></p>
         <h1 class="cxh__title" data-rgb-title><span>${title}</span></h1>
         ${lead ? html`<p class="cxh__lead">${lead}</p>` : ''}
