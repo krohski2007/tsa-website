@@ -6,6 +6,7 @@
 import { G } from './glossary.js';
 
 export default {
+  christmas: { edition: 'Phiên bản Giáng sinh', globe: 'Quả cầu tuyết Giáng sinh bao quanh {scene}' },
   devlog: {
     eyebrow: 'Nhật ký phát triển', title: 'Devlog', section: 'Các bản cập nhật',
     lead: 'Mọi đợt cập nhật, cải tiến và sửa lỗi của web TSA, theo từng ngày. Cùng nội dung với kênh thông báo trên Discord.',

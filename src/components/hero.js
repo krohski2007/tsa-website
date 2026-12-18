@@ -13,15 +13,17 @@ import { html, raw } from '../utils/dom.js';
 import { t, L } from '../i18n/index.js';
 import { icons, insignia } from './icons.js';
 import { asset } from '../utils/asset.js';
+import { ornaments } from '../gfx/winter.js';
+import { alps, globeBack, globeFront } from '../gfx/snow-globe.js';
 import { ctaButton } from './navigation.js';
-import { atmo, barcode, bits, pixels, brackets, ghost, leader, termlog, typeLog, scramble } from '../gfx/index.js';
+import { atmo, barcode, pixels, brackets, ghost, leader, termlog, typeLog, scramble } from '../gfx/index.js';
 import { site } from '../data/content.js';
 import { divisions, divisionStats } from '../data/organization.js';
 import { follower, pauseOffscreen, still, OUT } from '../effects/motion.js';
 
 const SNAP = 'cubic-bezier(0.7, 0, 0.2, 1)';
 const CODE = 'ETMI-00·01';
-const LOG = ['C:\\TSA> LOCATE HQ', '[SYS] SIGNAL FRAGMENTED', '[SYS] RECONSTRUCTING CITADEL...', '[SYS] MAP LAYERS 4/4 LOCKED', '[OK] CORE SYNCHRONISED', '// NODE_00 ONLINE'];
+const LOG = ['// NODE_00 ONLINE'];
 let played = false;
 function unit(d, i) {
   const s = divisionStats(d.id);
@@ -40,36 +42,39 @@ export function heroSection(alt) {
     ${ghost('ETERNAL', { cls: 'hero__ghost' })}
 
     <div class="container poster">
+      ${alps()}
+      ${ornaments()}
       <div class="poster__stamp" aria-hidden="true">
         <span class="stamp__code"><i class="stamp__corner"></i>//HQ-INTERMEDIA</span>
         <span class="stamp__coord">00°00'00" N · ∞°00'00" E</span>
         <span class="stamp__bar">${barcode('TSA-HQ', { h: 30, bars: 52 })}</span>
-        <span class="stamp__bits">${bits('TSA-HQ', 16)}■</span>
+        ${termlog(LOG, { cls: 'obj__log' })}
       </div>
 
-      <div class="poster__id" aria-hidden="true">
-        <span class="id__strip"><span>// TSA_REGISTRY · ${site.universe}</span><b>&gt;&gt; NODE_00 ${pixels('id', 4)}</b></span>
-        <span class="id__num"><i class="id__bar"></i><span class="id__br">[</span><span data-scramble>${CODE}</span><span class="id__br">]</span></span>
-        <span class="id__sub">▼// TEMPORAL SECURITY AGENCY</span>
-      </div>
 
       <div class="poster__text">
-        <p class="poster__tag"><span>TSA</span><span>${site.universe}</span></p>
+        <p class="poster__tag"><svg viewBox="-32 -32 64 64" aria-hidden="true"><use href="#ice-crystal"/></svg>
+          <span>${t('christmas.edition')}</span><span>${site.universe}</span></p>
         <h1 class="poster__title" id="hero-title"><span class="poster__title-in">TSA</span><i class="poster__wipe" aria-hidden="true"></i></h1>
         <p class="poster__full">${site.fullName}</p>
         <p class="poster__lead">${t('p8.hero.lead')}</p>
         <div class="poster__ctas">${ctaButton('btn')}<a class="btn btn--ghost" href="#world">${t('home.enter')}</a></div>
       </div>
 
-      <figure class="obj" role="img" aria-label="${alt}">
-        <i class="obj__acquire" aria-hidden="true"></i>
+      <figure class="obj" role="img" aria-label="${t('christmas.globe', { scene: alt })}">
+
         <div class="obj__hud" aria-hidden="true">
           ${leader({ label: html`HQ // <b>${t('home2.org.hqSub')}</b>`, value: '1129.40', cls: 'obj__leader' })}
-          ${termlog(LOG, { cls: 'obj__log' })}
+
           <span class="obj__x obj__x--a">✕</span><span class="obj__x obj__x--b">✕</span>
           <span class="obj__px">${pixels('obj-a', 7)}</span>
         </div>
-        <div class="obj__body core" data-core></div>
+        <div class="winter-dome" aria-hidden="true">
+          ${globeBack()}
+          <div class="obj__body core" data-core></div>
+          ${globeFront()}
+          <span class="id__num">[ <span data-scramble>${CODE}</span> ]</span>
+        </div>
         ${brackets()}
       </figure>
 
@@ -104,7 +109,7 @@ function indexStrip(deck) {
     deck.style.setProperty('--at', String(i % cols()));
     items.forEach((n, k) => n.classList.toggle('is-lit', k === i));
   };
-  const step = () => { if (!held && seen && !document.hidden && !still()) go((at + 1) % items.length); };
+  const step = () => { if (!held && seen && !document.hidden && !still() && !document.documentElement.classList.contains('perf-lite')) go((at + 1) % items.length); };
   const hold = (e) => { const li = e.target.closest?.('.dstrip__item'); if (li) { held = true; go(items.indexOf(li)); } };
   const release = () => { held = false; };
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
@@ -140,14 +145,14 @@ export function mountHero(root) {
   let tm = 0; let stopScramble = null;
   if (!played && !still()) {
     played = true;
-    hero.classList.add('hero--acquiring');
+
     const o = { easing: OUT, fill: 'backwards' };
     const q = (s) => hero.querySelectorAll(s);
     q('.poster__wipe').forEach((n) => n.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 560, easing: SNAP, fill: 'both', delay: 120 }));
     q('.poster__text > :not(.poster__title)').forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { ...o, duration: 420, delay: 300 + i * 70 }));
     q('.obj__body').forEach((n) => n.animate([{ opacity: 0, transform: 'translateX(40px) scale(0.98)' }, { opacity: 1, transform: 'none' }], { ...o, duration: 700, delay: 160 }));
-    q('.gfx-lead__line, .id__bar, .poster__wide i').forEach((n, i) => n.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 520, easing: SNAP, fill: 'backwards', delay: 380 + i * 90 }));
-    q('.poster__stamp > *, .poster__id > *, .gfx-lead__label, .obj__x, .gfx-br').forEach((n, i) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'steps(3)', fill: 'backwards', delay: 260 + i * 45 }));
+    q('.gfx-lead__line, .poster__wide i').forEach((n, i) => n.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 520, easing: SNAP, fill: 'backwards', delay: 380 + i * 90 }));
+    q('.poster__stamp > *, .gfx-lead__label, .obj__x, .gfx-br').forEach((n, i) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'steps(3)', fill: 'backwards', delay: 260 + i * 45 }));
     q('.dstrip__rail').forEach((n) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, fill: 'backwards', delay: 480 }));
     q('.dstrip__item').forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { ...o, duration: 380, delay: 520 + i * 70 }));
     const stopLog = typeLog(hero.querySelector('.gfx-log'), { delay: 700 });

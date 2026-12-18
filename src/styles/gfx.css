@@ -68,3 +68,12 @@
 }
 .winter-paused :is(.flurry, .winter-glint, .winter-drop) { animation-play-state: paused !important; }
 @media print { .snowfall { display: none; } }
+
+.winter-trim { position: absolute; width: min(34%, 400px); color: var(--signal); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.fx-off, .perf-lite) .winter-drop { animation: winter-swing 6s ease-in-out infinite alternate; }
+  html:not(.fx-off, .perf-lite) .winter-glint { animation: winter-spark 4.2s ease-in-out infinite; }
+}
+@keyframes winter-swing { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes winter-spark { 0%, 100% { opacity: .68; transform: scale(.76); } 52% { opacity: 1; transform: scale(1.18); } }
+.is-offscreen :is(.winter-drop, .winter-glint) { animation-play-state: paused !important; }
