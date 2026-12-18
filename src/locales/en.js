@@ -4,7 +4,7 @@
 import { G } from './glossary.js';
 
 export default {
-  christmas: { edition: 'Christmas Edition', globe: 'A Christmas snow globe enclosing {scene}' },
+  christmas: { edition: 'Christmas Edition', tree: 'A tree of Christmas lights around {scene}', tminus: 'T-minus', left: '{d}D {h}H {m}M', merry: 'Merry Christmas', frozen: 'Frozen' },
   devlog: {
     eyebrow: 'Development log', title: 'Devlog', section: 'Updates',
     lead: 'Every update, improvement and fix to the TSA site, day by day. The same notes go to the Discord channel.',

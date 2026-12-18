@@ -9,6 +9,7 @@ import { heroSection, mountHero } from '../components/hero.js';
 import { eraRift, mountEraRift } from '../components/era-rift.js';
 import { dossierCard, mountDossier } from '../components/agent-dossier.js';
 import { pauseOffscreen, revealOnScroll } from '../effects/motion.js';
+import { frost, flake, garland, icicles, crystalDial } from '../gfx/lights.js';
 import { site } from '../data/content.js';
 import { divisions, divisionStats } from '../data/organization.js';
 import { getMilestones, isSampleProgress } from '../services/hub.js';
@@ -40,7 +41,7 @@ const mark = (n, title) => html`<div class="marker"><span class="marker__num">0$
   <svg viewBox="-32 -32 64 64"><use href="#ice-crystal"/></svg>TSA-0${n}</span></div>`;
 
 /** The command chart: the HQ seal, a bus with data running down it, one dossier card per
- *  Division. A sealed Division's card is taped over and its role redacted. */
+ *  Division. A sealed Division is frozen this season: iced over, its role redacted. */
 function orgMap() {
   const open = divisions.filter((d) => !d.sealed);
   const teams = open.reduce((n, d) => n + divisionStats(d.id).teams, 0);
@@ -62,13 +63,13 @@ function orgMap() {
       const s = divisionStats(d.id);
       return html`<li class="${d.sealed ? 'is-sealed' : ''}"><span class="orgmap__drop" aria-hidden="true"><i style="--d:${i * 0.35}s"></i></span>
         <a class="dnode ${d.sealed ? 'is-sealed' : ''}" href="#/divisions/${d.id}" style="--div:${d.accent}" ${d.sealed ? html`data-locked` : ''}>
-        <span class="dnode__top" aria-hidden="true"><span>DIV-0${d.number ?? i + 1}</span><b>${d.sealed ? t('home2.org.sealed') : t('home2.org.active')}</b></span>
+        <span class="dnode__top" aria-hidden="true"><span>DIV-0${d.number ?? i + 1}</span><b>${d.sealed ? t('christmas.frozen') : t('home2.org.active')}</b></span>
         <span class="dnode__num" aria-hidden="true">${ROMAN[(d.number ?? i + 1) - 1] || ''}</span>
         <span class="dnode__mark" ${d.sealed ? html`data-lock` : ''}>${insignia({ glyph: d.glyph, title: '', strokeWidth: 1.2 })}</span>
         <span class="dnode__name">${d.name}</span>
         ${d.sealed ? html`<span class="dnode__role dnode__redact"><i></i><i></i></span>` : html`<span class="dnode__role">${d.specialization ? L(d.specialization) : ''}</span>`}
-        <span class="dnode__meta label">${d.sealed ? html`${icons.lock} ${t('home2.org.sealed')}` : html`<span class="dnode__pips" aria-hidden="true">${Array.from({ length: Math.min(s.teams, 8) }, () => html`<i></i>`)}</span>${t('home2.org.teams', { n: s.teams })}`}</span>
-        ${d.sealed ? html`<span class="dnode__tape" aria-hidden="true"><span>${Array.from({ length: 6 }, () => `${t('home2.org.sealed')} // `).join('')}</span></span>` : ''}
+        <span class="dnode__meta label">${d.sealed ? html`${flake} ${t('christmas.frozen')}` : html`<span class="dnode__pips" aria-hidden="true">${Array.from({ length: Math.min(s.teams, 8) }, () => html`<i></i>`)}</span>${t('home2.org.teams', { n: s.teams })}`}</span>
+        ${d.sealed ? frost() : ''}
       </a></li>`;
     })}</ul>
   </div>`;
@@ -134,9 +135,8 @@ export default function homePage(root, { setTitle }) {
     </section>
 
     <section class="enlist" id="recruitment" aria-labelledby="recruit-title">
-      <div class="enlist__field" aria-hidden="true" data-loop>
-        <div class="enlist__radar"><i></i></div>
-      </div>
+      ${garland({ cls: 'enlist__lights', spans: 5, sag: 30 })}
+      <div class="enlist__field" aria-hidden="true" data-loop>${crystalDial('enlist__dial')}</div>
       <div class="container">
         ${mark(4, t('home2.marks.recruit'))}
         <div class="enlist__grid">
@@ -145,12 +145,12 @@ export default function homePage(root, { setTitle }) {
             <p class="enlist__sub">${t('home.recruit.sub')}</p>
             ${ctaButton('btn')}
           </div>
-          <div class="reveal" data-loop>${dossierCard()}</div>
+          <div class="enlist__card reveal" data-loop>${dossierCard()}${icicles('enlist__ice')}</div>
         </div>
         <ol class="enlist__steps reveal">${['s1', 's2', 's3'].map((k, i) => {
           const st = i < stage ? 'done' : i === stage ? 'current' : 'todo';
           const tag = st === 'done' ? (i === 0 ? t('home.recruit.verifiedAs', { u: user.username }) : t('home.recruit.done')) : st === 'current' ? t('home.recruit.next') : '';
-          return html`<li class="is-${st}" ${st === 'current' ? html`aria-current="step"` : ''}><strong>${t(`home.recruit.${k}.title`)}</strong><span>${t(`home.recruit.${k}.body`)}</span>${tag ? html`<span class="enlist__tag">${tag}</span>` : ''}</li>`;
+          return html`<li class="is-${st}" ${st === 'current' ? html`aria-current="step"` : ''}><span class="enlist__led" aria-hidden="true"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 3Q50 34 100 3"/></svg><i></i></span><strong>${t(`home.recruit.${k}.title`)}</strong><span>${t(`home.recruit.${k}.body`)}</span>${tag ? html`<span class="enlist__tag">${tag}</span>` : ''}</li>`;
         })}</ol>
       </div>
     </section>`);

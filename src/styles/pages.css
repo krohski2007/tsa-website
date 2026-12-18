@@ -868,3 +868,18 @@ body:not([data-route="home"]) #main { background: radial-gradient(ellipse 72% 49
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   html:not(.fx-off, .perf-lite) .chip:hover { transform: translateY(-2px); }
 }
+
+/* frozen Divisions (Christmas): the sealed strip and list row are iced over */
+.seal--frozen { color: var(--signal); border-color: color-mix(in srgb, var(--signal) 60%, transparent); }
+.seal--frozen .flake-ico { width: 14px; height: 14px; }
+.odiv.is-sealed .odiv__txt .flake-ico { width: 12px; height: 12px; vertical-align: -1px; margin-right: 4px; color: var(--signal); }
+.odiv .frost__icicles { height: 22px; }
+.strip.is-sealed .frost { z-index: 1; }
+/* seasonal header vignette (gfx/winter-post.js): a grove of light cones on a surveyed ground line */
+.winter-post { aspect-ratio: 540 / 340; }
+.winter-post > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.post__orbit { fill: color-mix(in srgb, var(--sky) 40%, transparent); stroke: var(--signal); stroke-width: 1; opacity: .5; }
+.post__orbit--dash { fill: none; stroke-dasharray: 1 7; stroke-width: 3; opacity: .6; }
+.post__ground { stroke: var(--signal); stroke-width: 1.2; opacity: .6; }
+.post__ticks { stroke: var(--signal); stroke-width: 1; opacity: .45; }
+.post__tag { fill: var(--ink-3); font: 700 9px var(--mono); letter-spacing: .18em; }

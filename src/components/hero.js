@@ -13,8 +13,7 @@ import { html, raw } from '../utils/dom.js';
 import { t, L } from '../i18n/index.js';
 import { icons, insignia } from './icons.js';
 import { asset } from '../utils/asset.js';
-import { ornaments } from '../gfx/winter.js';
-import { alps, globeBack, globeFront } from '../gfx/snow-globe.js';
+import { garland, lightTree, flake } from '../gfx/lights.js';
 import { ctaButton } from './navigation.js';
 import { atmo, barcode, pixels, brackets, ghost, leader, termlog, typeLog, scramble } from '../gfx/index.js';
 import { site } from '../data/content.js';
@@ -31,7 +30,7 @@ function unit(d, i) {
     <a href="#/divisions/${d.id}" aria-label="${t('p8.hero.toRealm', { name: d.name })}" ${d.sealed ? raw('data-locked') : ''}>
       <span class="dstrip__mark" ${d.sealed ? raw('data-lock') : ''}>${insignia({ glyph: d.glyph, title: '', strokeWidth: 1.6 })}</span>
       <span class="dstrip__name">${d.name}</span>
-      <span class="dstrip__sub">${d.sealed ? html`${icons.lock} ${t('home2.org.sealed')}` : html`${d.specialization ? L(d.specialization) : ''} <b>· ${t('home2.org.teams', { n: s.teams })}</b>`}</span>
+      <span class="dstrip__sub">${d.sealed ? html`${flake} ${t('christmas.frozen')}` : html`${d.specialization ? L(d.specialization) : ''} <b>· ${t('home2.org.teams', { n: s.teams })}</b>`}</span>
       <span class="dstrip__no" aria-hidden="true">0${i + 1}</span>
     </a></li>`;
 }
@@ -40,10 +39,9 @@ export function heroSection(alt) {
   return html`<section class="hero" aria-labelledby="hero-title">
     ${atmo('tsa-hero', { lines: 0 })}
     ${ghost('ETERNAL', { cls: 'hero__ghost' })}
+    ${garland({ cls: 'hero__lights', spans: 6, sag: 22 })}
 
     <div class="container poster">
-      ${alps()}
-      ${ornaments()}
       <div class="poster__stamp" aria-hidden="true">
         <span class="stamp__code"><i class="stamp__corner"></i>//HQ-INTERMEDIA</span>
         <span class="stamp__coord">00°00'00" N · ∞°00'00" E</span>
@@ -60,17 +58,16 @@ export function heroSection(alt) {
         <div class="poster__ctas">${ctaButton('btn')}<a class="btn btn--ghost" href="#world">${t('home.enter')}</a></div>
       </div>
 
-      <figure class="obj" role="img" aria-label="${t('christmas.globe', { scene: alt })}">
+      <figure class="obj" role="img" aria-label="${t('christmas.tree', { scene: alt })}">
         <div class="obj__hud" aria-hidden="true">
           ${leader({ label: html`HQ // <b>${t('home2.org.hqSub')}</b>`, value: '1129.40', cls: 'obj__leader' })}
           <span class="obj__x obj__x--a">✕</span><span class="obj__x obj__x--b">✕</span>
           <span class="obj__px">${pixels('obj-a', 7)}</span>
+          <span class="obj__count"><span>${t('christmas.tminus')} // 25.12</span><b data-xmas>&nbsp;</b></span>
         </div>
-        <div class="winter-dome" aria-hidden="true">
-          ${globeBack()}
-          <div class="obj__body core" data-core></div>
-          ${globeFront()}
-          <span class="id__num">[ <span data-scramble>${CODE}</span> ]</span>
+        <div class="obj__stage">
+          ${lightTree(html`<div class="obj__body core" data-core></div>`)}
+          <span class="id__num" aria-hidden="true">[ <span data-scramble>${CODE}</span> ]</span>
         </div>
         ${brackets()}
       </figure>
@@ -124,6 +121,22 @@ function indexStrip(deck) {
   };
 }
 
+/** Days, hours and minutes to Christmas Day (local time). After the 25th it wishes a merry Christmas. */
+function countdown(el) {
+  if (!el) return () => {};
+  const tick = () => {
+    const now = new Date();
+    const day = new Date(now.getFullYear(), 11, 25);
+    const p = (n) => String(n).padStart(2, '0');
+    if (now >= day) { el.textContent = now.getDate() <= 26 && now.getMonth() === 11 ? t('christmas.merry') : ''; return; }
+    const m = Math.floor((day - now) / 60000);
+    el.textContent = t('christmas.left', { d: p(Math.floor(m / 1440)), h: p(Math.floor(m / 60) % 24), m: p(m % 60) });
+  };
+  tick();
+  const id = setInterval(tick, 30000);
+  return () => clearInterval(id);
+}
+
 export function mountHero(root) {
   const hero = root.querySelector('.hero');
   if (!hero) return () => {};
@@ -154,6 +167,7 @@ export function mountHero(root) {
     const stopLog = typeLog(hero.querySelector('.gfx-log'), { delay: 700 });
     tm = setTimeout(() => { const stops = [...hero.querySelectorAll('[data-scramble]')].map((n) => scramble(n)); stopScramble = () => { stops.forEach((f) => f()); stopLog(); }; }, 420);
   }
+  const stopCount = countdown(hero.querySelector('[data-xmas]'));
   // the citadel loads with Three.js, after the text
   let map = null; let gone = false;
   const stage = hero.querySelector('[data-core]');
@@ -162,5 +176,5 @@ export function mountHero(root) {
     map = createCitadel(stage, { picture: asset('assets/v8/castle-night.webp'), still });
     stage.classList.add('is-ready');
   }).catch(() => {});
-  return () => { gone = true; stopIndex(); map?.dispose(); clearTimeout(tm); stopScramble?.(); off(); f.stop(); removeEventListener('pointermove', onMove); };
+  return () => { gone = true; stopIndex(); stopCount(); map?.dispose(); clearTimeout(tm); stopScramble?.(); off(); f.stop(); removeEventListener('pointermove', onMove); };
 }

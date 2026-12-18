@@ -66,14 +66,81 @@
   70% { transform: translate3d(16px, calc(.7 * var(--stride)), 0); }
   100% { transform: translate3d(0, var(--stride), 0); }
 }
-.winter-paused :is(.flurry, .winter-glint, .winter-drop) { animation-play-state: paused !important; }
+.winter-paused :is(.flurry, .winter-drop) { animation-play-state: paused !important; }
 @media print { .snowfall { display: none; } }
 
 .winter-trim { position: absolute; width: min(34%, 400px); color: var(--signal); pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.fx-off, .perf-lite) .winter-drop { animation: winter-swing 6s ease-in-out infinite alternate; }
-  html:not(.fx-off, .perf-lite) .winter-glint { animation: winter-spark 4.2s ease-in-out infinite; }
 }
 @keyframes winter-swing { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
-@keyframes winter-spark { 0%, 100% { opacity: .68; transform: scale(.76); } 52% { opacity: 1; transform: scale(1.18); } }
-.is-offscreen :is(.winter-drop, .winter-glint) { animation-play-state: paused !important; }
+.is-offscreen .winter-drop { animation-play-state: paused !important; }
+
+/* ---------- Christmas lights (gfx/lights.js) ---------- */
+/* bulbs: a dark socket, a coloured glass, one fine highlight */
+.led-cap { fill: var(--pine); }
+.led { stroke: none; } .led-r { fill: var(--led-r); } .led-g { fill: var(--led-g); } .led-i { fill: var(--led-i); } .led-w { fill: var(--led-w); }
+.led-hi { fill: none; stroke: var(--snow); stroke-width: 1; stroke-linecap: round; opacity: .7; }
+.led--far { opacity: .42; }
+.garland__wire { fill: none; stroke: var(--wire); stroke-width: 1.5; }
+.garland__wire--twist { stroke-dasharray: 5 4; opacity: .8; }
+.garland__hook { fill: var(--wire); }
+.garland { position: relative; pointer-events: none; }
+.garland > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* halo planes: whole <svg> elements fade, so the browser composites them instead of repainting */
+.glow-plane { mix-blend-mode: screen; }
+.day .glow-plane { mix-blend-mode: normal; opacity: .55; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.fx-off, .perf-lite) .glow-plane { animation: led-breathe 2.6s ease-in-out infinite alternate; }
+  html:not(.fx-off, .perf-lite) .glow-plane--1 { animation-delay: -1.3s; }
+  html:not(.fx-off, .perf-lite) .glow-plane--2 { animation-delay: -.65s; animation-duration: 1.9s; }
+}
+@keyframes led-breathe { from { opacity: .18; } to { opacity: 1; } }
+.is-offscreen .glow-plane, .winter-paused .glow-plane { animation-play-state: paused !important; }
+
+/* line-drawn ornaments hanging from a short string (winter.js ornaments) */
+.winter-trim { position: absolute; width: min(34%, 400px); overflow: visible; color: var(--signal); pointer-events: none; }
+.orn-thread { stroke: var(--wire); stroke-width: 1; }
+.orn-body { fill: var(--bg); stroke: currentColor; stroke-width: 1.4; }
+.orn-line { fill: none; stroke: currentColor; stroke-width: .8; opacity: .65; }
+.orn-cap, .orn-band { fill: none; stroke: var(--gold); stroke-width: 1.5; }
+.orn-band--fill { fill: color-mix(in srgb, var(--gold) 18%, transparent); stroke-linejoin: bevel; }
+.orn-led { fill: var(--led-w); }
+.orn-flake { color: var(--signal); }
+
+/* the tree of light: strands from a star to a ring on the ground; the hologram stands inside */
+.tree { position: relative; width: 100%; aspect-ratio: 1; }
+.tree > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tree__core { position: absolute; inset: 27% 15% 11%; }
+.tree__strand { stroke: var(--signal); stroke-width: .9; opacity: .32; }
+.tree__far .tree__strand { opacity: .14; }
+.tree__ring { fill: none; stroke: var(--signal); stroke-width: 1.4; opacity: .55; }
+.tree__ring--dash { stroke-dasharray: 2 7; stroke-width: 2; opacity: .45; }
+.tree__ticks { stroke: var(--signal); stroke-width: 1; opacity: .4; }
+.tree__hoop { fill: none; stroke: var(--signal); stroke-width: .8; stroke-dasharray: 1 6; opacity: .5; }
+.tree__pool { fill: url(#led-halo-w); opacity: .28; }
+.tree__star { fill: color-mix(in srgb, var(--gold) 30%, transparent); stroke: var(--gold); stroke-width: 1.6; stroke-linejoin: bevel; }
+.tree__star-in { fill: var(--led-w); }
+.tree__mast { stroke: var(--gold); stroke-width: 1.4; }
+.tree__aura { opacity: .7; }
+.day .tree__strand { opacity: .4; } .day .tree__pool { opacity: .16; }
+
+/* ice over a frozen (sealed) card */
+.frost { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ice-edge) 34%, transparent), transparent 22%),
+    radial-gradient(ellipse at 0 100%, var(--ice-film), transparent 46%),
+    radial-gradient(ellipse at 100% 30%, var(--ice-film), transparent 42%),
+    var(--ice-film);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ice-edge) 50%, transparent), inset 0 0 24px color-mix(in srgb, var(--ice-edge) 22%, transparent); }
+.frost__icicles { position: absolute; left: 0; top: 0; width: 100%; height: 40px; fill: var(--ice-edge); filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--rime) 60%, transparent)); }
+.frost__rime { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--rime); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.frost__flake { position: absolute; right: -18px; bottom: -22px; width: 120px; height: 120px; color: var(--rime); opacity: .55; }
+.frost__sheen { position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%; background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--ice-edge) 30%, transparent) 50%, transparent); transform: translateX(-120%) skewX(-14deg); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.fx-off, .perf-lite) .frost__sheen { animation: frost-sheen 6.5s var(--ease) infinite; }
+}
+@keyframes frost-sheen { 0%, 62% { transform: translateX(-120%) skewX(-14deg); } 100% { transform: translateX(420%) skewX(-14deg); } }
+.is-offscreen .frost__sheen, .winter-paused .frost__sheen { animation-play-state: paused !important; }
+.flake-ico { width: 1.1em; height: 1.1em; flex: none; color: currentColor; }
+.frozen-label { color: var(--signal); }

@@ -10,8 +10,9 @@
 .hero > .atmo { opacity: .36; }
 .hero__ghost { position: absolute; left: -1.5vw; top: 28%; z-index: -2; font-size: clamp(220px, 31vw, 560px); opacity: .16; }
 .poster { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); grid-template-rows: auto 1fr auto; padding-block: 24px; }
-.alps { position: absolute; z-index: -1; left: 50%; bottom: -1px; transform: translateX(-50%); width: 100vw; max-width: none; height: min(72%, 40vw); pointer-events: none; mask-image: linear-gradient(108deg, transparent 32%, var(--ink) 60%); }
-.poster .winter-trim { top: calc(0px - var(--topbar-h)); left: 29%; width: 30%; }
+/* string lights across the top, just under the bar */
+.hero__lights { position: absolute; z-index: 1; left: 0; right: 0; top: calc(var(--topbar-h) - 8px); height: 70px; }
+.poster { padding-top: 56px; }
 .poster__stamp { grid-area: 1 / 1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 18px; color: var(--ink-2); }
 .stamp__code { font: 800 18px/1 var(--display); letter-spacing: .06em; }
 .stamp__coord { font: 700 10px/1.4 var(--mono); letter-spacing: .08em; }
@@ -33,14 +34,15 @@
 .poster__wide i { flex: 1; height: 1px; background: var(--ink-2); transform-origin: left; }
 .poster__wide b { color: var(--ink); }
 
-/* The dome, hologram and etched serial share one 720 × 680 coordinate system. */
-.obj { grid-area: 1 / 2 / 3 / 3; position: relative; display: grid; place-items: center; margin: 4px 0 10px; }
-.winter-dome { position: relative; width: min(100%, max(520px, 74svh)); aspect-ratio: 720 / 680; }
-.snow-globe { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.obj__body { position: absolute; inset: 15% 3% 22%; }
-.core__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; mask-image: radial-gradient(ellipse, var(--ink) 53%, transparent 73%); opacity: 0; transition: opacity 700ms var(--ease-out); }
+/* The tree of light, the hologram inside it and the etched serial share one 720 × 720 drawing. */
+.obj { grid-area: 1 / 2 / 3 / 3; position: relative; display: grid; place-items: center; margin: -36px 0 4px; }
+.obj__stage { position: relative; width: min(100%, max(480px, 70svh)); }
+.obj__body { position: absolute; inset: 6% 2% -3%; }
+.core__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; mask-image: radial-gradient(ellipse 48% 50% at 50% 55%, var(--ink) 60%, transparent 100%); opacity: 0; transition: opacity 700ms var(--ease-out); }
 .core.is-ready .core__canvas { opacity: 1; }
-.id__num { position: absolute; inset: 82.4% 33% 8.6%; display: flex; gap: .35em; align-items: center; justify-content: center; color: var(--starlight); font: 700 clamp(16px, 2.1vw, 31px)/1 var(--display); letter-spacing: .09em; }
+.id__num { position: absolute; left: 50%; top: 93%; transform: translateX(-50%); display: flex; gap: .4em; align-items: center; white-space: nowrap; padding: 5px 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--signal); font: 700 clamp(15px, 1.3vw, 20px)/1 var(--display); letter-spacing: .14em; }
+.obj__count { position: absolute; left: 3%; top: 15%; display: grid; gap: 6px; padding-left: 12px; border-left: 2px solid var(--gold); font: 700 10px/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
+.obj__count b { font: 800 clamp(22px, 2vw, 32px)/1 var(--display); letter-spacing: .06em; color: var(--ink); }
 .obj__hud { position: absolute; inset: 0; pointer-events: none; color: var(--ink-2); }
 .obj__leader { position: absolute; top: 4%; right: 2%; --lead: 35px; }
 .obj__log { grid-column: 1 / -1; }
@@ -77,7 +79,7 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
 .dstrip__item a:is(:hover, :focus-visible)::before { opacity: 1; } .dstrip__item a:is(:hover, :focus-visible)::after { transform: none; }
 .dstrip__item a:is(:hover, :focus-visible) .dstrip__mark { transform: translateY(-3px); }
 .dstrip__item a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; box-shadow: none; }
-.dstrip__item.is-sealed { --c: var(--panel-ink-2); } .dstrip__item.is-sealed .dstrip__mark { opacity: 0.45; } .dstrip__item.is-sealed .dstrip__name { color: var(--panel-ink-2); }
+.dstrip__item.is-sealed { --c: var(--crystal); } .dstrip__item.is-sealed .dstrip__sub { color: var(--crystal); } .dstrip__sub .flake-ico { width: 12px; height: 12px; } .dstrip__item.is-sealed .dstrip__mark { opacity: 0.45; } .dstrip__item.is-sealed .dstrip__name { color: var(--panel-ink-2); }
 .dstrip__code { align-self: center; padding: 16px 0; font: 700 13px/1 var(--mono); letter-spacing: 0.06em; color: var(--panel-ink-2); white-space: nowrap; } .dstrip__code i { font-style: normal; color: var(--accent); font-size: 18px; }
 
 @media (max-width: 1810px) { .dstrip__code { display: none; } }
@@ -86,7 +88,6 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
 @media (max-width: 1100px) {
   .poster__tag { gap: 8px; font-size: 11px; }
   .obj__leader { top: 1%; }
-  .poster .winter-trim { left: 34%; width: 34%; }
 }
 @media (max-width: 900px) {
   .hero__ghost { top: 29%; font-size: 58vw; }
@@ -94,14 +95,12 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
   .poster__stamp, .obj__leader, .obj__log, .obj__px { display: none; }
   .poster__text, .obj, .poster__wide { grid-area: auto; }
   .poster__text { padding-block: 12px; }
-  .poster .winter-trim { width: min(48%, 310px); left: auto; right: -3%; top: -4px; }
   .poster__tag span:last-child { display: none; }
   .poster__title { font-size: clamp(106px, 29vw, 172px); }
   .poster__lead { margin-top: 8px; padding-top: 10px; font-size: 17px; }
   .poster__ctas { margin-top: 16px; }
   .poster__wide span { letter-spacing: .2em; }
   .obj { margin: 0 auto 12px; width: min(100%, 500px); }
-  .alps { height: min(73vw, 400px); mask-image: none; }
   .dstrip__deck { --cols: 2; }
   .dstrip__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dstrip__item { border-top: 1px solid var(--panel-line); }
 }
@@ -307,14 +306,16 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
 .dnode__meta { position: relative; margin-top: auto; padding-top: 8px; color: var(--accent-ink); display: inline-flex; align-items: center; gap: 8px; } .dnode__meta svg { width: 10px; height: 11px; }
 .dnode__pips { display: inline-flex; gap: 3px; } .dnode__pips i { width: 7px; height: 7px; background: var(--div-c); }
 .dnode.is-sealed { border-top-color: var(--line-2); } .dnode.is-sealed .dnode__mark { opacity: 0.4; } .dnode.is-sealed .dnode__name, .dnode.is-sealed .dnode__meta, .dnode.is-sealed .dnode__top b { color: var(--ink-3); }
-.dnode__tape { position: absolute; left: -25%; right: -25%; top: 58px; height: 28px; rotate: -11deg; display: flex; align-items: center; overflow: hidden; background: var(--accent); border-block: 2px solid var(--on-accent); }
-.dnode__tape span { flex: none; white-space: nowrap; font: 700 12px/1 var(--mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--on-accent); animation: tape-run 20s linear infinite; }
-@keyframes tape-run { to { transform: translateX(-50%); } }
+/* frozen this season: the sealed card is iced over (gfx/lights.js frost) */
+.dnode.is-sealed { border-top-color: var(--ice-edge); background: linear-gradient(180deg, color-mix(in srgb, var(--frost) 16%, var(--surface)), var(--surface) 70%); }
+.dnode.is-sealed .dnode__top b, .dnode.is-sealed .dnode__meta { color: var(--signal); }
+.dnode.is-sealed .dnode__top b::before { content: none; }
+.dnode.is-sealed .dnode__meta .flake-ico { width: 13px; height: 13px; }
 @media (hover: hover) { .dnode:not(.is-sealed):hover { transform: translateY(-4px); } .dnode:not(.is-sealed):hover .dnode__num { transform: translateX(-8px); } }
 /* still: no data runs down the bus, the seal and the tapes hold */
 .fx-off :is(.orgmap__stem, .orgmap__drop) i, .perf-lite :is(.orgmap__stem, .orgmap__drop) i { display: none; }
 @media (prefers-reduced-motion: reduce) { :is(.orgmap__stem, .orgmap__drop) i { display: none; } }
-.perf-lite :is(.oseal__ring, .dnode__tape span) { animation: none; }
+.perf-lite .oseal__ring { animation: none; }
 @media (max-width: 900px) { .orgmap__row { --n: 2 !important; padding-top: 12px; } .orgmap__row::before, .orgmap__drop, .orgmap__row > li::before { display: none; } .orgmap__stem { height: 28px; } }
 @media (max-width: 540px) { .orgmap__row { --n: 1 !important; } .orgmap__hq { padding-right: 26px; gap: 16px; } .oseal { width: 72px; } .orgmap__hq strong { font-size: 24px; } }
 
@@ -338,83 +339,65 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
 .mile__state { color: var(--ink-3); } .mile.is-live .mile__state { color: var(--accent-ink); font-weight: 700; }
 @media (max-width: 640px) { .track { grid-template-columns: 1fr; padding: 0 0 0 34px; gap: 22px; } .track::before { left: 7px; right: auto; top: 6px; bottom: 6px; width: 3px; height: auto; } .track__done { display: none; } .mile__dot { position: absolute; left: -34px; top: 6px; margin: 0; } .mile.is-live .mile__dot { margin: -3px 0 0 -3px; } }
 
-/* 04 Recruitment: a dark band in both themes */
-.enlist { position: relative; isolation: isolate; padding-block: var(--s6); color: var(--deep-ink); background: var(--deep);
-  --ink: var(--deep-ink); --ink-2: var(--deep-ink-2); --ink-3: #8c8e96; --bg: var(--deep); --surface: #18191c; --line: rgba(233, 233, 228, 0.14); --line-2: rgba(233, 233, 228, 0.3); --accent-ink: var(--accent); --glass-edge: var(--line-2); --focus: 0 0 0 2px var(--deep), 0 0 0 4px var(--accent); }
-.enlist::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: var(--hazard); }
+/* 04 Recruitment: a dark band in both themes, strung with lights; the steps are bulbs on one wire */
+.enlist { position: relative; isolation: isolate; padding-block: calc(var(--s6) + 24px) var(--s6); color: var(--deep-ink); background: var(--deep);
+  --ink: var(--deep-ink); --ink-2: var(--deep-ink-2); --ink-3: var(--enlist-ink-3); --bg: var(--deep); --surface: var(--panel); --line: var(--panel-line); --line-2: color-mix(in srgb, var(--panel-ink-2) 40%, transparent);
+  --accent-ink: var(--accent); --glass-edge: var(--line-2); --signal: var(--crystal); --wire: var(--wire-dark); --focus: 0 0 0 2px var(--deep), 0 0 0 4px var(--accent); }
+.enlist__lights { position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 80px; }
 .enlist::after {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: 12px 0 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 79% 46%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 46%),
-    radial-gradient(ellipse at 49% 72%, color-mix(in srgb, var(--tint) 15%, transparent), transparent 58%),
-    radial-gradient(circle, var(--line) 0.8px, transparent 1.3px) center / 28px 28px;
-  mask-image: linear-gradient(90deg, transparent 8%, #000 64%);
-}
-.enlist__field {
-  position: absolute;
-  z-index: -1;
-  inset: 12px 0 0;
-  overflow: hidden;
-  pointer-events: none;
-  mask-image: linear-gradient(90deg, transparent 15%, #000 66%);
-}
-.enlist__field::before, .enlist__field::after {
-  content: '';
-  position: absolute;
-  inset: 20% -15% 9% 27%;
-  border-radius: 50%;
-  border-top: 1px solid color-mix(in srgb, var(--tint) 55%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
-  transform: rotate(-24deg);
-  mask-image: linear-gradient(105deg, transparent 6%, #000 32% 70%, transparent 95%);
-}
-.enlist__field::after {
-  inset: 29% -13% 13% 33%;
-  transform: rotate(-32deg);
-  opacity: 0.52;
-}
-.enlist__radar {
-  position: absolute;
-  top: clamp(36px, 6vw, 120px);
-  right: clamp(-90px, 1vw, 30px);
-  width: clamp(540px, 57vw, 1100px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  transform: rotate(-18deg) scaleY(0.64);
-  background:
-    repeating-radial-gradient(circle, transparent 0 10.2%, var(--line) 10.35% 10.5%, transparent 10.7% 12%);
-  mask-image: radial-gradient(circle, #000 28%, transparent 71%);
-}
-.enlist__radar i {
-  position: absolute;
   inset: 0;
-  background: conic-gradient(from 45deg, transparent 0 285deg, color-mix(in srgb, var(--tint) 16%, transparent) 328deg, color-mix(in srgb, var(--accent) 32%, transparent) 358deg, transparent 360deg);
-  mask-image: radial-gradient(circle, transparent 12%, #000 44%, transparent 71%);
-  animation: enlist-sweep 17s linear infinite;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 76% 52%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 42%),
+    radial-gradient(ellipse at 20% 110%, color-mix(in srgb, var(--led-g) 9%, transparent), transparent 50%),
+    radial-gradient(circle, var(--line) 0.8px, transparent 1.3px) center / 28px 28px;
 }
-@keyframes enlist-sweep { to { transform: rotate(360deg); } }
-.enlist__field.is-offscreen .enlist__radar i { animation-play-state: paused; }
-.fx-off .enlist__radar i, .perf-lite .enlist__radar i { animation: none; }
-@media (prefers-reduced-motion: reduce) { .enlist__radar i { animation: none; } }
-@media (max-width: 640px) {
-  .enlist__field { mask-image: linear-gradient(90deg, transparent, #000 65%); }
-  .enlist__radar { top: 24%; right: -48%; opacity: 0.7; }
+.enlist__field { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.enlist__dial { position: absolute; top: 50%; right: max(-160px, calc(50% - 860px)); width: min(980px, 80vw); height: auto; transform: translateY(-46%); color: var(--crystal); opacity: .5; }
+.dial__ring, .dial__arm { fill: none; stroke: currentColor; stroke-width: 1.2; }
+.dial__ring--dash { stroke-dasharray: 2 10; stroke-width: 2.4; opacity: .7; }
+.dial__ticks { stroke: currentColor; stroke-width: 1; opacity: .6; }
+.dial__arm { opacity: .55; stroke-linejoin: bevel; }
+.dial__node { fill: var(--led-g); }
+.dial__turn { transform-box: view-box; transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.fx-off, .perf-lite) .enlist__dial { animation: dial-turn 140s linear infinite; }
 }
+@keyframes dial-turn { from { transform: translateY(-46%) rotate(0); } to { transform: translateY(-46%) rotate(1turn); } }
+.enlist__field.is-offscreen .enlist__dial { animation-play-state: paused; }
 .enlist .marker::before { background: var(--deep-ink); }
 .enlist__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(40px, 8vw, 120px); align-items: center; }
 .enlist__title { font: 800 clamp(44px, 5.6vw, 84px)/1.02 var(--display); text-transform: uppercase; } .enlist__title span { display: block; } .enlist__title span:last-child { color: var(--accent); }
 .enlist__sub { font-size: var(--fs-lead); line-height: 1.5; color: var(--ink-2); max-width: 36ch; margin: var(--s3) 0 var(--s4); }
+.enlist__card { position: relative; filter: drop-shadow(0 30px 40px rgba(0, 6, 20, .5)); }
+.enlist__ice { position: absolute; left: 0; right: 24px; top: 0; height: 34px; pointer-events: none; }
+.icicles svg { display: block; width: 100%; height: 100%; fill: var(--ice-edge); }
+.enlist .dossier { padding-top: 40px; background: var(--panel) var(--topo-panel) center / cover; border-color: var(--panel-line); }
+
 .enlist__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s5); counter-reset: step; }
-.enlist__steps li { counter-increment: step; position: relative; display: grid; gap: 6px; align-content: start; padding-top: 22px; border-top: 3px solid var(--line-2); color: var(--ink-2); font-size: 15px; }
+.enlist__steps li { counter-increment: step; position: relative; display: grid; gap: 6px; align-content: start; padding-top: 52px; color: var(--ink-2); font-size: 15px; }
 .enlist__steps li::before { content: '0' counter(step); font: 700 12px/1 var(--mono); letter-spacing: 0.14em; color: var(--ink-3); }
-.enlist__steps .is-current { border-top-color: var(--accent); } .enlist__steps .is-current::before { color: var(--accent); }
-.enlist__steps .is-done { border-top-color: var(--ok); }
+.enlist__led { position: absolute; left: 0; top: 0; right: calc(-1 * var(--s4)); height: 30px; }
+.enlist__steps li:last-child .enlist__led { right: 0; }
+.enlist__led svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.enlist__led path { fill: none; stroke: var(--wire); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+/* the bulb: a socket and a glass; done = steady gold, current = ice and breathing, to do = unlit */
+.enlist__led i { position: absolute; left: 0; top: 4px; width: 14px; height: 22px; border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%; border: 1.5px solid var(--line-2); translate: -50% 0; }
+.enlist__led i::before { content: ''; position: absolute; left: 50%; top: -8px; width: 8px; height: 7px; translate: -50% 0; background: var(--pine); border: 1px solid var(--line-2); }
+.enlist__led i::after { content: ''; position: absolute; inset: -22px; border-radius: 50%; background: radial-gradient(circle, var(--led-c), transparent 65%); opacity: 0; }
+.enlist__steps .is-done .enlist__led i { --led-c: var(--led-g); background: var(--led-g); border-color: var(--led-g); }
+.enlist__steps .is-done .enlist__led i::after { opacity: .55; }
+.enlist__steps .is-current .enlist__led i { --led-c: var(--led-i); background: var(--led-i); border-color: var(--led-i); }
+.enlist__steps .is-current .enlist__led i::after { opacity: .9; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.fx-off, .perf-lite) .enlist__steps .is-current .enlist__led i::after { animation: led-breathe 1.6s ease-in-out infinite alternate; }
+}
+.enlist__steps .is-current::before { color: var(--accent); }
 .enlist__steps strong { font: 800 26px/1.05 var(--display); text-transform: uppercase; color: var(--ink); }
-.enlist__tag { font: 700 12px/1.6 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); } .is-done .enlist__tag { color: var(--ok); }
+.enlist__tag { font: 700 12px/1.6 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); } .is-done .enlist__tag { color: var(--led-g); }
 
 /* agent dossier card */
 .dossier { position: relative; display: grid; gap: 18px; padding: 28px 28px 34px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 0; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); }
@@ -450,3 +433,6 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
 .enlist .marker__reg { color: var(--accent); }
 .timeline-field { border-block: 1px solid var(--line-2); padding-block: 28px; }
 @media (max-width: 640px) { .marker__reg { letter-spacing: .05em; } }
+.dnode.is-sealed .dnode__top { margin-top: 18px; }
+.dnode .frost__icicles { height: 30px; }
+.obj__x--a { display: none; }

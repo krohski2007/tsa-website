@@ -15,6 +15,7 @@ import { getApplication } from '../state/application.js';
 import { profileAccess } from '../state/cta.js';
 import { ctaButton } from '../components/navigation.js';
 import { orbit, ghost, brackets, hatch } from '../gfx/index.js';
+import { frost, flake } from '../gfx/lights.js';
 import { still } from '../effects/motion.js';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -27,8 +28,8 @@ function tree() {
       return html`<li><button class="odiv ${d.sealed ? 'is-sealed' : ''}" type="button" style="--div:${d.accent}" data-pick-div="${d.id}" aria-pressed="false">
         <span class="odiv__no" aria-hidden="true">${pad(d.number)}</span>
         <span class="odiv__mark" aria-hidden="true">${insignia({ glyph: d.glyph, title: '', strokeWidth: 1.4 })}</span>
-        <span class="odiv__txt"><strong>${d.name}</strong><span>${d.sealed ? html`${icons.lock} ${t('home2.org.sealed')}` : (d.specialization ? L(d.specialization) : t('p8.divs.unannounced'))}</span></span>
-        <span class="odiv__meta">${d.sealed ? '—' : t('home2.org.teams', { n: s.teams })}</span>
+        <span class="odiv__txt"><strong>${d.name}</strong><span>${d.sealed ? html`${flake} ${t('christmas.frozen')}` : (d.specialization ? L(d.specialization) : t('p8.divs.unannounced'))}</span></span>
+        <span class="odiv__meta">${d.sealed ? '—' : t('home2.org.teams', { n: s.teams })}</span>${d.sealed ? frost({ crystal: false }) : ''}
       </button></li>`;
     })}</ol>
   </div>`;
@@ -60,7 +61,7 @@ function panel(d, tm, roster) {
       <span class="opanel__mark" aria-hidden="true">${orbit({ rings: [[290, 290, 0], [250, 250, 0, true], [290, 120, -28]], cls: 'opanel__orbit' })}${insignia({ glyph: d.glyph, title: '', strokeWidth: 1.1 })}</span>
       <div><p class="label">${pad(d.number)} // Division</p><h3>${d.name}</h3><p class="opanel__role">${d.specialization ? L(d.specialization) : t('p8.divs.unannounced')}</p></div>
     </div>
-    ${d.sealed ? html`<div class="opanel__sealed">${hatch({ h: '10px', cls: 'opanel__hatch' })}<span class="seal">${icons.lock} ${t('p8.org.sealed')}</span><span>${t('p8.divs.sealedBody')}</span></div>` : html`
+    ${d.sealed ? html`<div class="opanel__sealed">${hatch({ h: '10px', cls: 'opanel__hatch' })}<span class="seal seal--frozen">${flake} ${t('christmas.frozen')}</span><span>${t('p8.divs.sealedBody')}</span></div>` : html`
     <dl class="opanel__stats"><div><dt>${t('p8.divs.stats.teams')}</dt><dd>${pad(s.teams)}</dd></div><div><dt>${t('p8.divs.stats.people')}</dt><dd>${pad(s.personnel + ts.reduce((n, team) => n + (roster.get(team.number)?.length || 0), 0))}</dd></div><div><dt>${t('p8.divs.commander')}</dt><dd>${d.commanderId ? redacted(80, t('p8.org.withheld')) : '—'}</dd></div></dl>
     <div class="obus">
       <p class="label obus__label">${t('p8.divs.stats.teams')} <span aria-hidden="true">// ${pad(ts.length)}</span></p>

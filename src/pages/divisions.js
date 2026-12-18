@@ -3,6 +3,7 @@ import { html, render, delegate, disposer } from '../utils/dom.js';
 import { t, L } from '../i18n/index.js';
 import { icons, insignia } from '../components/icons.js';
 import { shell, sec, mountShell, redacted } from '../components/page.js';
+import { frost, flake } from '../gfx/lights.js';
 import { divisions, divisionStats, ORG_IS_SAMPLE } from '../data/organization.js';
 
 export default function divisionsPage(root, { setTitle }) {
@@ -17,12 +18,12 @@ export default function divisionsPage(root, { setTitle }) {
         const s = divisionStats(d.id);
         return html`<li class="strip ${d.sealed ? 'is-sealed' : ''} ${d.id === first ? 'is-open' : ''}" style="--div:${d.accent}" data-strip>
           <a href="#/divisions/${d.id}" ${d.sealed ? html`data-locked` : ''}>
-            <span class="strip__glow" aria-hidden="true"></span>
-            <span class="strip__spine"><span class="strip__num">${String(d.number).padStart(2, '0')}</span><span class="strip__vname">${d.name}</span>${d.sealed ? html`<span class="strip__lock">${icons.lock}</span>` : ''}</span>
+            <span class="strip__glow" aria-hidden="true"></span>${d.sealed ? frost() : ''}
+            <span class="strip__spine"><span class="strip__num">${String(d.number).padStart(2, '0')}</span><span class="strip__vname">${d.name}</span>${d.sealed ? html`<span class="strip__lock">${flake}</span>` : ''}</span>
             <span class="strip__mark" aria-hidden="true">${insignia({ glyph: d.glyph, title: '', strokeWidth: 0.9 })}</span>
             <span class="strip__body">
               <strong class="strip__name">${d.name}</strong>
-              ${d.sealed ? html`<span class="seal">${icons.lock} ${t('p8.org.sealed')}</span><span class="strip__desc">${t('p8.divs.sealedBody')}</span>` : html`
+              ${d.sealed ? html`<span class="seal seal--frozen">${flake} ${t('christmas.frozen')}</span><span class="strip__desc">${t('p8.divs.sealedBody')}</span>` : html`
               <span class="strip__desc">${d.specialization ? L(d.specialization) : t('p8.divs.unannounced')}</span>
               <dl class="strip__kv">
                 <div><dt>${t('p8.divs.stats.teams')}</dt><dd>${s.teams}</dd></div>
