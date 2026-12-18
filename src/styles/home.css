@@ -355,65 +355,125 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
 .mile__state { color: var(--ink-3); } .mile.is-live .mile__state { color: var(--accent-ink); font-weight: 700; }
 @media (max-width: 640px) { .track { grid-template-columns: 1fr; padding: 0 0 0 34px; gap: 22px; } .track::before { left: 7px; right: auto; top: 6px; bottom: 6px; width: 3px; height: auto; } .track__done { display: none; } .mile__dot { position: absolute; left: -34px; top: 6px; margin: 0; } .mile.is-live .mile__dot { margin: -3px 0 0 -3px; } }
 
-/* 04 Recruitment: a dark band in both themes, strung with lights; the steps are bulbs on one wire */
-.enlist { position: relative; isolation: isolate; padding-block: calc(var(--s6) + 24px) var(--s6); color: var(--deep-ink); background: var(--deep);
+/* 04 Recruitment (Christmas): a winter night under an aurora. Left: the call and the three steps on one
+   string of lights; right: the agent dossier issued on a projection pad, like the hero's projector. */
+.enlist { position: relative; isolation: isolate; overflow: clip; padding-block: calc(var(--s6) + 30px) calc(var(--s6) + 60px); color: var(--deep-ink);
+  background-color: var(--deep); /* topo.css lays the panel map over it as background-image */
   --ink: var(--deep-ink); --ink-2: var(--deep-ink-2); --ink-3: var(--enlist-ink-3); --bg: var(--deep); --surface: var(--panel); --line: var(--panel-line); --line-2: color-mix(in srgb, var(--panel-ink-2) 40%, transparent);
-  --accent-ink: var(--accent); --glass-edge: var(--line-2); --signal: var(--crystal); --wire: var(--wire-dark); --focus: 0 0 0 2px var(--deep), 0 0 0 4px var(--accent); }
+  --accent-ink: var(--accent); --glass-edge: var(--line-2); --signal: var(--crystal); --wire: var(--wire-dark); --focus: 0 0 0 2px var(--deep), 0 0 0 4px var(--accent);
+  --alps-ink: var(--alps-ink-night); --alps-snow: var(--alps-snow-night); }
 .enlist__lights { position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 80px; }
-.enlist::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 76% 52%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 42%),
-    radial-gradient(ellipse at 20% 110%, color-mix(in srgb, var(--led-g) 9%, transparent), transparent 50%),
-    radial-gradient(circle, var(--line) 0.8px, transparent 1.3px) center / 28px 28px;
-}
-.enlist__field { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
-.enlist__dial { position: absolute; top: 50%; right: max(-160px, calc(50% - 860px)); width: min(980px, 80vw); height: auto; transform: translateY(-46%); color: var(--crystal); opacity: .5; }
-.dial__ring, .dial__arm { fill: none; stroke: currentColor; stroke-width: 1.2; }
-.dial__ring--dash { stroke-dasharray: 2 10; stroke-width: 2.4; opacity: .7; }
-.dial__ticks { stroke: currentColor; stroke-width: 1; opacity: .6; }
-.dial__arm { opacity: .55; stroke-linejoin: bevel; }
-.dial__node { fill: var(--led-g); }
-.dial__turn { transform-box: view-box; transform-origin: 50% 50%; }
+/* the night sky lightens toward the horizon */
+.enlist::before { content: ''; position: absolute; z-index: -2; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--panel-2) 55%, transparent)); }
+/* stars: two offset lattices of fine dots, brighter toward the top */
+.enlist::after { content: ''; position: absolute; z-index: -1; inset: 0 0 25%; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--snow) 60%, transparent) .8px, transparent 1.4px) 0 0 / 47px 47px,
+    radial-gradient(circle, color-mix(in srgb, var(--crystal) 45%, transparent) 1px, transparent 1.6px) 21px 13px / 89px 71px;
+  mask-image: linear-gradient(#000, transparent); opacity: .55; }
+.enlist__sky { position: absolute; z-index: -1; inset: 0 0 20%; overflow: hidden; pointer-events: none; mask-image: linear-gradient(#000 35%, transparent); }
+.enlist__aurora { position: absolute; width: 78%; height: 46%; border-radius: 50%; opacity: .9;
+  background: radial-gradient(ellipse at 50% 60%, var(--aurora-a), transparent 68%); }
+.enlist__aurora::before { content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: repeating-linear-gradient(90deg, transparent 0 9px, color-mix(in srgb, var(--aurora-a) 45%, transparent) 9px 11px, transparent 11px 23px);
+  mask-image: radial-gradient(ellipse at 50% 70%, #000 20%, transparent 62%); }
+.enlist__aurora--a { left: -14%; top: -2%; transform: rotate(-9deg); }
+.enlist__aurora--b { right: -18%; top: 12%; width: 70%; transform: rotate(7deg); background: radial-gradient(ellipse at 50% 60%, var(--aurora-b), transparent 68%); }
+.enlist__aurora--b::before { background: repeating-linear-gradient(90deg, transparent 0 12px, color-mix(in srgb, var(--aurora-b) 45%, transparent) 12px 14px, transparent 14px 27px); }
+.enlist__aurora--c { left: 26%; top: -16%; width: 56%; height: 40%; opacity: .6; transform: rotate(-3deg); background: radial-gradient(ellipse at 50% 60%, var(--aurora-c), transparent 70%); }
+.enlist__aurora--c::before { content: none; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.fx-off, .perf-lite) .enlist__dial { animation: dial-turn 140s linear infinite; }
+  html:not(.fx-off, .perf-lite) .enlist__aurora--a { animation: aurora-a 19s ease-in-out infinite alternate; }
+  html:not(.fx-off, .perf-lite) .enlist__aurora--b { animation: aurora-b 23s ease-in-out infinite alternate; }
+  html:not(.fx-off, .perf-lite) .enlist__aurora--c { animation: aurora-c 29s ease-in-out infinite alternate; }
 }
-@keyframes dial-turn { from { transform: translateY(-46%) rotate(0); } to { transform: translateY(-46%) rotate(1turn); } }
-.enlist__field.is-offscreen .enlist__dial { animation-play-state: paused; }
+@keyframes aurora-a { from { transform: rotate(-9deg) translateX(0) scaleX(1); opacity: .9; } to { transform: rotate(-5deg) translateX(9%) scaleX(1.18); opacity: .55; } }
+@keyframes aurora-b { from { transform: rotate(7deg) translateX(0); opacity: .5; } to { transform: rotate(3deg) translateX(-10%) scaleX(1.12); opacity: .95; } }
+@keyframes aurora-c { from { transform: rotate(-3deg) scale(1); } to { transform: rotate(2deg) scale(1.15); } }
+.enlist__sky.is-offscreen .enlist__aurora, .winter-paused .enlist__aurora { animation-play-state: paused !important; }
+/* the section is night in both themes, so its horizon keeps one mix: dim ridges, a lit snowfield */
+.enlist .al--far, .day .enlist .al--far { --k: 14%; } .enlist .al--ridge, .day .enlist .al--ridge { --k: 22%; }
+.enlist .al--snow, .day .enlist .al--snow { --k: 50%; }
+.enlist__horizon { left: 0; transform: none; width: 100%; height: clamp(110px, 15vw, 230px); mask-image: none; }
 .enlist .marker::before { background: var(--deep-ink); }
-.enlist__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(40px, 8vw, 120px); align-items: center; }
-.enlist__title { font: 800 clamp(44px, 5.6vw, 84px)/1.02 var(--display); text-transform: uppercase; } .enlist__title span { display: block; } .enlist__title span:last-child { color: var(--accent); }
-.enlist__sub { font-size: var(--fs-lead); line-height: 1.5; color: var(--ink-2); max-width: 36ch; margin: var(--s3) 0 var(--s4); }
-.enlist__card { position: relative; filter: drop-shadow(0 30px 40px rgba(0, 6, 20, .5)); }
-.enlist__ice { position: absolute; left: 0; right: 24px; top: 0; height: 34px; pointer-events: none; }
-.icicles svg { display: block; width: 100%; height: 100%; fill: var(--ice-edge); }
-.enlist .dossier { padding-top: 40px; background: var(--panel) var(--topo-panel) center / cover; border-color: var(--panel-line); }
 
-.enlist__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s5); counter-reset: step; }
-.enlist__steps li { counter-increment: step; position: relative; display: grid; gap: 6px; align-content: start; padding-top: 52px; color: var(--ink-2); font-size: 15px; }
-.enlist__steps li::before { content: '0' counter(step); font: 700 12px/1 var(--mono); letter-spacing: 0.14em; color: var(--ink-3); }
-.enlist__led { position: absolute; left: 0; top: 0; right: calc(-1 * var(--s4)); height: 30px; }
-.enlist__steps li:last-child .enlist__led { right: 0; }
-.enlist__led svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.enlist__led path { fill: none; stroke: var(--wire); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-/* the bulb: a socket and a glass; done = steady gold, current = ice and breathing, to do = unlit */
-.enlist__led i { position: absolute; left: 0; top: 4px; width: 14px; height: 22px; border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%; border: 1.5px solid var(--line-2); translate: -50% 0; }
-.enlist__led i::before { content: ''; position: absolute; left: 50%; top: -8px; width: 8px; height: 7px; translate: -50% 0; background: var(--pine); border: 1px solid var(--line-2); }
-.enlist__led i::after { content: ''; position: absolute; inset: -22px; border-radius: 50%; background: radial-gradient(circle, var(--led-c), transparent 65%); opacity: 0; }
-.enlist__steps .is-done .enlist__led i { --led-c: var(--led-g); background: var(--led-g); border-color: var(--led-g); }
-.enlist__steps .is-done .enlist__led i::after { opacity: .55; }
-.enlist__steps .is-current .enlist__led i { --led-c: var(--led-i); background: var(--led-i); border-color: var(--led-i); }
-.enlist__steps .is-current .enlist__led i::after { opacity: .9; }
+.enlist__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-areas: "copy stage" "steps stage"; column-gap: clamp(40px, 7vw, 120px); row-gap: 44px; align-items: start; }
+.enlist__copy { grid-area: copy; }
+.enlist__eyebrow { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; border: 1px solid color-mix(in srgb, var(--led-g) 45%, transparent); background: color-mix(in srgb, var(--led-g) 8%, transparent);
+  font: 700 11.5px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--led-g); }
+.enlist__eyebrow svg { width: 17px; height: 17px; color: var(--crystal); }
+.enlist__title { margin-top: 22px; font: 800 clamp(48px, 5.4vw, 86px)/.96 var(--display); text-transform: uppercase; }
+.enlist__title span { display: block; } .enlist__title span:last-child { color: var(--accent); text-shadow: 0 0 46px color-mix(in srgb, var(--accent) 45%, transparent); }
+.enlist__sub { max-width: 34ch; margin: 22px 0 32px; font-size: var(--fs-lead); line-height: 1.5; color: var(--ink-2); }
+
+/* the steps hang on one vertical wire; done = steady gold bulb, current = ice and breathing, to do = unlit */
+.enlist__steps { grid-area: steps; position: relative; display: grid; gap: 8px; max-width: 640px; }
+.enlist__steps::before { content: ''; position: absolute; left: 21px; top: 28px; bottom: 28px; width: 2px; background: repeating-linear-gradient(to bottom, var(--wire) 0 6px, transparent 6px 9px); }
+.enlist__steps li { position: relative; display: grid; grid-template-columns: 44px 44px minmax(0, 1fr) auto; align-items: center; gap: 0 14px; padding: 16px 18px 16px 0; border: 1px solid transparent; }
+.enlist__steps li.is-current { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 15%, transparent), transparent 88%); border-color: color-mix(in srgb, var(--accent) 32%, transparent); }
+.enlist__bulb { position: relative; justify-self: center; width: 16px; height: 24px; margin-top: 8px; }
+.enlist__bulb::before { content: ''; position: absolute; left: 50%; top: -9px; width: 9px; height: 8px; translate: -50% 0; background: var(--pine); border: 1px solid var(--line-2); }
+.enlist__bulb i { position: absolute; inset: 0; border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%; border: 1.5px solid var(--line-2); background: var(--deep); }
+.enlist__bulb i::after { content: ''; position: absolute; inset: -26px; border-radius: 50%; background: radial-gradient(circle, var(--led-c, transparent), transparent 62%); opacity: 0; }
+.enlist__steps .is-done .enlist__bulb i { --led-c: var(--led-g); background: var(--led-g); border-color: var(--led-g); }
+.enlist__steps .is-done .enlist__bulb i::after { opacity: .5; }
+.enlist__steps .is-current .enlist__bulb i { --led-c: var(--led-i); background: var(--led-i); border-color: var(--led-i); }
+.enlist__steps .is-current .enlist__bulb i::after { opacity: .95; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.fx-off, .perf-lite) .enlist__steps .is-current .enlist__led i::after { animation: led-breathe 1.6s ease-in-out infinite alternate; }
+  html:not(.fx-off, .perf-lite) .enlist__steps .is-current .enlist__bulb i::after { animation: led-breathe 1.6s ease-in-out infinite alternate; }
 }
-.enlist__steps .is-current::before { color: var(--accent); }
-.enlist__steps strong { font: 800 26px/1.05 var(--display); text-transform: uppercase; color: var(--ink); }
-.enlist__tag { font: 700 12px/1.6 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); } .is-done .enlist__tag { color: var(--led-g); }
+.enlist__num { font: 800 30px/1 var(--display); color: var(--ink-3); }
+.enlist__steps .is-current .enlist__num { color: var(--accent); } .enlist__steps .is-done .enlist__num { color: var(--led-g); }
+.enlist__txt strong { display: block; font: 800 22px/1.05 var(--display); text-transform: uppercase; color: var(--ink); }
+.enlist__txt span { display: block; margin-top: 5px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+.enlist__steps .is-todo .enlist__txt strong { color: var(--ink-2); }
+.enlist__tag { align-self: start; margin-top: 2px; padding: 5px 9px; border: 1px solid currentColor; font: 700 10.5px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: var(--accent); }
+.is-done .enlist__tag { color: var(--led-g); }
+
+/* the issue pad: a beam rises from concentric rings; the dossier floats in it, turned a little toward the copy */
+.enlist__stage { grid-area: stage; align-self: center; position: relative; display: grid; justify-items: center; padding: 36px 0 128px; perspective: 1400px; }
+.enlist__beam { position: absolute; left: 50%; bottom: 64px; width: 118%; height: 125%; transform: translateX(-50%); pointer-events: none;
+  background: linear-gradient(to top, color-mix(in srgb, var(--accent) 36%, transparent), color-mix(in srgb, var(--accent) 15%, transparent) 55%, transparent 94%);
+  clip-path: polygon(40% 100%, 60% 100%, 100% 0, 0 0); opacity: .85; }
+.enlist__pad { position: absolute; left: 50%; bottom: 14px; width: 116%; max-width: none; transform: translateX(-50%); overflow: visible; pointer-events: none; }
+.pad__glow { fill: url(#led-halo-i); opacity: .55; }
+.pad__ring { fill: none; stroke: var(--crystal); stroke-width: 1.4; opacity: .55; }
+.pad__ring--dash { stroke-dasharray: 3 9; stroke-width: 2.6; opacity: .7; }
+.pad__core { fill: color-mix(in srgb, var(--accent) 55%, transparent); }
+.pad__ticks { stroke: var(--crystal); stroke-width: 1; opacity: .45; }
+.enlist__bay { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; font: 700 10px/1 var(--mono); letter-spacing: .32em; color: var(--ink-3); }
+.enlist__bay b { color: var(--led-g); font-weight: 400; }
+.enlist__card { position: relative; width: min(100%, 440px); overflow: hidden; transform: rotateY(-11deg) rotateX(4deg); transition: transform 700ms var(--ease-out);
+  filter: drop-shadow(0 44px 38px color-mix(in srgb, var(--void) 75%, transparent)); }
+.enlist__card:is(:hover, :focus-within) { transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.fx-off, .perf-lite) .enlist__card { animation: card-float 6s ease-in-out infinite alternate; }
+  html:not(.fx-off, .perf-lite) .enlist__sheen { animation: card-sheen 7.5s var(--ease) infinite; }
+}
+@keyframes card-float { from { translate: 0 0; } to { translate: 0 -12px; } }
+@keyframes card-sheen { 0%, 64% { transform: translateX(-110%) skewX(-12deg); } 100% { transform: translateX(260%) skewX(-12deg); } }
+.enlist__stage.is-offscreen :is(.enlist__card, .enlist__sheen) { animation-play-state: paused; }
+.enlist__sheen { position: absolute; z-index: 3; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; transform: translateX(-110%) skewX(-12deg);
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--crystal) 20%, transparent) 50%, transparent); }
+.enlist__ice { position: absolute; z-index: 2; left: 0; right: 24px; top: 0; height: 34px; pointer-events: none; }
+.icicles svg { display: block; width: 100%; height: 100%; fill: var(--ice-edge); }
+.enlist .dossier { padding: 46px 30px 36px; background: linear-gradient(160deg, var(--panel-2), var(--panel) 62%); border: 1px solid color-mix(in srgb, var(--crystal) 32%, transparent); }
+/* the unknown agent, shown as a blue hologram behind scanlines */
+.enlist .dossier__id--sealed .dossier__portrait { border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 16%, transparent) 0 1px, transparent 1px 4px), radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 72%); }
+.enlist .dossier__agent { filter: grayscale(1) brightness(1.7) sepia(1) hue-rotate(165deg) saturate(2.6); opacity: .82; }
+
+@media (max-width: 960px) {
+  .enlist__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "stage" "steps"; row-gap: 36px; }
+  .enlist__card { transform: none; }
+  .enlist__stage { padding-bottom: 104px; }
+}
+@media (max-width: 640px) {
+  .enlist__steps li { grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto auto; padding-block: 14px; }
+  .enlist__num { display: none; }
+  .enlist__tag { grid-column: 2; justify-self: start; margin-top: 10px; }
+  .enlist__pad { width: 130%; }
+}
 
 /* agent dossier card */
 .dossier { position: relative; display: grid; gap: 18px; padding: 28px 28px 34px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 0; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); }
@@ -439,8 +499,8 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
 .dossier__go { display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 18px; border: 1px solid var(--line-2); font: 700 12px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; transition: background-color 200ms, color 200ms, border-color 200ms; }
 .dossier__go svg { width: 16px; height: 10px; } .dossier__go:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
-@media (max-width: 960px) { .world, .enlist__grid { grid-template-columns: minmax(0, 1fr); } .world__plate { order: -1; width: min(100%, 500px); justify-self: center; } }
-@media (max-width: 640px) { .world__facts div { grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; } .world__facts dd { grid-column: 2; } .enlist__steps { grid-template-columns: 1fr; gap: var(--s3); } .dossier { padding: 22px 22px 30px; } }
+@media (max-width: 960px) { .world { grid-template-columns: minmax(0, 1fr); } .world__plate { order: -1; width: min(100%, 500px); justify-self: center; } }
+@media (max-width: 640px) { .world__facts div { grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; } .world__facts dd { grid-column: 2; } .dossier { padding: 22px 22px 30px; } }
 
 .home-sec { background: radial-gradient(ellipse at 95% 6%, color-mix(in srgb, var(--sky) 57%, transparent), transparent 58%); }
 .home-sec:nth-child(odd) { background-position: left; background-image: linear-gradient(115deg, var(--bg-2), transparent 68%); }

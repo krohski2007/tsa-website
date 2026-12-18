@@ -9,13 +9,16 @@ import { heroSection, mountHero } from '../components/hero.js';
 import { eraRift, mountEraRift } from '../components/era-rift.js';
 import { dossierCard, mountDossier } from '../components/agent-dossier.js';
 import { pauseOffscreen, revealOnScroll } from '../effects/motion.js';
-import { frost, flake, garland, icicles, crystalDial } from '../gfx/lights.js';
+import { frost, flake, garland, icicles } from '../gfx/lights.js';
+import { horizon } from '../gfx/alps.js';
 import { site } from '../data/content.js';
 import { divisions, divisionStats } from '../data/organization.js';
 import { getMilestones, isSampleProgress } from '../services/hub.js';
 import { getUser } from '../state/session.js';
 import { getApplication } from '../state/application.js';
 
+/** Degree ticks around the dossier's issue pad (an ellipse, seen from above). */
+const PAD_TICKS = Array.from({ length: 72 }, (_, i) => { const a = (i / 72) * Math.PI * 2; const k = i % 6 ? 1.04 : 1.08; return `M${(Math.cos(a) * 250).toFixed(1)} ${(Math.sin(a) * 48).toFixed(1)}L${(Math.cos(a) * 250 * k).toFixed(1)} ${(Math.sin(a) * 48 * k).toFixed(1)}`; }).join('');
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 /** The HQ seal: a ring of Latin around the TSA insignia (unchanged). */
 const SEAL_TXT = 'SIGILLUM TEMPORIS · NODE 00 · VIGILIA AETERNA · ';
@@ -136,22 +139,39 @@ export default function homePage(root, { setTitle }) {
 
     <section class="enlist" id="recruitment" aria-labelledby="recruit-title">
       ${garland({ cls: 'enlist__lights', spans: 5, sag: 30 })}
-      <div class="enlist__field" aria-hidden="true" data-loop>${crystalDial('enlist__dial')}</div>
+      <div class="enlist__sky" aria-hidden="true" data-loop><i class="enlist__aurora enlist__aurora--a"></i><i class="enlist__aurora enlist__aurora--b"></i><i class="enlist__aurora enlist__aurora--c"></i></div>
+      ${horizon('enlist__horizon')}
       <div class="container">
         ${mark(4, t('home2.marks.recruit'))}
         <div class="enlist__grid">
-          <div class="reveal">
+          <div class="enlist__copy reveal">
+            <p class="enlist__eyebrow"><svg viewBox="-32 -32 64 64" aria-hidden="true"><use href="#ice-crystal"/></svg>${t('christmas.intake')}</p>
             <h2 class="enlist__title" id="recruit-title">${t('home.recruit.title').split(/(?<=[.!?])\s+/).map((line) => html`<span>${line}</span>`)}</h2>
             <p class="enlist__sub">${t('home.recruit.sub')}</p>
             ${ctaButton('btn')}
           </div>
-          <div class="enlist__card reveal" data-loop>${dossierCard()}${icicles('enlist__ice')}</div>
+          <ol class="enlist__steps reveal">${['s1', 's2', 's3'].map((k, i) => {
+            const st = i < stage ? 'done' : i === stage ? 'current' : 'todo';
+            const tag = st === 'done' ? (i === 0 ? t('home.recruit.verifiedAs', { u: user.username }) : t('home.recruit.done')) : st === 'current' ? t('home.recruit.next') : '';
+            return html`<li class="is-${st}" ${st === 'current' ? html`aria-current="step"` : ''}>
+              <span class="enlist__bulb" aria-hidden="true"><i></i></span>
+              <span class="enlist__num" aria-hidden="true">0${i + 1}</span>
+              <span class="enlist__txt"><strong>${t(`home.recruit.${k}.title`)}</strong><span>${t(`home.recruit.${k}.body`)}</span></span>
+              ${tag ? html`<span class="enlist__tag">${tag}</span>` : ''}
+            </li>`;
+          })}</ol>
+          <div class="enlist__stage reveal" data-loop>
+            <i class="enlist__beam" aria-hidden="true"></i>
+            <svg class="enlist__pad" viewBox="-300 -70 600 140" aria-hidden="true">
+              <ellipse class="pad__glow" rx="290" ry="62"/>
+              <ellipse class="pad__ring" rx="250" ry="48"/><ellipse class="pad__ring pad__ring--dash" rx="210" ry="38"/>
+              <ellipse class="pad__ring" rx="150" ry="26"/><ellipse class="pad__core" rx="70" ry="11"/>
+              <path class="pad__ticks" d="${PAD_TICKS}"/>
+            </svg>
+            <div class="enlist__card">${dossierCard()}${icicles('enlist__ice')}<i class="enlist__sheen" aria-hidden="true"></i></div>
+            <span class="enlist__bay" aria-hidden="true">ISSUE BAY // 04 <b>■</b></span>
+          </div>
         </div>
-        <ol class="enlist__steps reveal">${['s1', 's2', 's3'].map((k, i) => {
-          const st = i < stage ? 'done' : i === stage ? 'current' : 'todo';
-          const tag = st === 'done' ? (i === 0 ? t('home.recruit.verifiedAs', { u: user.username }) : t('home.recruit.done')) : st === 'current' ? t('home.recruit.next') : '';
-          return html`<li class="is-${st}" ${st === 'current' ? html`aria-current="step"` : ''}><span class="enlist__led" aria-hidden="true"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 3Q50 34 100 3"/></svg><i></i></span><strong>${t(`home.recruit.${k}.title`)}</strong><span>${t(`home.recruit.${k}.body`)}</span>${tag ? html`<span class="enlist__tag">${tag}</span>` : ''}</li>`;
-        })}</ol>
       </div>
     </section>`);
 

@@ -15,6 +15,8 @@
   /* Christmas lights: four bulb colours, the wire they hang on, and the ice over frozen (sealed) cards */
   --led-r: #ff6f81; --led-g: #ffd57c; --led-i: #8fe0ff; --led-w: #fff4d8; --wire: rgba(170, 205, 240, 0.42); --wire-dark: rgba(170, 205, 240, 0.42);
   --alps-ink: #9ccff5; --alps-snow: #d6efff; /* the hero backdrop's one ink and its snow tone */
+  --alps-ink-night: #9ccff5; --alps-snow-night: #d6efff; /* the same ink on the always-dark recruitment band */
+  --aurora-a: rgba(96, 226, 200, 0.34); --aurora-b: rgba(120, 150, 255, 0.32); --aurora-c: rgba(150, 220, 255, 0.22); /* winter sky over recruitment */
   --ice-film: rgba(190, 234, 255, 0.16); --ice-edge: rgba(214, 243, 255, 0.85); --rime: rgba(214, 243, 255, 0.5);
   --line: rgba(180, 200, 235, 0.13); --line-2: rgba(180, 200, 235, 0.3);
   /* HUD layer: thin blue-white lines and the atmosphere tint (not an accent: it is the base family) */

@@ -39,3 +39,13 @@ export function alps() {
     <path class="al al--floor" d="M0 525Q200 466 899 522T1600 470V540H0Z"/>
   </svg>`;
 }
+
+/** The same ranges without the forests: a quiet horizon for the recruitment band. */
+export function horizon(cls = '') {
+  return html`<svg class="alps alps--horizon ${cls}" viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true">
+    <path class="al al--far" d="M0 140L92 67 138 121 200 96 299 191 450 152 496 179 680 -9 710 3 780 -66 972 158 1250 139 1472 -77 1518 -12 1569 -48 1600 -92V300H0Z" transform="translate(0 70) scale(1 .8)"/>
+    <path class="al al--ridge" d="M0 157L99 192 221 172 436 290 812 146 1110 255 1410 81 1456 108 1600 27V300H0Z" transform="translate(0 40) scale(1 .85)"/>
+    <path class="al al--snow" d="M0 228Q332 280 580 276T1120 269Q1420 236 1600 184V300H0Z"/>
+    <path class="al al--floor" d="M0 285Q200 246 899 282T1600 250V300H0Z"/>
+  </svg>`;
+}

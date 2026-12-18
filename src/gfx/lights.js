@@ -80,19 +80,3 @@ export const flake = html`<svg class="flake-ico" viewBox="-32 -32 64 64" aria-hi
 
 /** Icicles alone, for the top edge of a card that is not fully frozen. */
 export const icicles = (cls = '') => html`<span class="icicles ${cls}" aria-hidden="true">${raw(`<svg viewBox="0 -4 600 44" preserveAspectRatio="xMinYMin slice"><path d="${ICICLES}"/></svg>`)}</span>`;
-
-/** A large snow crystal drawn as an instrument dial: degree ring, two scales and the six-arm crystal. */
-export function crystalDial(cls = '') {
-  const ticks = Array.from({ length: 120 }, (_, i) => {
-    const a = (i / 120) * Math.PI * 2; const r1 = i % 10 === 0 ? 262 : i % 5 === 0 ? 270 : 276;
-    return `M${f(Math.cos(a) * r1)} ${f(Math.sin(a) * r1)}L${f(Math.cos(a) * 284)} ${f(Math.sin(a) * 284)}`;
-  }).join('');
-  const arm = 'M0-40V-236M-26-196L0-170 26-196M-22-140L0-118 22-140M-16-88L0-74 16-88M0-118L38-150M0-170L30-196';
-  return html`<svg class="dial ${cls}" viewBox="-300 -300 600 600" aria-hidden="true">${raw(`
-    <circle class="dial__ring" r="292"/><path class="dial__ticks" d="${ticks}"/>
-    <circle class="dial__ring dial__ring--dash" r="246"/><circle class="dial__ring" r="40"/>
-    <g class="dial__turn">
-      ${Array.from({ length: 6 }, (_, i) => `<path class="dial__arm" transform="rotate(${i * 60})" d="${arm}"/>`).join('')}
-      ${Array.from({ length: 6 }, (_, i) => `<circle class="dial__node" transform="rotate(${i * 60 + 30})" cy="-246" r="4"/>`).join('')}
-    </g>`)}</svg>`;
-}
