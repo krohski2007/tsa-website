@@ -15,6 +15,7 @@ import { icons, insignia } from './icons.js';
 import { asset } from '../utils/asset.js';
 import { garland, flake } from '../gfx/lights.js';
 import { alps } from '../gfx/alps.js';
+import { projectedFir } from '../gfx/projected-fir.js';
 import { ctaButton } from './navigation.js';
 import { atmo, barcode, pixels, brackets, ghost, leader, termlog, typeLog, scramble } from '../gfx/index.js';
 import { site } from '../data/content.js';
@@ -69,6 +70,7 @@ export function heroSection(alt) {
         </div>
         <div class="obj__stage">
           <div class="obj__body core" data-core></div>
+          ${projectedFir()}
           <span class="id__num" aria-hidden="true">[ <span data-scramble>${CODE}</span> ]</span>
         </div>
         ${brackets()}

@@ -6,7 +6,7 @@
 import { G } from './glossary.js';
 
 export default {
-  christmas: { edition: 'Phiên bản Giáng sinh', hq: 'Trụ sở TSA trang hoàng Giáng sinh, đèn chạy dọc các ngọn tháp và tuyết phủ trên mái: {scene}', tminus: 'Còn', left: '{d}N {h}G {m}P', merry: 'Giáng sinh an lành', frozen: 'Đóng băng', intake: 'Đợt tuyển mùa đông // 2026' },
+  christmas: { edition: 'Phiên bản Giáng sinh', hq: 'Hình chiếu cây thông treo đèn xanh, đỏ và vàng bên trụ sở TSA phủ tuyết. {scene}', tminus: 'Còn', left: '{d}N {h}G {m}P', merry: 'Giáng sinh an lành', frozen: 'Đóng băng', intake: 'Đợt tuyển mùa đông // 2026' },
   devlog: {
     eyebrow: 'Nhật ký phát triển', title: 'Devlog', section: 'Các bản cập nhật',
     lead: 'Mọi đợt cập nhật, cải tiến và sửa lỗi của web TSA, theo từng ngày. Cùng nội dung với kênh thông báo trên Discord.',
@@ -230,7 +230,7 @@ export default {
     recruitQ: 'Muốn trở thành đặc vụ TSA?',
     recruitA: 'Tạo nhân vật của bạn cho vũ trụ ETERNAL MISSION.',
     yourApplication: 'Hồ sơ của bạn',
-    hqAlt: 'Tổng hành dinh TSA: một tòa thành đen viền vàng đang ghép lại từ những mảnh vỡ, phía dưới là các lớp bản đồ phát sáng chồng lên nhau.',
+    hqAlt: 'Tòa thành hiện dần trên các lớp bản đồ đường đồng mức phát sáng.',
     index: { label: 'Các phần của trang chủ', hq: 'Trụ sở', agency: 'Agency', personnel: 'Nhân sự chủ chốt', divisions: G.divisions, archive: 'Lưu trữ niêm phong', recruitment: 'Tuyển chọn' },
     agency: {
       title: 'Một tổ chức đứng ngoài dòng thời gian.',
