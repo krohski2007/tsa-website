@@ -27,6 +27,21 @@ import { fieldMarkup } from './topo-field.js';
 let current = 'home';
 let menuEl, topbarEl, untrap, opener;
 
+// The seasonal accessory belongs to the navigation, not the agency or Division artwork.
+const winterBadge = (cls) => html`<span class="brand-trigger__sigil" aria-hidden="true">
+  ${insignia({ cls, title: '' })}
+  <svg class="santa-hat" viewBox="0 0 40 26" aria-hidden="true" focusable="false">
+    <path d="M5 12C8 3 16 0 22 1S33 8 36 19L12 21Q13 13 17 8L7 15Z" fill="var(--santa-red)"/>
+    <path d="M6 13Q12 6 21 5Q15 11 18 17L12 19Q13 12 17 8L7 15ZM25 4Q30 11 25 15L35 18Z" fill="var(--santa-fold)"/>
+    <path d="M10 8Q17 1 23 3Q16 4 10 8Z" fill="var(--led-r)"/>
+    <g fill="var(--snow)" stroke="var(--crystal-dark)" stroke-width=".8" stroke-linejoin="round">
+      <path d="M10 17Q11 14 15 15Q19 12 23 14Q27 13 30 15Q36 14 38 19Q40 23 36 25Q21 20 12 23Q8 23 10 17Z"/>
+      <circle cx="6" cy="14" r="5.3"/>
+    </g>
+    <path d="M11 20Q26 16 38 22L36 24Q22 19 12 22ZM2 15Q6 18 10 14Q8 21 2 15Z" fill="var(--ridge)"/>
+  </svg>
+</span>`;
+
 export function ctaButton(cls = 'btn', { arrow = true } = {}) {
   const c = recruitmentCTA();
   return html`<a class="${cls}" href="${c.href}" data-cta="${c.action}" data-cta-key="${c.key}">${t(c.key)}${arrow ? icons.arrow : ''}</a>`;
@@ -68,7 +83,7 @@ function renderTopbar() {
   topbarEl.innerHTML = String(html`
     <div class="container topbar__inner">
       <button class="brand-trigger" type="button" aria-haspopup="dialog" aria-expanded="${expanded}" aria-controls="site-menu" data-open-menu>
-        <span class="brand-trigger__sigil" aria-hidden="true">${insignia({ cls: 'brand-trigger__insignia', title: '' })}</span>
+        ${winterBadge('brand-trigger__insignia')}
         <span class="brand-trigger__word">${site.name}</span>
         <span class="brand-trigger__hint" aria-hidden="true">${t('nav.menu')}</span>
         <span class="sr-only">${t('nav.openMenu')}</span>
@@ -160,7 +175,7 @@ function renderMenu() {
     <div class="mpanel" role="dialog" aria-modal="true" aria-label="${t('nav.siteMenu')}" id="site-menu">
       <div class="mpanel__bg" data-close-menu aria-hidden="true">${atmo('tsa-menu', { lines: 0 })}${raw(fieldMarkup())}${ornaments()}</div>
       <div class="mpanel__bar container">
-        <a class="menu__brand" href="#/" aria-label="${t('nav.homeAria')}">${insignia({ cls: 'menu__insignia', title: '' })}<span>${site.name}</span><span class="menu__brand-code" aria-hidden="true">// INDEX</span></a>
+        <a class="menu__brand" href="#/" aria-label="${t('nav.homeAria')}">${winterBadge('menu__insignia')}<span>${site.name}</span><span class="menu__brand-code" aria-hidden="true">// INDEX</span></a>
         <button class="menu__close" type="button" data-close-menu><span class="menu__close-x" aria-hidden="true"></span><span>${t('nav.close')}</span><kbd aria-hidden="true">Esc</kbd><span class="sr-only">${t('nav.closeMenu')}</span></button>
       </div>
       <div class="mpanel__body">

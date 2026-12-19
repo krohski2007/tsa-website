@@ -11,8 +11,16 @@
 @keyframes progress { to { transform: none; } }
 .topbar__right { display: flex; align-items: center; gap: 10px; }
 .brand-trigger { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding-right: 6px; color: var(--ink); }
-.brand-trigger__insignia { width: 32px; height: 36px; transition: transform 300ms var(--ease-out); }
-.brand-trigger:hover .brand-trigger__insignia { transform: rotate(-8deg); }
+.brand-trigger__sigil { position: relative; flex: none; margin-top: 4px; }
+.brand-trigger__insignia { width: 32px; height: 36px; }
+.santa-hat { position: absolute; bottom: 70%; left: -6px; width: 35px; max-width: none; pointer-events: none; }
+@media (max-width: 1100px) {
+  .santa-hat { bottom: 69%; left: -3px; width: 30px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not(.fx-off, .perf-lite) .brand-trigger__sigil { transition: transform 300ms var(--ease-out); }
+  html:not(.fx-off, .perf-lite) :is(.brand-trigger, .menu__brand):hover .brand-trigger__sigil { transform: rotate(-8deg); }
+}
 .brand-trigger__word { font: 800 32px/1 var(--display); letter-spacing: 0.02em; }
 .brand-trigger__hint { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; background: var(--ink); color: var(--bg); font: 800 13px/1 var(--display); letter-spacing: 0.18em; text-transform: uppercase; }
 .brand-trigger:hover .brand-trigger__hint { background: var(--accent); color: var(--on-accent); }
