@@ -3,7 +3,7 @@
  * canvas is off-screen, caps frame rate, and guarantees teardown.
  */
 export function createLoop(target, frame, { fps = 60 } = {}) {
-  let raf = 0, visible = true, onScreen = true, running = false, last = 0;
+  let raf = 0, visible = !document.hidden, onScreen = true, running = false, last = 0;
   const minDt = 1000 / fps;
   const tick = (t) => {
     raf = requestAnimationFrame(tick);

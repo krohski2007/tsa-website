@@ -1,21 +1,18 @@
 /**
  * Hero (v11): a GFX data-poster (STYLE-RULE ref 08/09/12), in three depth layers:
  *   1. atmosphere (soft): perspective grid floor, contour lines, dot grid, fog;
- *   2. one hero object (sharp): the holographic citadel (three/citadel.js), reconstructed by a scan
- *      above a stack of 3D map layers;
- *   3. flat HUD (aria-hidden): registry code in brackets, barcode, coordinates, a terminal log,
- *      corner brackets. The log ends in ACCESS // DENIED.
+ *   2. the Frozen Hourglass, a mechanical timepiece above the 3D terrain;
+ *   3. the HUD with its registration code, coordinates and Christmas countdown.
  * Real content (title, mission, actions, the four Divisions) sits on flat, readable ground.
  * Motion: a one-time boot (lines extend, code scrambles, object uncovers) and a small pointer
  * parallax. Transforms and opacity only; nothing runs with effects off or reduced motion.
  */
 import { html, raw } from '../utils/dom.js';
 import { t, L } from '../i18n/index.js';
-import { icons, insignia } from './icons.js';
-import { asset } from '../utils/asset.js';
+import { insignia } from './icons.js';
 import { garland, flake } from '../gfx/lights.js';
 import { alps } from '../gfx/alps.js';
-import { projectedFir } from '../gfx/projected-fir.js';
+import { clockPrint } from '../gfx/clock-print.js';
 import { ctaButton } from './navigation.js';
 import { atmo, barcode, pixels, brackets, ghost, leader, termlog, typeLog, scramble } from '../gfx/index.js';
 import { site } from '../data/content.js';
@@ -61,16 +58,15 @@ export function heroSection(alt) {
         <div class="poster__ctas">${ctaButton('btn')}<a class="btn btn--ghost" href="#world">${t('home.enter')}</a></div>
       </div>
 
-      <figure class="obj" role="img" aria-label="${t('christmas.hq', { scene: alt })}">
+      <figure class="obj" role="img" aria-label="${alt}">
         <div class="obj__hud" aria-hidden="true">
-          ${leader({ label: html`HQ // <b>${t('home2.org.hqSub')}</b>`, value: '1129.40', cls: 'obj__leader' })}
+          ${leader({ label: html`ET:MI // <b>${t('christmas.hourglass')}</b>`, value: '1129.40', cls: 'obj__leader' })}
           <span class="obj__x obj__x--a">✕</span><span class="obj__x obj__x--b">✕</span>
           <span class="obj__px">${pixels('obj-a', 7)}</span>
           <span class="obj__count"><span>${t('christmas.tminus')} // 25.12</span><b data-xmas>&nbsp;</b></span>
         </div>
         <div class="obj__stage">
-          <div class="obj__body core" data-core></div>
-          ${projectedFir()}
+          <div class="obj__body core" data-core>${clockPrint()}</div>
           <span class="id__num" aria-hidden="true">[ <span data-scramble>${CODE}</span> ]</span>
         </div>
         ${brackets()}
@@ -128,17 +124,22 @@ function indexStrip(deck) {
 /** Days, hours and minutes to Christmas Day (local time). After the 25th it wishes a merry Christmas. */
 function countdown(el) {
   if (!el) return () => {};
+  let timer;
   const tick = () => {
+    clearTimeout(timer);
+    if (document.hidden) return;
     const now = new Date();
+    // Match the turn of the hourglass to the local minute, even after a background tab resumes.
+    timer = setTimeout(tick, 60000 - now.getTime() % 60000);
     const day = new Date(now.getFullYear(), 11, 25);
     const p = (n) => String(n).padStart(2, '0');
     if (now >= day) { el.textContent = now.getDate() <= 26 && now.getMonth() === 11 ? t('christmas.merry') : ''; return; }
-    const m = Math.floor((day - now) / 60000);
+    const m = Math.ceil((day - now) / 60000);
     el.textContent = t('christmas.left', { d: p(Math.floor(m / 1440)), h: p(Math.floor(m / 60) % 24), m: p(m % 60) });
   };
   tick();
-  const id = setInterval(tick, 30000);
-  return () => clearInterval(id);
+  document.addEventListener('visibilitychange', tick);
+  return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', tick); };
 }
 
 export function mountHero(root) {
@@ -172,13 +173,13 @@ export function mountHero(root) {
     tm = setTimeout(() => { const stops = [...hero.querySelectorAll('[data-scramble]')].map((n) => scramble(n)); stopScramble = () => { stops.forEach((f) => f()); stopLog(); }; }, 420);
   }
   const stopCount = countdown(hero.querySelector('[data-xmas]'));
-  // the citadel loads with Three.js, after the text
+  // The line print remains on screen on browsers without WebGL.
   let map = null; let gone = false;
   const stage = hero.querySelector('[data-core]');
-  import('../three/citadel.js').then(({ createCitadel }) => {
+  import('../three/frozen-hourglass.js').then(({ createHourglass }) => {
     if (gone) return;
-    map = createCitadel(stage, { picture: asset('assets/v8/castle-night.webp'), still, xmas: true });
-    stage.classList.add('is-ready');
-  }).catch(() => {});
+    map = createHourglass(stage, still);
+    if (map) stage.classList.add('is-ready');
+  }).catch(() => stage.classList.remove('is-ready'));
   return () => { gone = true; stopIndex(); stopCount(); map?.dispose(); clearTimeout(tm); stopScramble?.(); off(); f.stop(); removeEventListener('pointermove', onMove); };
 }

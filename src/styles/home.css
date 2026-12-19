@@ -48,48 +48,17 @@
 .poster__wide i { flex: 1; height: 1px; background: var(--ink-2); transform-origin: left; }
 .poster__wide b { color: var(--ink); }
 
-/* Keep both projectors and the etched serial in the same square stage. */
+/* The model, terrain and etched serial share one square stage. */
 .obj { grid-area: 1 / 2 / 3 / 3; position: relative; display: grid; place-items: center; margin: -36px 0 4px; }
 .obj__stage { position: relative; width: min(100%, max(480px, 70svh)); aspect-ratio: 1; }
 .obj__body { position: absolute; inset: 4% -12% -2%; }
 
-/* A second projector on the near edge of the terrain. Leave the live map and timer exposed. */
-.fir {
-  position: absolute; width: 38%; bottom: 4%; right: -8%; aspect-ratio: 300 / 460;
-  color: var(--fir-light); pointer-events: none;
-}
-.fir > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.fir__red { --lamp: var(--led-r); }
-.fir__green { --lamp: var(--fir-green); }
-.fir__yellow { --lamp: var(--led-g); }
-@media (min-width: 901px) {
-  body:has(.netdock.is-open) .fir { right: auto; left: -8%; }
-}
-@media (min-width: 901px) and (max-width: 1220px) {
-  .fir { right: -4%; }
-  body:has(.netdock.is-open) .fir {
-    left: 1%; width: clamp(64px, 50vw - 398px, 34%); bottom: 10%;
-  }
-}
-@media (max-width: 900px) {
-  .fir { width: 37%; bottom: 8%; right: -4%; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.fx-off, .perf-lite) .fir__lamps { animation: fir-twinkle 3.2s ease-in-out infinite; }
-  html:not(.fx-off, .perf-lite) .fir__green { animation-delay: -1.1s; }
-  html:not(.fx-off, .perf-lite) .fir__yellow { animation-delay: -2.2s; }
-}
-@keyframes fir-twinkle {
-  0%, 36%, 100% { opacity: 1; }
-  52%, 84% { opacity: .35; }
-  64% { opacity: .74; }
-}
-.winter-paused .fir__lamps, .is-offscreen .fir__lamps { animation-play-state: paused !important; }
-.core__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; mask-image: radial-gradient(ellipse 52% 64% at 50% 52%, var(--ink) 64%, transparent 100%); opacity: 0; transition: opacity 700ms var(--ease-out); }
-.core.is-ready .core__canvas { opacity: 1; }
-.core__canvas--screen { mix-blend-mode: screen; } /* dark Christmas hologram: black drops out, light adds onto the landscape */
+.core__canvas, .core__print { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.core__canvas { mask-image: radial-gradient(ellipse 52% 67% at 50% 47%, var(--ink) 77%, transparent 100%); }
+.core__print { color: var(--signal); }
+.core.is-ready .core__print { display: none; }
 .id__num { position: absolute; left: 50%; top: 93%; transform: translateX(-50%); display: flex; gap: .4em; align-items: center; white-space: nowrap; padding: 5px 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--signal); font: 700 clamp(15px, 1.3vw, 20px)/1 var(--display); letter-spacing: .14em; }
-.obj__count { position: absolute; left: 3%; top: 15%; display: grid; gap: 6px; padding-left: 12px; border-left: 2px solid var(--gold); font: 700 10px/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
+.obj__count { position: absolute; left: 3%; top: 9%; display: grid; gap: 6px; padding-left: 12px; border-left: 2px solid var(--gold); font: 700 10px/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
 .obj__count b { font: 800 clamp(22px, 2vw, 32px)/1 var(--display); letter-spacing: .06em; color: var(--ink); }
 .obj__hud { position: absolute; inset: 0; pointer-events: none; color: var(--ink-2); }
 .obj__leader { position: absolute; top: 4%; right: 2%; --lead: 35px; }
@@ -545,4 +514,31 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
 .dnode.is-sealed .dnode__top { margin-top: 18px; }
 .dnode .frost__icicles { height: 30px; }
 .obj__x--a { display: none; }
-@media (max-width: 900px) { .obj__count { top: auto; bottom: 20%; left: 0; } .obj__count b { font-size: 20px; } }
+/* Keep the village clear of the open NET panel without shifting the copy or Division strip. */
+@media (min-width: 901px) and (max-width: 1900px) {
+  body:has(.netdock.is-open) .obj::before {
+    content: ""; grid-area: 1 / 1; width: min(100%, max(480px, 70svh)); aspect-ratio: 1;
+  }
+  body:has(.netdock.is-open) .obj__stage {
+    grid-area: 1 / 1;
+    width: min(100%, max(480px, 70svh), 45vw - 120px);
+    transform: translate(clamp(-200px, 36vw - 674px, 0px), -7%);
+  }
+  body:has(.netdock.is-open) .obj__count { top: 5%; left: clamp(-80px, 35vw - 605px, 0px); }
+  body:has(.netdock.is-open) .obj__px { display: none; }
+}
+@media (min-width: 901px) and (max-width: 1360px) {
+  body:has(.hero) .netdock { --nd-w: max(296px, 27vw); }
+  body:has(.hero) .netme.is-guest { grid-template-columns: 1fr; }
+  body:has(.hero) .netme__signin { min-height: 44px; justify-content: center; }
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+  body:has(.netdock.is-open) .poster__tag span:last-child { display: none; }
+  body:has(.netdock.is-open) .poster__lead { max-width: 32vw; }
+}
+@media (max-width: 900px) {
+  .obj__count { inset: 0 auto auto 50%; transform: translateX(-50%); display: flex; align-items: center; white-space: nowrap; }
+  .obj__count b { font-size: 20px; }
+  .obj__stage { margin-top: 12px; width: 95%; }
+  .id__num { top: 90%; }
+}

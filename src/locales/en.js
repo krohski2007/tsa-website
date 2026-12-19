@@ -4,7 +4,7 @@
 import { G } from './glossary.js';
 
 export default {
-  christmas: { edition: 'Christmas Edition', hq: 'A projected Christmas tree with red, green and gold lights beside the snow-covered TSA headquarters. {scene}', tminus: 'T-minus', left: '{d}D {h}H {m}M', merry: 'Merry Christmas', frozen: 'Frozen', intake: 'Winter intake // 2026' },
+  christmas: { edition: 'Christmas Edition', hourglass: 'The Frozen Hourglass', tminus: 'T-minus', left: '{d}D {h}H {m}M', merry: 'Merry Christmas', frozen: 'Frozen', intake: 'Winter intake // 2026' },
   devlog: {
     eyebrow: 'Development log', title: 'Devlog', section: 'Updates',
     lead: 'Every update, improvement and fix to the TSA site, day by day. The same notes go to the Discord channel.',
@@ -228,7 +228,7 @@ export default {
     recruitQ: 'Want to become a TSA agent?',
     recruitA: 'Create your character for the ETERNAL MISSION universe.',
     yourApplication: 'Your application',
-    hqAlt: 'The citadel assembles above layers of glowing contour maps.',
+    hqAlt: 'The Frozen Hourglass floats on mechanical wings above the TSA map. Snow rises from a miniature village to a star in the upper chamber.',
     index: { label: 'Homepage sections', hq: 'Headquarters', agency: 'The Agency', personnel: 'Key Personnel', divisions: G.divisions, archive: 'Sealed archive', recruitment: 'Recruitment' },
     agency: {
       title: 'An agency that stands outside the hours.',

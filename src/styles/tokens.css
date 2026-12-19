@@ -13,7 +13,9 @@
   --pine: #071c38; --bough: #133c62; --frost: #76b7ed; --flake: #e9f9ff;
   --crystal: #b1e7ff; --crystal-dark: #2366a2; --bauble: #72c5ff;
   --signal: #91daff; --projection: #a6e6ff; --cta: #a6e2ff; --cta-ink: #072744;
-  --fir-ink: #0c365b; --fir-light: #b7ecff; --fir-green: #46f0ac;
+  /* Anodised frame, polished vanes, ice and the illuminated miniature inside the glass. */
+  --clock-enamel: #0c2a50; --clock-edge: #3979ac; --clock-silver: #c6eaff; --clock-gilt: #efbb64;
+  --clock-ice: #9feaff; --clock-window: #ffdc8d; --clock-pine: #15547d; --clock-green: #48ebba;
   /* Christmas lights: four bulb colours, the wire they hang on, and the ice over frozen (sealed) cards */
   --led-r: #ff6f81; --led-g: #ffd57c; --led-i: #8fe0ff; --led-w: #fff4d8; --wire: rgba(170, 205, 240, 0.42); --wire-dark: rgba(170, 205, 240, 0.42);
   --alps-ink: #9ccff5; --alps-snow: #d6efff; /* the hero backdrop's one ink and its snow tone */
@@ -71,7 +73,7 @@
   --pine: #154978; --bough: #4785bb; --frost: #fcfeff; --flake: #fff;
   --crystal: #fff; --crystal-dark: #518fcc; --bauble: #256eb6;
   --signal: #15558f; --projection: #1e65ab; --cta: #104d8a; --cta-ink: var(--snow);
-  --fir-ink: #e2f7ff; --fir-light: #14578c; --fir-green: #07965a;
+
   --led-r: #e2435a; --led-g: #eeaa2c; --led-i: #2f93e0; --led-w: #f6bd5c; --wire: rgba(9, 40, 76, 0.5);
   --alps-ink: #1d5c98; --alps-snow: #ffffff;
   --wreath: #1f8a58; --roof-snow: #ffffff;
