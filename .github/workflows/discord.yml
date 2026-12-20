@@ -21,8 +21,9 @@ jobs:
   notify:
     runs-on: ubuntu-latest
     steps:
-      # A bilingual announcement on the last commit replaces the usual push summary.
-      - name: Post separate Vietnamese and English announcements
+      # A complete English announcement replaces the push summary. A Vietnamese
+      # version, when supplied, is still delivered as its own post.
+      - name: Post the requested Discord announcements
         id: announcement
         if: github.event_name == 'push'
         env:
@@ -36,7 +37,7 @@ jobs:
             const prefix = 'Discord-' + lang + ': '
             return lines.filter(line => line.startsWith(prefix)).map(line => line.slice(prefix.length).trim()).filter(Boolean)
           })
-          if (messages.some(lines => lines.length < 2)) process.exit(0)
+          if (messages[1].length < 2 || messages[0].length === 1) process.exit(0)
           if (!process.env.WEBHOOK) throw new Error('Missing Discord webhook')
           const author = {
             name: event.sender.login,
@@ -46,7 +47,7 @@ jobs:
           const url = new URL(process.env.WEBHOOK)
           url.searchParams.set('wait', 'true')
           async function announce() {
-            for (const [title, ...body] of messages) {
+            for (const [title, ...body] of messages.filter(lines => lines.length)) {
               const response = await fetch(url, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
