@@ -8,6 +8,11 @@
 /* Winter landscape printed over the original contours. The left margin stays quiet for copy. */
 .hero { background: radial-gradient(ellipse at 75% 29%, var(--sky), transparent 66%), linear-gradient(transparent 52%, var(--horizon)); }
 .hero > .atmo { opacity: .36; }
+/* The last 20% of the 62%-high grid is fully masked. Clip it before projecting so
+   the observer sees the visible edge. Keep the same grid origin and mask stops. */
+.hero .atmo__floor { height: 49.6%; mask-image: linear-gradient(to top, var(--ink) 6.25%, transparent); }
+.hero .atmo__floor-in { top: calc(-25% - 80px); }
+.hero .atmo__floor.is-offscreen { visibility: hidden; }
 .hero__ghost { position: absolute; left: -1.5vw; top: 28%; z-index: -2; font-size: clamp(220px, 31vw, 560px); opacity: .16; }
 .poster { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); grid-template-rows: auto 1fr auto; padding-block: 24px; }
 /* alpine backdrop, one ink (gfx/alps.js): each layer is the ink mixed into the field; snow is its light tone */
@@ -54,13 +59,17 @@
 .obj__body { position: absolute; inset: 4% -12% -2%; }
 
 .core__canvas, .core__print { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.core__canvas { mask-image: radial-gradient(ellipse 52% 67% at 50% 47%, var(--ink) 77%, transparent 100%); }
+/* no mask on the live canvas (it would be re-composited every frame): the map layers fade out in their own shader */
 .core__print { color: var(--signal); }
 .core.is-ready .core__print { display: none; }
 .id__num { position: absolute; left: 50%; top: 93%; transform: translateX(-50%); display: flex; gap: .4em; align-items: center; white-space: nowrap; padding: 5px 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--signal); font: 700 clamp(15px, 1.3vw, 20px)/1 var(--display); letter-spacing: .14em; }
 .obj__count { position: absolute; left: 3%; top: 9%; display: grid; gap: 6px; padding-left: 12px; border-left: 2px solid var(--gold); font: 700 10px/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
 .obj__count b { font: 800 clamp(22px, 2vw, 32px)/1 var(--display); letter-spacing: .06em; color: var(--ink); }
 .obj__hud { position: absolute; inset: 0; pointer-events: none; color: var(--ink-2); }
+/* The moving annotations otherwise share a paint layer with the full landscape. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not(.fx-off) .hero:not(.is-offscreen) .obj__hud { will-change: transform; }
+}
 .obj__leader { position: absolute; top: 4%; right: 2%; --lead: 35px; }
 .obj__log { grid-column: 1 / -1; }
 .obj__log span:last-child { color: var(--accent-ink); }
@@ -365,6 +374,7 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
   --accent-ink: var(--accent); --glass-edge: var(--line-2); --signal: var(--crystal); --wire: var(--wire-dark); --focus: 0 0 0 2px var(--deep), 0 0 0 4px var(--accent);
   --alps-ink: var(--alps-ink-night); --alps-snow: var(--alps-snow-night); }
 .enlist__lights { position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 80px; }
+.enlist.is-offscreen .enlist__bulb i::after { animation-play-state: paused !important; }
 /* the night sky lightens toward the horizon */
 .enlist::before { content: ''; position: absolute; z-index: -2; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--panel-2) 55%, transparent)); }
@@ -373,7 +383,7 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
   background: radial-gradient(circle, color-mix(in srgb, var(--snow) 60%, transparent) .8px, transparent 1.4px) 0 0 / 47px 47px,
     radial-gradient(circle, color-mix(in srgb, var(--crystal) 45%, transparent) 1px, transparent 1.6px) 21px 13px / 89px 71px;
   mask-image: linear-gradient(#000, transparent); opacity: .55; }
-.enlist__sky { position: absolute; z-index: -1; inset: 0 0 20%; overflow: hidden; pointer-events: none; mask-image: linear-gradient(#000 35%, transparent); }
+.enlist__sky { position: absolute; z-index: -1; inset: 0 0 20%; overflow: hidden; pointer-events: none; } /* no mask: the curtains move, a mask would be re-applied every frame */
 .enlist__aurora { position: absolute; width: 78%; height: 46%; border-radius: 50%; opacity: .9;
   background: radial-gradient(ellipse at 50% 60%, var(--aurora-a), transparent 68%); }
 .enlist__aurora::before { content: ''; position: absolute; inset: 0; border-radius: inherit;
@@ -446,7 +456,7 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
 .enlist__bay { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; font: 700 10px/1 var(--mono); letter-spacing: .32em; color: var(--ink-3); }
 .enlist__bay b { color: var(--led-g); font-weight: 400; }
 .enlist__card { position: relative; width: min(100%, 440px); overflow: hidden; transform: rotateY(-11deg) rotateX(4deg); transition: transform 700ms var(--ease-out);
-  filter: drop-shadow(0 44px 38px color-mix(in srgb, var(--void) 75%, transparent)); }
+  box-shadow: 0 44px 60px -14px color-mix(in srgb, var(--void) 75%, transparent); } /* rasterised once; a drop-shadow filter re-ran as the card floats */
 .enlist__card:is(:hover, :focus-within) { transform: none; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.fx-off, .perf-lite) .enlist__card { animation: card-float 6s ease-in-out infinite alternate; }
@@ -514,17 +524,17 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
 .dnode.is-sealed .dnode__top { margin-top: 18px; }
 .dnode .frost__icicles { height: 30px; }
 .obj__x--a { display: none; }
-/* Keep the village clear of the open NET panel without shifting the copy or Division strip. */
-@media (min-width: 901px) and (max-width: 1900px) {
+/* Keep the dial clear of the open NET panel without shifting the copy or Division strip. */
+@media (min-width: 901px) and (max-width: 2030px) {
   body:has(.netdock.is-open) .obj::before {
     content: ""; grid-area: 1 / 1; width: min(100%, max(480px, 70svh)); aspect-ratio: 1;
   }
   body:has(.netdock.is-open) .obj__stage {
     grid-area: 1 / 1;
     width: min(100%, max(480px, 70svh), 45vw - 120px);
-    transform: translate(clamp(-200px, 36vw - 674px, 0px), -7%);
+    transform: translate(clamp(max(-225px, 45px - 26vw), 36vw - 737px, 0px), -5%);
   }
-  body:has(.netdock.is-open) .obj__count { top: 5%; left: clamp(-80px, 35vw - 605px, 0px); }
+  body:has(.netdock.is-open) .obj__count { top: 5%; left: clamp(-180px, 380px - 50vw, 0px); }
   body:has(.netdock.is-open) .obj__px { display: none; }
 }
 @media (min-width: 901px) and (max-width: 1360px) {

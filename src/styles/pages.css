@@ -46,10 +46,9 @@
 .cxh__mark { position: absolute; right: 0; top: 50%; width: min(30vw, 360px); translate: 0 -46%; z-index: -1; color: var(--div-ink, var(--ink)); opacity: 0.1; pointer-events: none; }
 .cxh__mark svg { width: 100%; height: auto; }
 .js .cxh:not(.is-in) :is(.cxh__path, .cxh__lead, .cxh__row, .tlhead) { opacity: 0; transform: translateY(18px); }
-.js .cxh:not(.is-in) .cxh__title > span { opacity: 0; transform: translateX(-16px); }
 .js .cxh:not(.is-in) .cxh__mark { opacity: 0; transform: translateX(32px); }
 .cxh.is-in :is(.cxh__path, .cxh__lead, .cxh__row, .tlhead) { transition: opacity 360ms var(--ease-out), transform 460ms var(--ease-out); }
-.cxh.is-in .cxh__title > span { transition: transform 420ms var(--ease-out), opacity 320ms; }
+/* the title itself is stamped in sideways by effects/stamp.js */
 .cxh.is-in .cxh__lead { transition-delay: 160ms; } .cxh.is-in :is(.cxh__row, .tlhead) { transition-delay: 220ms; }
 .cxh.is-in .cxh__mark { transition: opacity 600ms var(--ease-out), transform 700ms var(--ease-out); }
 .cxh.is-in .cxh__scan { transform: scaleX(1); transition: transform 600ms var(--ease-snap) 200ms; }
@@ -244,6 +243,14 @@ a.dir__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .strips__hint { margin: -16px 0 var(--s3); color: var(--ink-3); font-size: 14px; }
 .strips { display: flex; gap: 10px; height: clamp(460px, 66vh, 640px); }
 .strip { flex: 1 1 0; min-width: 0; }
+/* the strips slide open sideways: four flex items with paint containment, the one layout
+   transition kept on purpose (it is the page's signature); off with effects, perf-lite and reduced motion */
+@media (prefers-reduced-motion: no-preference) { html:not(.fx-off, .perf-lite) .strip { transition: flex-grow 800ms cubic-bezier(0.65, 0, 0.25, 1); } }
+/* a gust of snow blows through a strip as it opens (one pass, transform and opacity) */
+.strip > a::after { content: ''; position: absolute; inset: -10% auto -10% 0; width: 70%; z-index: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, var(--snowdust) 0 1.7px, transparent 2.3px) 0 0 / 47px 39px, radial-gradient(circle, var(--snowdust) 0 1.1px, transparent 1.7px) 19px 23px / 29px 31px, radial-gradient(circle, var(--snowdust) 0 2.4px, transparent 3px) 7px 11px / 83px 71px; }
+@media (prefers-reduced-motion: no-preference) { html:not(.fx-off, .perf-lite) .strip.is-open > a::after { animation: strip-gust 1200ms cubic-bezier(0.25, 0.6, 0.3, 1) both; } }
+@keyframes strip-gust { from { opacity: 0; transform: translate3d(-70%, -10px, 0); } 22% { opacity: .85; } to { opacity: 0; transform: translate3d(150%, 22px, 0); } }
 .strip.is-open { flex-grow: 5; }
 .strip > a { position: relative; display: block; height: 100%; overflow: hidden; border: 1px solid var(--line-2); background: color-mix(in srgb, var(--surface) 40%, transparent); color: var(--ink); contain: paint; }
 .strip__glow { position: absolute; inset: 0; background: radial-gradient(60% 70% at 85% 90%, color-mix(in srgb, var(--div) 34%, transparent), transparent), linear-gradient(180deg, transparent 50%, color-mix(in srgb, var(--div) 10%, transparent)); opacity: 0.25; transition: opacity 800ms var(--ease); }
@@ -323,6 +330,12 @@ a.dir__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 /* Roles: captain gold, vice captain the division colour, written titles in ink; agents stay quiet. */
 .rslot { position: relative; grid-template-columns: 30px minmax(0, 1fr) auto; grid-template-areas: 'f r e' 'f n e'; }
 .rslot__role { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* an agent card opens their public profile: the name link covers the card, the admin edit button stays on top */
+.rslot__open { color: inherit; text-decoration: none; }
+.rslot__open::after { content: ''; position: absolute; inset: 0; }
+.rslot:has(.rslot__open):hover { border-color: var(--accent); }
+.rslot__open:focus-visible { outline: none; } .rslot:has(.rslot__open:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rslot__edit { position: relative; z-index: 1; }
 .rslot.is-captain .rslot__role { color: var(--accent-ink); }
 .rslot.is-vice .rslot__role { color: var(--div-ink, var(--ink-2)); }
 .rslot.is-custom .rslot__role { color: var(--ink); }
@@ -391,6 +404,12 @@ a.dir__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .badge__kv { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .badge__kv dt, .pfacts dt { font: 400 11px/1.6 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); } .badge__kv dd { font-size: 15px; }
 .badge__strip { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: linear-gradient(90deg, var(--accent), var(--accent) 30%, transparent 30%), var(--spectrum); }
+/* foil (gfx/holo-foil.js): JS drives the tilt, so no transition; light adds onto the card in the dark theme */
+.badge.is-holo { transition: none; touch-action: pan-y; }
+.badge.is-holo .badge__sheen { display: none; }
+.badge.is-holo > :is(.badge__head, .badge__id, .badge__kv) { position: relative; z-index: 1; } .badge.is-holo .badge__strip { z-index: 1; }
+.badge__foil { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
+.day .badge__foil { mix-blend-mode: normal; }
 .is-empty { color: var(--ink-3); }
 .pdata { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); align-items: start; }
 .pfacts { display: grid; gap: 0; } .pfacts > div { display: grid; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--line); } .pfacts dd { max-width: 62ch; white-space: pre-line; }

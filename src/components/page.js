@@ -9,6 +9,7 @@ import { insignia } from './icons.js';
 import { locator } from '../gfx/locator.js';
 import { winterPost } from '../gfx/winter-post.js';
 import { ornaments } from '../gfx/winter.js';
+import { onReveal } from './page-transition.js';
 
 export function shell({ num = '', eyebrow, title, lead = '', sections = [], cls = '', style = '', headExtra = '', mark = '', print, body }) {
   return html`<div class="cx ${cls}" style="${style}">
@@ -67,7 +68,7 @@ export function mountShell(root) {
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
   onScroll();
-  requestAnimationFrame(() => root.querySelector('[data-cxh]')?.classList.add('is-in'));
+  onReveal(() => root.querySelector('[data-cxh]')?.classList.add('is-in')); // as the transit shutter leaves
   return () => {
     root.removeEventListener('click', onClick);
     removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll);

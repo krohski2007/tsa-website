@@ -1,4 +1,5 @@
 import { createStore } from './store.js';
+import { clearLite } from './perf.js';
 
 const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -11,4 +12,5 @@ export const effectsOn = () => {
 export function setEffects(on) {
   prefsStore.set((p) => ({ ...p, effects: on }));
   document.documentElement.classList.toggle('fx-off', !on);
+  if (on) clearLite();
 }

@@ -3,18 +3,38 @@
  * canvas is off-screen, caps frame rate, and guarantees teardown.
  */
 export function createLoop(target, frame, { fps = 60 } = {}) {
-  let raf = 0, visible = !document.hidden, onScreen = true, running = false, last = 0;
-  const minDt = 1000 / fps;
+  let raf = 0, visible = !document.hidden, onScreen = true, running = false, last = 0, prev = 0;
+  // The cap is locked to whole display refreshes: on a 165 Hz screen a 90 fps cap draws on every
+  // second refresh (82.5 fps), never an uneven mix of 2 and 3 that reads as judder. The refresh
+  // interval is learned from the rAF stream itself, and re-learned if the window changes screen.
+  const want = 1000 / fps;
+  let vsync = 1000 / 60, every = 1;
+  const gaps = [];
+  const learn = (g) => {
+    if (g <= 2 || g > 50) return;
+    gaps.push(g);
+    if (gaps.length < 24) return;
+    const sorted = gaps.splice(0).sort((a, b) => a - b);
+    vsync = sorted[sorted.length >> 1];
+    every = Math.max(1, Math.ceil(want / vsync - 0.25));
+  };
   const tick = (t) => {
     raf = requestAnimationFrame(tick);
-    if (t - last < minDt - 1) return;
-    const dt = Math.min(0.1, (t - (last || t)) / 1000);
+    if (prev) learn(t - prev);
+    prev = t;
+    const step = every * vsync;
+    if (last && t - last < step - vsync / 2) return;
+    const gap = last ? t - last : step;
+    // On time: advance by exactly one step, so motion is even although rAF stamps wobble.
+    // Late (a refresh was missed): advance by what really passed, and tell the frame.
+    const late = gap > step + vsync / 2;
+    const dt = Math.min(0.1, (late ? gap : step) / 1000);
     last = t;
-    frame(t / 1000, dt);
+    frame(t / 1000, dt, late);
   };
   const update = () => {
     const should = visible && onScreen;
-    if (should && !running) { running = true; last = 0; raf = requestAnimationFrame(tick); }
+    if (should && !running) { running = true; last = 0; prev = 0; raf = requestAnimationFrame(tick); }
     if (!should && running) { running = false; cancelAnimationFrame(raf); }
   };
   const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; update(); }, { rootMargin: '80px' });

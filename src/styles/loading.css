@@ -1,35 +1,65 @@
+/* First-load screen, Christmas edition: a winter night (day: a frosted morning) with falling snow,
+   a string of lights, snow settled on the mark and drifts along the floor. Static HTML in index.html,
+   so it shows before any module loads. Only transform/opacity move; fx-off and reduced motion stop it. */
 .boot {
-  --boot-paper: #f4f6fb;
-  --boot-ink: #141d2c;
-  --boot-gold: #ecce4e;
   position: fixed;
   z-index: 1000;
   inset: 0;
   display: grid;
   place-items: center;
   overflow: hidden;
-  color: var(--boot-ink);
+  color: var(--ink);
   background:
-    radial-gradient(ellipse at center, var(--boot-paper) 12%, transparent 85%),
-    radial-gradient(circle, #58709255 0.8px, transparent 1px) center / 24px 24px,
-    linear-gradient(135deg, #e7eaf3 0 18%, var(--boot-paper) 18.1% 80%, #e7eaf3 80.1%);
+    radial-gradient(circle, color-mix(in srgb, var(--ink-3) 30%, transparent) 0.8px, transparent 1px) center / 24px 24px,
+    radial-gradient(ellipse 80% 70% at 50% 44%, var(--surface) 0%, var(--bg) 62%, var(--bg-2) 100%);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 280ms ease, visibility 0s 280ms;
+  transition: opacity 360ms ease, visibility 0s 360ms;
+}
+.is-booting .boot { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
+/* Leave the exit fade on the wrapper, then keep the hidden snow, lights and spark idle. */
+html:not(.is-booting) .boot * { animation-play-state: paused !important; }
+
+/* falling snow: two tiled layers, each twice the screen tall, sliding down one tile height */
+.boot__snow { position: absolute; inset: -1100px 0 0; pointer-events: none; } /* tiles in a layer share one height, so a loop of whole tiles is seamless */
+.boot__snow--far {
+  opacity: 0.5;
+  background:
+    radial-gradient(circle, var(--snowdust) 0.7px, transparent 1.5px) 166px 75px / 420px 280px,
+    radial-gradient(circle, var(--snowdust) 1.0px, transparent 1.8px) 251px 184px / 420px 280px,
+    radial-gradient(circle, var(--snowdust) 0.8px, transparent 1.6px) 15px 11px / 420px 280px,
+    radial-gradient(circle, var(--snowdust) 1.3px, transparent 2.1px) 63px 156px / 420px 280px,
+    radial-gradient(circle, var(--snowdust) 1.0px, transparent 1.8px) 44px 45px / 420px 280px,
+    radial-gradient(circle, var(--snowdust) 1.1px, transparent 1.9px) 6px 6px / 420px 280px,
+    radial-gradient(circle, var(--snowdust) 0.8px, transparent 1.6px) 84px 71px / 420px 280px,
+    radial-gradient(circle, var(--snowdust) 0.7px, transparent 1.5px) 322px 222px / 420px 280px,
+    radial-gradient(circle, var(--snowdust) 1.1px, transparent 1.9px) 244px 77px / 420px 280px;
+}
+.boot__snow--near {
+  opacity: 0.85;
+  background:
+    radial-gradient(circle, var(--snowdust) 1.8px, transparent 2.6px) 456px 383px / 560px 420px,
+    radial-gradient(circle, var(--snowdust) 2.2px, transparent 3.0px) 252px 147px / 560px 420px,
+    radial-gradient(circle, var(--snowdust) 2.3px, transparent 3.1px) 385px 294px / 560px 420px,
+    radial-gradient(circle, var(--snowdust) 1.9px, transparent 2.7px) 68px 26px / 560px 420px,
+    radial-gradient(circle, var(--snowdust) 1.9px, transparent 2.7px) 1px 231px / 560px 420px,
+    radial-gradient(circle, var(--snowdust) 2.3px, transparent 3.1px) 259px 94px / 560px 420px;
 }
 
-.is-booting .boot { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
+/* string of lights along the top (markup from gfx/lights.js, halos breathe through .glow-plane) */
+.boot__lights { position: absolute; inset: 0 0 auto; height: clamp(70px, 9vw, 120px); }
 
-.boot__mark { position: relative; isolation: isolate; width: min(77vw, 860px); text-align: center; }
+.boot__mark { position: relative; isolation: isolate; width: min(77vw, 860px); text-align: center; transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1); }
+html:not(.is-booting) .boot__mark { transform: translateY(-14px) scale(0.98); }
 .boot__mark::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: 4% -8% 10%;
+  inset: 3% -8% 34%;
   border: 1.5px solid transparent;
-  border-inline-color: var(--boot-ink);
-  border-bottom-color: var(--boot-gold);
+  border-inline-color: var(--ink);
+  border-bottom-color: var(--led-g);
   border-radius: 50%;
   transform: rotate(-11deg);
   opacity: 0.68;
@@ -50,10 +80,44 @@
 }
 .boot__title::before { left: 0; border-left: 0.045em solid currentColor; }
 .boot__title::after { right: 0; border-right: 0.045em solid currentColor; }
-.boot__title i { position: absolute; z-index: -1; inset: 49% 7% 24%; background: var(--boot-gold); }
+.boot__title i { position: absolute; z-index: -1; inset: 49% 7% 24%; background: var(--led-g); }
 .boot__title b { font-weight: inherit; }
+
+/* snow settled on the bracket tops, icicles hanging under the gold bar */
+.boot__cap { position: absolute; z-index: 1; top: -8.6%; width: 5.4%; height: auto; overflow: visible; }
+.boot__cap--l { left: -0.6%; } .boot__cap--r { right: -0.6%; transform: scaleX(-1); }
+.boot__cap path { fill: var(--snow); stroke: var(--rime); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.boot__ice { position: absolute; z-index: -1; left: 7%; width: 86%; top: 75.5%; height: 15%; overflow: visible; }
+.boot__ice path { fill: var(--crystal); opacity: 0.9; }
+
 .boot__subtitle { margin-top: 4%; font: italic 800 clamp(9px, 1.7vw, 22px)/1 var(--display); letter-spacing: 0.28em; }
+.boot__edition { display: inline-flex; align-items: center; gap: 0.9em; margin-top: 2.6%; color: var(--led-g); font: 700 clamp(9px, 1.1vw, 14px)/1 var(--mono); letter-spacing: 0.34em; text-transform: uppercase; }
+.boot__edition span { margin-right: -0.34em; }
+.boot__flake { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+
+/* loading run: a short gold segment sweeping a hairline track */
+.boot__run { position: relative; overflow: hidden; width: min(240px, 40vw); height: 2px; margin: 3.4% auto 0; background: color-mix(in srgb, var(--ink) 16%, transparent); }
+.boot__run i { position: absolute; inset: 0; width: 34%; background: var(--led-g); transform: translateX(-110%); }
+
+.boot__spark { position: absolute; right: -6.5%; top: 14%; width: clamp(18px, 2.6vw, 34px); height: auto; fill: var(--starlight); stroke: var(--led-g); stroke-width: 1.2; }
+.day .boot__spark { fill: var(--led-g); stroke: none; }
+
+.boot__drift { position: absolute; inset: auto 0 0; width: 100%; height: clamp(70px, 12vh, 150px); }
+.boot__drift-back { fill: var(--crystal); opacity: 0.45; }
+.boot__drift-front { fill: var(--snow); stroke: var(--rime); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.fx-off) .boot__snow--far { animation: boot-snow-far 14s linear infinite; }
+  html:not(.fx-off) .boot__snow--near { animation: boot-snow-near 8s linear infinite; }
+  html:not(.fx-off) .boot__run i { animation: boot-run 1.3s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  html:not(.fx-off) .boot__spark { animation: boot-spark 2.2s ease-in-out infinite; }
+}
+@keyframes boot-snow-far { to { transform: translate3d(0, 560px, 0); } }
+@keyframes boot-snow-near { to { transform: translate3d(0, 840px, 0); } }
+@keyframes boot-run { from { transform: translateX(-110%); } to { transform: translateX(310%); } }
+@keyframes boot-spark { 0%, 100% { transform: scale(0.7) rotate(0deg); opacity: 0.55; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .boot { transition: none; }
+  .boot, .boot__mark { transition: none; }
 }
+.day .boot__ice path { fill: var(--crystal-dark); opacity: 0.55; }

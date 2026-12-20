@@ -52,10 +52,11 @@
 .perf-lite :is(.atmo__floor-in, .gfx-orbit .is-dash) { animation: none; }
 
 /* Two seamless planes behind the page content (above the contour map), so flakes never cover text. */
-.snowfall { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; contain: strict; color: var(--flake); opacity: .46; }
+/* opacity sits on each moving plane, never on the container: a container opacity over animated children costs a full-screen offscreen pass every frame */
+.snowfall { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; contain: strict; color: var(--flake); }
 .flurry { position: absolute; top: calc(-1 * var(--stride)); left: -60px; width: calc(100% + 120px); max-width: none; height: calc(100% + var(--stride)); fill: currentColor; }
-.flurry:first-child { opacity: .8; }
-.flurry:last-child { opacity: .9; }
+.flurry:first-child { opacity: .37; }
+.flurry:last-child { opacity: .41; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.fx-off, .perf-lite) .flurry { animation: snowfall 16s linear infinite; }
   html:not(.fx-off, .perf-lite) .flurry:last-child { animation-duration: 10s; animation-delay: -5s; }
@@ -138,3 +139,10 @@
 .is-offscreen .frost__sheen, .winter-paused .frost__sheen { animation-play-state: paused !important; }
 .flake-ico { width: 1.1em; height: 1.1em; flex: none; color: currentColor; }
 .frozen-label { color: var(--signal); }
+
+/* Redacted copy (gfx/redact.js): bars over most words; the glitch only moves the fill and the junk layer. */
+.xr { display: inline; }
+.xr__bar { position: relative; display: inline-block; white-space: nowrap; vertical-align: baseline; user-select: none; }
+.xr__w { color: var(--ink-2); }
+.xr__f { position: absolute; inset: 0.14em -0.05em 0.06em; background: var(--redact); transform-origin: left center; }
+.xr__n { position: absolute; inset: 0; overflow: hidden; font: 700 0.86em/1.6 var(--mono); letter-spacing: 0.04em; color: var(--bg); opacity: 0; white-space: nowrap; pointer-events: none; }

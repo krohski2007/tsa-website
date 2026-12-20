@@ -1,5 +1,6 @@
 /** Shared motion helpers. Nothing in this project animates anything but transform/opacity. */
 import { effectsOn } from '../state/prefs.js';
+import { stamp } from './stamp.js';
 
 export const still = () => !effectsOn();
 export const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
@@ -26,16 +27,18 @@ export function follower(step, { speed = 5 } = {}) {
 }
 
 /** Pauses CSS loops inside elements that are off screen. */
-export function pauseOffscreen(els) {
-  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-offscreen', !e.isIntersecting)), { rootMargin: '80px' });
+export function pauseOffscreen(els, rootMargin = '80px') {
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-offscreen', !e.isIntersecting)), { rootMargin });
   els.forEach((n) => io.observe(n));
   return () => io.disconnect();
 }
 
-/** One-time entrances. */
+/** One-time entrances. A section heading inside is stamped in sideways as its block rises. */
 export function revealOnScroll(root) {
   const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    if (!e.isIntersecting) return;
+    e.target.classList.add('is-in'); io.unobserve(e.target);
+    e.target.querySelectorAll('.t-section, [data-stamp]').forEach((h) => stamp(h, { delay: 90 }));
   }), { rootMargin: '0px 0px -12% 0px' });
   root.querySelectorAll('.reveal').forEach((n) => io.observe(n));
   return () => io.disconnect();

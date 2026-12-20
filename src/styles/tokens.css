@@ -12,10 +12,13 @@
   --sky: #18467a; --horizon: #4487bd; --ridge: #2b5b8d; --drift: #215080;
   --pine: #071c38; --bough: #133c62; --frost: #76b7ed; --flake: #e9f9ff;
   --crystal: #b1e7ff; --crystal-dark: #2366a2; --bauble: #72c5ff;
+  --snowdust: var(--crystal); /* loose snow over the page (route shutter, heading stamp) */
+  --stamp: var(--accent); /* the bar that stamps headings in (effects/stamp.js) */
+  --redact: var(--ink-3); /* bars over sealed copy (gfx/redact.js) */
   --signal: #91daff; --projection: #a6e6ff; --cta: #a6e2ff; --cta-ink: #072744;
-  /* Anodised frame, polished vanes, ice and the illuminated miniature inside the glass. */
-  --clock-enamel: #0c2a50; --clock-edge: #3979ac; --clock-silver: #c6eaff; --clock-gilt: #efbb64;
-  --clock-ice: #9feaff; --clock-window: #ffdc8d; --clock-pine: #15547d; --clock-green: #48ebba;
+  /* The engraved TSA clock keeps its midnight enamel in both themes. */
+  --clock-enamel: #091431; --clock-blue: #132959; --clock-edge: #365287;
+  --clock-silver: #b4cef7; --clock-ice: #eaf8ff; --clock-gilt: #e8d7ad;
   /* Christmas lights: four bulb colours, the wire they hang on, and the ice over frozen (sealed) cards */
   --led-r: #ff6f81; --led-g: #ffd57c; --led-i: #8fe0ff; --led-w: #fff4d8; --wire: rgba(170, 205, 240, 0.42); --wire-dark: rgba(170, 205, 240, 0.42);
   --alps-ink: #9ccff5; --alps-snow: #d6efff; /* the hero backdrop's one ink and its snow tone */
@@ -71,7 +74,7 @@
   --line: rgba(12, 64, 118, 0.15); --line-2: rgba(12, 64, 118, 0.34);
   --sky: #b3dfff; --horizon: #f8fdff; --ridge: #91bee6; --drift: #e5f4ff;
   --pine: #154978; --bough: #4785bb; --frost: #fcfeff; --flake: #fff;
-  --crystal: #fff; --crystal-dark: #518fcc; --bauble: #256eb6;
+  --crystal: #fff; --crystal-dark: #518fcc; --bauble: #256eb6; --snowdust: var(--crystal-dark); --stamp: var(--ink); --redact: var(--ink);
   --signal: #15558f; --projection: #1e65ab; --cta: #104d8a; --cta-ink: var(--snow);
 
   --led-r: #e2435a; --led-g: #eeaa2c; --led-i: #2f93e0; --led-w: #f6bd5c; --wire: rgba(9, 40, 76, 0.5);

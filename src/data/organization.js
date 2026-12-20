@@ -44,6 +44,22 @@ export function publishedRosterEntry(app) {
   return { id: app.personnelId || app.id, kind: 'agent', teamNumber: team.number, name: app.character.name, callsign: app.character.callsign || '', avatar: app.character.avatar || '' };
 }
 
+/**
+ * What anyone may read about an agent on a team: the character TSA approved and where it serves.
+ * Never the account, the reviewers' notes or the original submission. Used by the API and the demo.
+ */
+export function publicAgentFile(app, role = 'agent') {
+  const entry = publishedRosterEntry(app);
+  if (!entry) return null;
+  const c = app.character || {};
+  return {
+    id: entry.id, personnelId: app.personnelId || '', teamNumber: entry.teamNumber, divisionId: getTeamByNumber(entry.teamNumber).divisionId, role,
+    name: c.name || '', callsign: c.callsign || '', avatar: c.avatar || '', skin: c.skin || '', accent: c.accent || '',
+    description: c.description || '', weapon: c.weapon || '', power: c.power || '',
+    approvedAt: app.statusHistory?.find((h) => h.status === 'approved')?.at || null,
+  };
+}
+
 /** Totals over OPEN records only; sealed Divisions are counted separately. */
 export function totals() {
   const open = divisions.filter((d) => !d.sealed);

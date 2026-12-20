@@ -11,6 +11,7 @@ import { dossierCard, mountDossier } from '../components/agent-dossier.js';
 import { pauseOffscreen, revealOnScroll } from '../effects/motion.js';
 import { frost, flake, garland, icicles } from '../gfx/lights.js';
 import { horizon } from '../gfx/alps.js';
+import { redact, mountRedact } from '../gfx/redact.js';
 import { site } from '../data/content.js';
 import { divisions, divisionStats } from '../data/organization.js';
 import { getMilestones, isSampleProgress } from '../services/hub.js';
@@ -104,7 +105,7 @@ export default function homePage(root, { setTitle }) {
         <div class="world">
           <div class="reveal">
             <h2 class="t-section" id="world-title">${t('home2.world.title')}</h2>
-            <dl class="world__facts">${['eras', 'rifts', 'tsa'].map((k) => html`<div data-fact="${k}"><dt>${t(`home2.world.${k}.t`)}</dt><dd>${t(`home2.world.${k}.b`)}</dd></div>`)}</dl>
+            <dl class="world__facts">${['eras', 'rifts', 'tsa'].map((k) => html`<div data-fact="${k}"><dt>${t(`home2.world.${k}.t`)}</dt><dd>${redact(t(`home2.world.${k}.b`), { seed: k })}</dd></div>`)}</dl>
             <a class="link" href="#/world">${t('home2.world.link')} ${icons.arrow}</a>
           </div>
           <div class="world__plate">${eraRift(t('home2.world.fractureAlt'))}</div>
@@ -137,7 +138,7 @@ export default function homePage(root, { setTitle }) {
       </div>
     </section>
 
-    <section class="enlist" id="recruitment" aria-labelledby="recruit-title">
+    <section class="enlist" id="recruitment" aria-labelledby="recruit-title" data-loop>
       ${garland({ cls: 'enlist__lights', spans: 5, sag: 30 })}
       <div class="enlist__sky" aria-hidden="true" data-loop><i class="enlist__aurora enlist__aurora--a"></i><i class="enlist__aurora enlist__aurora--b"></i><i class="enlist__aurora enlist__aurora--c"></i></div>
       ${horizon('enlist__horizon')}
@@ -179,6 +180,7 @@ export default function homePage(root, { setTitle }) {
   add(mountDossier(root));
   add(mountEraRift(root));
   add(revealOnScroll(root));
+  add(mountRedact(root));
   add(pauseOffscreen(root.querySelectorAll('[data-loop]')));
   return () => add.run();
 }

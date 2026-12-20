@@ -221,7 +221,7 @@ export function initNetDock() {
             <div><dt>${t('net.team')}</dt><dd>${team ? teamLabel(team) : '—'}</dd></div>
             <div><dt>${t('net.teamRole')}</dt><dd>${roleName(p.agent.teamRole)}</dd></div>
           </dl>
-          ${division ? html`<a class="netprof__link" href="#/divisions/${division.id}" data-key="division">${t('net.viewDivision')} ${raw(ICON.arrow)}</a>` : ''}`
+          <div class="netprof__links">${p.agent.id ? html`<a class="netprof__link" href="#/profile/${encodeURIComponent(p.agent.id)}" data-key="agentprofile">${t('net.viewProfile')} ${raw(ICON.arrow)}</a>` : ''}${division ? html`<a class="netprof__link" href="#/divisions/${division.id}" data-key="division">${t('net.viewDivision')} ${raw(ICON.arrow)}</a>` : ''}</div>`
         : html`<p class="netprof__none">${t('net.noTeam')}</p>`}
       </section>
       ${p.firstSeen ? html`<p class="netprof__joined"><span class="mono">${t('net.joined')}</span> ${fmtDate(p.firstSeen)}</p>` : ''}

@@ -6,7 +6,7 @@
 import { G } from './glossary.js';
 
 export default {
-  christmas: { edition: 'Phiên bản Giáng sinh', hourglass: 'Đồng hồ cát băng giá', tminus: 'Còn', left: '{d}N {h}G {m}P', merry: 'Giáng sinh an lành', frozen: 'Đóng băng', intake: 'Đợt tuyển mùa đông // 2026' },
+  christmas: { edition: 'Christmas Edition', clock: 'Đồng hồ TSA', tminus: 'Còn', left: '{d}N {h}G {m}P', merry: 'Giáng sinh an lành', frozen: 'Đóng băng', intake: 'Đợt tuyển mùa đông // 2026' },
   devlog: {
     eyebrow: 'Nhật ký phát triển', title: 'Devlog', section: 'Các bản cập nhật',
     lead: 'Mọi đợt cập nhật, cải tiến và sửa lỗi của web TSA, theo từng ngày. Cùng nội dung với kênh thông báo trên Discord.',
@@ -24,7 +24,7 @@ export default {
     guestNote: 'Bạn đang xem với tư cách khách.', signIn: 'Đăng nhập để hiện tên',
     back: 'Mạng lưới', profile: 'Hồ sơ đặc vụ', viewProfile: 'Xem hồ sơ của {name}', loading: 'Đang tải…',
     missing: 'Không mở được hồ sơ này. Người này có thể đã ẩn mình.', agentFile: 'Hồ sơ nhân vật', division: 'Division', team: 'Team', teamRole: 'Chức vụ',
-    noTeam: 'Chưa được phân vào đội nào.', viewDivision: 'Xem Division', joined: 'Tham gia', myProfile: 'Mở hồ sơ của tôi',
+    noTeam: 'Chưa được phân vào đội nào.', viewDivision: 'Xem Division', viewProfile: 'Xem hồ sơ', joined: 'Tham gia', myProfile: 'Mở hồ sơ của tôi',
     justNow: 'Vừa cập nhật', ago: '{n} giây trước', demo: 'Demo · chỉ trình duyệt này',
   },
   music: {
@@ -41,7 +41,7 @@ export default {
     memberType: 'Loại thành viên', createLore: 'Tạo nhân vật lore (OG)', loreRole: 'Nhân vật lore', loreName: 'Tên nhân vật', loreImage: 'Ảnh nhân vật', invalidLore: 'Nhập tên và chọn ảnh cho nhân vật lore.',
     search: 'Tìm theo số hoặc tên Team', agents: 'Thành viên', noAgents: 'Đội này chưa có thành viên.', noAgentsAdmin: 'Đội đang trống. Bấm + để thêm thành viên và chọn vai trò.', noTeams: 'Không tìm thấy Team phù hợp.',
     command: 'Chỉ huy đội', vacant: 'Còn trống', role: 'Vai trò', customRole: 'Hoặc tự viết vai trò', customHint: 'VD: Trinh sát, Y sĩ, Kỹ thuật…',
-    editMember: 'Vai trò của {name}', saveRole: 'Lưu vai trò', roleSaved: 'Đã đổi {name} thành {role}.', remove: 'Gỡ khỏi đội',
+    editMember: 'Vai trò của {name}', openProfile: 'Xem hồ sơ của {name}', saveRole: 'Lưu vai trò', roleSaved: 'Đã đổi {name} thành {role}.', remove: 'Gỡ khỏi đội',
     removeConfirm: 'Bấm lần nữa để gỡ khỏi {team}', removed: 'Đã gỡ {name} khỏi {team}.' },
   adminFlow: { submit: 'Gửi hồ sơ TSA', sent: 'TSA đã nhận hồ sơ', submitted: 'Đã gửi TSA', waiting: 'Hồ sơ đang chờ TSA xem xét.', lorePolicy: 'TSA có thể điều chỉnh nhân vật để phù hợp với lore khi duyệt hồ sơ.', official: 'Bản lore chính thức' },
   meta: { description: `${G.tsaFull} — gìn giữ sự liên tục của thời gian. Cổng thông tin ${G.tsa}, ${G.universe}.` },
@@ -224,26 +224,26 @@ export default {
   },
 
   home: {
-    tagline: 'Gìn giữ sự liên tục của thời gian.',
+    tagline: 'Kiểm soát sự ổn định của không/thời gian',
     enter: 'Bước vào Agency',
     scroll: 'Cuộn để khám phá',
     recruitQ: 'Muốn trở thành đặc vụ TSA?',
     recruitA: 'Tạo nhân vật của bạn cho vũ trụ ETERNAL MISSION.',
     yourApplication: 'Hồ sơ của bạn',
-    hqAlt: 'Đồng hồ cát băng giá có đôi cánh cơ khí lơ lửng trên bản đồ TSA. Tuyết bay ngược từ ngôi làng nhỏ lên ngôi sao trong bầu kính phía trên.',
+    hqAlt: 'Đồng hồ TSA viền bạc với mặt số La Mã và huy hiệu Cơ quan lơ lửng trên bản đồ mùa đông.',
     index: { label: 'Các phần của trang chủ', hq: 'Trụ sở', agency: 'Agency', personnel: 'Nhân sự chủ chốt', divisions: G.divisions, archive: 'Lưu trữ niêm phong', recruitment: 'Tuyển chọn' },
     agency: {
-      title: 'Một tổ chức đứng ngoài dòng thời gian.',
-      p1: 'TSA canh giữ sự liên tục của thời gian — qua nhiều thời đại, nhiều chiều không gian và mọi dị thường có thể làm nó rạn vỡ.',
+      title: 'Một tổ chức đứng giữa thực tại',
+      p1: 'TSA là tổ chức chuyên trách kiểm soát và giải quyết các sai lệch của thực tại',
       p2: `Tổ chức gồm các ${G.division}, mỗi ${G.division} chỉ huy nhiều ${G.team}; nhân sự được phân công theo năng lực và nhu cầu của tổ chức.`,
-      quote: 'Chúng tôi không kiểm soát thời gian. Chúng tôi bảo vệ sự liên tục của nó.',
+      quote: 'Chúng tôi không định đoạt thực tại. Chúng tôi xử lý những sai lệch của nó',
       quoteSource: 'Trích đoạn lưu trữ',
       link: 'Khám phá kho lưu trữ', artAlt: 'Bản phác hoạ tạm thời của trụ sở dưới dạng mô hình kiến trúc',
     },
     personnel: { title: 'Những hồ sơ vẫn đang được niêm phong.', link: 'Mở kho nhân sự', recordSr: 'Hồ sơ niêm phong {n}' },
     divisions: { title: 'Một Agency. Nhiều chiều không gian.', link: `Khám phá ${G.divisions}`, lead: `{d} ${G.division} đang mở hồ sơ, {s} ${G.division} còn niêm phong. Tên và vai trò hiện là dữ liệu mẫu.` },
     recruit: {
-      title: 'Vượt qua thời gian. Vượt qua ranh giới.',
+      title: 'ĐỨNG VỮNG TRÊN SỨ MỆNH',
       sub: 'Tạo một nhân vật có thể trở thành một phần của vũ trụ TSA.',
       done: 'Đã xong', next: 'Bước tiếp theo', verifiedAs: 'Đã xác minh · @{u}',
       s1: { title: 'Xác minh danh tính', body: 'Đăng nhập Discord để gắn hồ sơ với danh tính của bạn. Trong bản prototype, bước này được mô phỏng.' },
@@ -401,7 +401,8 @@ export default {
   },
 
   profile: {
-    eyebrow: 'Hồ sơ nhân sự', demoRecord: 'Hồ sơ demo', lockedEyebrow: 'Hồ sơ đặc vụ · Đã khoá',
+    eyebrow: 'Hồ sơ nhân sự', demoRecord: 'Hồ sơ demo', lockedEyebrow: 'Hồ sơ đặc vụ · Đã khoá', publicEyebrow: 'Hồ sơ đặc vụ · Công khai',
+    missing: { title: 'Không tìm thấy hồ sơ.', body: 'Đặc vụ này chưa có trong đội hình nào, hoặc hồ sơ đã được rút khỏi danh sách công khai.', back: 'Xem các Division' },
     locked: {
       login: { title: 'Đăng nhập để xem hồ sơ.', body: 'Hồ sơ đặc vụ chỉ dành cho nhân vật đã được chấp thuận.' },
       none: { title: 'Chưa có hồ sơ nhân sự.', body: 'Hồ sơ nhân sự được lập khi nhân vật được chấp thuận. Hãy bắt đầu bằng việc tạo nhân vật.' },

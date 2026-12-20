@@ -1,7 +1,7 @@
 /**
  * Hero (v11): a GFX data-poster (STYLE-RULE ref 08/09/12), in three depth layers:
  *   1. atmosphere (soft): perspective grid floor, contour lines, dot grid, fog;
- *   2. the Frozen Hourglass, a mechanical timepiece above the 3D terrain;
+ *   2. the engraved TSA clock above the 3D terrain;
  *   3. the HUD with its registration code, coordinates and Christmas countdown.
  * Real content (title, mission, actions, the four Divisions) sits on flat, readable ground.
  * Motion: a one-time boot (lines extend, code scrambles, object uncovers) and a small pointer
@@ -18,6 +18,7 @@ import { atmo, barcode, pixels, brackets, ghost, leader, termlog, typeLog, scram
 import { site } from '../data/content.js';
 import { divisions, divisionStats } from '../data/organization.js';
 import { follower, pauseOffscreen, still, OUT } from '../effects/motion.js';
+import { holdReveal } from './page-transition.js';
 
 const SNAP = 'cubic-bezier(0.7, 0, 0.2, 1)';
 const CODE = 'ETMI-00·01';
@@ -60,7 +61,7 @@ export function heroSection(alt) {
 
       <figure class="obj" role="img" aria-label="${alt}">
         <div class="obj__hud" aria-hidden="true">
-          ${leader({ label: html`ET:MI // <b>${t('christmas.hourglass')}</b>`, value: '1129.40', cls: 'obj__leader' })}
+          ${leader({ label: html`ET:MI // <b>${t('christmas.clock')}</b>`, value: '1129.40', cls: 'obj__leader' })}
           <span class="obj__x obj__x--a">✕</span><span class="obj__x obj__x--b">✕</span>
           <span class="obj__px">${pixels('obj-a', 7)}</span>
           <span class="obj__count"><span>${t('christmas.tminus')} // 25.12</span><b data-xmas>&nbsp;</b></span>
@@ -129,7 +130,7 @@ function countdown(el) {
     clearTimeout(timer);
     if (document.hidden) return;
     const now = new Date();
-    // Match the turn of the hourglass to the local minute, even after a background tab resumes.
+    // Keep the countdown aligned to the local minute after a background tab resumes.
     timer = setTimeout(tick, 60000 - now.getTime() % 60000);
     const day = new Date(now.getFullYear(), 11, 25);
     const p = (n) => String(n).padStart(2, '0');
@@ -150,6 +151,7 @@ export function mountHero(root) {
 
   const hud = hero.querySelector('.obj__hud');
   const off = pauseOffscreen([hero]);
+  const stopFloor = pauseOffscreen(hero.querySelectorAll('.atmo__floor'), '0px');
   const f = follower((x, y) => {
     hud.style.transform = `translate(${(x * 8).toFixed(1)}px, ${(y * 5).toFixed(1)}px)`;
   }, { speed: 4 });
@@ -176,10 +178,12 @@ export function mountHero(root) {
   // The line print remains on screen on browsers without WebGL.
   let map = null; let gone = false;
   const stage = hero.querySelector('[data-core]');
-  import('../three/frozen-hourglass.js').then(({ createHourglass }) => {
+  // the route shutter stays shut until the clock has compiled and drawn its first frame
+  holdReveal(import('../three/tsa-clock.js').then(async ({ createClock }) => {
     if (gone) return;
-    map = createHourglass(stage, still);
-    if (map) stage.classList.add('is-ready');
-  }).catch(() => stage.classList.remove('is-ready'));
-  return () => { gone = true; stopIndex(); stopCount(); map?.dispose(); clearTimeout(tm); stopScramble?.(); off(); f.stop(); removeEventListener('pointermove', onMove); };
+    map = await createClock(stage, still);
+    if (gone) map?.dispose();
+    else if (map) stage.classList.add('is-ready');
+  }).catch(() => stage.classList.remove('is-ready')));
+  return () => { gone = true; stopIndex(); stopCount(); map?.dispose(); clearTimeout(tm); stopScramble?.(); off(); stopFloor(); f.stop(); removeEventListener('pointermove', onMove); };
 }

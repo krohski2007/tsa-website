@@ -43,6 +43,14 @@ export async function loadRoster() {
   return teams;
 }
 
+/** One agent's public file (anyone may read it). Throws with status 404 when there is none. */
+export async function loadAgent(id) {
+  if (live) return request(`/agents/${encodeURIComponent(id)}`);
+  const file = demoReview.agent(id, demoRoles()[id] || 'agent');
+  if (!file) throw Object.assign(new Error('Not found'), { status: 404 });
+  return file;
+}
+
 export async function rosterCandidates(teamNumber) {
   const rows = live ? await request('/admin/applications') : await demoReview.list();
   return rows.filter((row) => row.status === 'approved' && !(row.rosterPublished && row.assignment?.teamNumber === teamNumber));

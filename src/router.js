@@ -24,6 +24,7 @@ const routes = [
   { path: '/devlog', nav: 'devlog', load: () => import('./pages/devlog.js') },
   { path: '/status', nav: 'status', load: () => import('./pages/recruitment/status.js') },
   { path: '/profile', nav: 'profile', load: () => import('./pages/agent-profile.js') },
+  { path: '/profile/:id', nav: 'divisions', load: () => import('./pages/agent-profile.js') },
   { path: '/admin', nav: 'admin', load: () => import('./pages/admin/hub.js') },
 ];
 
@@ -63,7 +64,7 @@ export function startRouter({ onRoute } = {}) {
       ? (sealedRoutes.has(m.route.nav) ? () => import('./pages/route-sealed.js') : m.route.load)
       : () => import('./pages/not-found.js');
     const modP = loader();
-    if (!samePage && lastPath !== null) await cover();
+    if (!samePage && lastPath !== null) await cover(m?.route.nav);
     let mod;
     try { mod = await modP; } catch (e) { console.error(e); mod = await import('./pages/not-found.js'); }
     if (my !== token) return; // a newer navigation won

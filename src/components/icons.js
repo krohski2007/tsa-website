@@ -16,14 +16,14 @@ const GLYPHS = {
   tide: `<path d="M32 54q6-6 12 0t12 0 12 0M32 64q6-6 12 0t12 0 12 0"/><circle cx="50" cy="58" r="22" stroke-opacity=".45"/>`,
 };
 
-export function insignia({ glyph = 'agency', title = 'TSA insignia', cls = '', strokeWidth = 1.6 } = {}) {
+export function insignia({ glyph = 'agency', title = 'TSA insignia', cls = '', strokeWidth = 1.6, wings = true } = {}) {
   return raw(`<svg class="${cls}" viewBox="0 0 100 112" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="${title}">
     <path d="M50 2l3 5-3 5-3-5z" fill="currentColor"/>
     <path d="M50 12v6"/>
     <path d="M50 18l30 12-3 34c-3 20-14 33-27 42-13-9-24-22-27-42l-3-34z"/>
     <path d="M50 24l24 10-2.5 29c-2.5 16-11 27-21.5 35-10.5-8-19-19-21.5-35L26 34z" stroke-opacity=".35"/>
-    <path d="M20 32C10 30 4 24 2 14c6 6 12 8 18 9M20 42C9 41 3 36 0 28c6 5 13 6 20 6M21 52c-9 0-15-4-18-10" stroke-opacity=".8"/>
-    <path d="M80 32c10-2 16-8 18-18-6 6-12 8-18 9M80 42c11-1 17-6 20-14-6 5-13 6-20 6M79 52c9 0 15-4 18-10" stroke-opacity=".8"/>
+    ${wings ? `<path d="M20 32C10 30 4 24 2 14c6 6 12 8 18 9M20 42C9 41 3 36 0 28c6 5 13 6 20 6M21 52c-9 0-15-4-18-10" stroke-opacity=".8"/>
+    <path d="M80 32c10-2 16-8 18-18-6 6-12 8-18 9M80 42c11-1 17-6 20-14-6 5-13 6-20 6M79 52c9 0 15-4 18-10" stroke-opacity=".8"/>` : ''}
     ${GLYPHS[glyph] || GLYPHS.agency}
   </svg>`);
 }

@@ -255,7 +255,11 @@ export function closeMenu(restore = true) {
   };
   if (still()) done();
   else {
-    closing = menuEl.querySelector('.mpanel').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
+    // the bars slide back out the way they came (bottom first), the side card drifts off, then the panel fades
+    const items = [...menuEl.querySelectorAll('.mitem')];
+    items.forEach((el, i) => el.animate([{ transform: 'none' }, { transform: 'translateX(-105%)' }], { duration: 300, delay: (items.length - 1 - i) * 22, easing: 'cubic-bezier(0.7, 0, 0.8, 0.4)', fill: 'forwards' }));
+    menuEl.querySelectorAll('.mdial, .mcard, .mside__ghost, .mside__sign').forEach((el) => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(24px)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' }));
+    closing = menuEl.querySelector('.mpanel').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 150, easing: 'ease-in', fill: 'forwards' });
     closing.finished.then(() => { closing?.cancel?.(); done(); }).catch(() => {});
   }
   if (restore) opener?.focus?.({ preventScroll: true });

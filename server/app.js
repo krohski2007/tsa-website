@@ -10,7 +10,7 @@ import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { limits, policy } from '../src/data/content.js';
 import { REQUIRED } from '../src/pages/recruitment/validation.js';
-import { getTeamByNumber, isTeamSealed, publishedRosterEntry, ROLE_MAX } from '../src/data/organization.js';
+import { getTeamByNumber, isTeamSealed, publishedRosterEntry, publicAgentFile, ROLE_MAX } from '../src/data/organization.js';
 import { etmiAuth } from './etmi-auth.js';
 
 const token = () => randomBytes(32).toString('base64url');
@@ -131,6 +131,16 @@ export function createApi({ db, blobs, config }) {
     return [...rows.map(({ data }) => publishedRosterEntry(JSON.parse(data))).filter(Boolean), ...loreMembers.map((member) => ({ ...member, kind: 'lore' }))]
       .map((member) => ({ ...member, role: roles[member.id] || 'agent' }));
   };
+  /** An agent's public file, for anyone: only agents an admin has put on an open team. */
+  const publicAgent = async (id) => {
+    if (!/^[\w-]{1,64}$/.test(id)) fail(404, 'Not found');
+    const row = await db.first("SELECT data FROM applications WHERE json_extract(data, '$.rosterPublished') = 1 AND (json_extract(data, '$.personnelId') = ? OR json_extract(data, '$.id') = ?)", id, id);
+    const app = row ? JSON.parse(row.data) : null;
+    const entry = app ? publishedRosterEntry(app) : null;
+    if (!entry) fail(404, 'Not found');
+    const role = (await db.first('SELECT role FROM roster_roles WHERE id = ?', entry.id))?.role || 'agent';
+    return publicAgentFile(app, role);
+  };
   /** One roster member by its public id, with what it takes to change it. */
   const rosterMember = async (id) => {
     const lore = await db.first('SELECT id, teamNumber, name FROM lore_members WHERE id = ?', id);
@@ -224,7 +234,7 @@ export function createApi({ db, blobs, config }) {
       ref, name: person.displayName || person.username || '', avatar: person.avatar || '',
       role: row.id === owner ? 'owner' : admin ? 'admin' : 'member', me: row.id === me,
       online, section: online ? row.section : '', seen: new Date(row.seen).toISOString(), firstSeen: known?.firstSeen || null,
-      agent: entry ? { name: entry.name, callsign: entry.callsign, portrait: entry.avatar, teamNumber: entry.teamNumber, teamRole } : null,
+      agent: entry ? { id: entry.id, name: entry.name, callsign: entry.callsign, portrait: entry.avatar, teamNumber: entry.teamNumber, teamRole } : null,
     };
   }
   async function adminRoster() {
@@ -338,6 +348,7 @@ export function createApi({ db, blobs, config }) {
       if (Math.random() < 0.05) await db.run("DELETE FROM presence WHERE id LIKE 'g:%' AND seen < ?", now - GUEST_KEEP_MS);
       return json(await onlineBoard(user?.id, pins));
     }
+    if (method === 'GET' && path.startsWith('/agents/')) return json(await publicAgent(decodeURIComponent(path.split('/')[2] || '')));
     if (method === 'GET' && path.startsWith('/people/')) return json(await publicProfile(decodeURIComponent(path.split('/')[2] || ''), user?.id));
     if (method === 'GET' && path === '/progress') return json({ milestones: await readMilestones() });
     if (method === 'GET' && path === '/notices') return json(await readNotices(false));

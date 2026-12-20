@@ -1,5 +1,5 @@
 import { demoPresets } from '../data/demo-application.js';
-import { getTeamByNumber, isTeamSealed, publishedRosterEntry } from '../data/organization.js';
+import { getTeamByNumber, isTeamSealed, publishedRosterEntry, publicAgentFile } from '../data/organization.js';
 import { validate } from '../pages/recruitment/validation.js';
 import { t } from '../i18n/index.js';
 import { applicationStore } from '../state/application.js';
@@ -38,6 +38,9 @@ export const demoReview = {
   get: async (id) => structuredClone(find(id)),
 
   roster: () => [applicationStore.get(), record].map(publishedRosterEntry).filter(Boolean),
+
+  /** A published agent's public file by roster id (or null). */
+  agent: (id, role) => [applicationStore.get(), record].map((app) => publicAgentFile(app, role)).find((file) => file?.id === id) || null,
 
   async publish(id, teamNumber) {
     const app = find(id);

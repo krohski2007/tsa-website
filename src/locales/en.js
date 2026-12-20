@@ -4,7 +4,7 @@
 import { G } from './glossary.js';
 
 export default {
-  christmas: { edition: 'Christmas Edition', hourglass: 'The Frozen Hourglass', tminus: 'T-minus', left: '{d}D {h}H {m}M', merry: 'Merry Christmas', frozen: 'Frozen', intake: 'Winter intake // 2026' },
+  christmas: { edition: 'Christmas Edition', clock: 'The TSA Clock', tminus: 'T-minus', left: '{d}D {h}H {m}M', merry: 'Merry Christmas', frozen: 'Frozen', intake: 'Winter intake // 2026' },
   devlog: {
     eyebrow: 'Development log', title: 'Devlog', section: 'Updates',
     lead: 'Every update, improvement and fix to the TSA site, day by day. The same notes go to the Discord channel.',
@@ -22,7 +22,7 @@ export default {
     guestNote: 'You are browsing as a guest.', signIn: 'Sign in to show your name',
     back: 'Network', profile: 'Agent profile', viewProfile: 'View {name}\'s profile', loading: 'Loading…',
     missing: 'This profile cannot be opened. The person may be hidden.', agentFile: 'Character file', division: 'Division', team: 'Team', teamRole: 'Role',
-    noTeam: 'Not assigned to a team yet.', viewDivision: 'View Division', joined: 'Joined', myProfile: 'Open my profile',
+    noTeam: 'Not assigned to a team yet.', viewDivision: 'View Division', viewProfile: 'View profile', joined: 'Joined', myProfile: 'Open my profile',
     justNow: 'Just updated', ago: '{n}s ago', demo: 'Demo · this browser only',
   },
   music: {
@@ -39,7 +39,7 @@ export default {
     memberType: 'Member type', createLore: 'Create lore member (OG)', loreRole: 'Lore member', loreName: 'Character name', loreImage: 'Character image', invalidLore: 'Enter a name and image for the lore member.',
     search: 'Find a team by number or name', agents: 'Members', noAgents: 'No members in this team yet.', noAgentsAdmin: 'This team is empty. Press + to add a member and pick a role.', noTeams: 'No matching teams.',
     command: 'Team command', vacant: 'Vacant', role: 'Role', customRole: 'Or write a role', customHint: 'e.g. Scout, Medic, Engineer…',
-    editMember: "{name}'s role", saveRole: 'Save role', roleSaved: '{name} is now {role}.', remove: 'Remove from team',
+    editMember: "{name}'s role", openProfile: "Open {name}'s profile", saveRole: 'Save role', roleSaved: '{name} is now {role}.', remove: 'Remove from team',
     removeConfirm: 'Press again to remove from {team}', removed: '{name} was removed from {team}.' },
   adminFlow: { submit: 'Submit to TSA', sent: 'TSA received your application', submitted: 'Submitted to TSA', waiting: 'Your application is waiting for TSA review.', lorePolicy: 'TSA may edit your character to fit the lore during review.', official: 'Official lore' },
   meta: { description: `${G.tsaFull} — preserving the continuity of time. Official portal of ${G.tsa}, ${G.universe}.` },
@@ -228,7 +228,7 @@ export default {
     recruitQ: 'Want to become a TSA agent?',
     recruitA: 'Create your character for the ETERNAL MISSION universe.',
     yourApplication: 'Your application',
-    hqAlt: 'The Frozen Hourglass floats on mechanical wings above the TSA map. Snow rises from a miniature village to a star in the upper chamber.',
+    hqAlt: 'An illuminated TSA clock with a silver case, Roman numerals and the agency crest above the winter map.',
     index: { label: 'Homepage sections', hq: 'Headquarters', agency: 'The Agency', personnel: 'Key Personnel', divisions: G.divisions, archive: 'Sealed archive', recruitment: 'Recruitment' },
     agency: {
       title: 'An agency that stands outside the hours.',
@@ -399,7 +399,8 @@ export default {
   },
 
   profile: {
-    eyebrow: 'Personnel record', demoRecord: 'Demo record', lockedEyebrow: 'Agent Profile · Locked',
+    eyebrow: 'Personnel record', demoRecord: 'Demo record', lockedEyebrow: 'Agent Profile · Locked', publicEyebrow: 'Agent Profile · Public',
+    missing: { title: 'No such profile.', body: 'This agent is not on any team yet, or their file has been taken off the public roster.', back: 'View the Divisions' },
     locked: {
       login: { title: 'Log in to view your record.', body: 'Agent Profiles exist only for accepted characters.' },
       none: { title: 'No personnel record yet.', body: 'A record is issued when a character is accepted. Start by creating your character.' },

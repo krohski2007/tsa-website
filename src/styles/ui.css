@@ -423,6 +423,7 @@ html.perf-lite .identity__role::after { animation: none; opacity: 0; }
 .netprof__none { margin: 0; font-size: 13px; color: var(--panel-ink-2); }
 .netprof__joined { margin: 0; font-size: 13px; color: var(--panel-ink-2); }
 .netprof__joined .mono { margin-right: 6px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
+.netprof__links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .netprof__actions { display: flex; gap: 10px; padding-bottom: 8px; }
 .netbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1; min-height: 42px; padding: 0 14px; border: 1px solid var(--panel-line); background: none; color: var(--panel-ink); font: 700 12px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: border-color 180ms ease, color 180ms ease; }
 .netbtn:hover, .netbtn.is-on { border-color: var(--accent); color: var(--accent); }

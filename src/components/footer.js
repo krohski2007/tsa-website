@@ -9,10 +9,13 @@ import { t, onLangChange } from '../i18n/index.js';
 import { langSwitch } from './navigation.js';
 import { live } from '../services/live.js';
 import { ornaments } from '../gfx/winter.js';
+import { pauseOffscreen } from '../effects/motion.js';
 
 /** Footer: always the deep night colour, in both themes. States the demo status plainly. */
 export function initFooter() {
   const root = document.getElementById('footer');
+  // The footer persists across routes. Pause the swinging SVG even when its contents are redrawn.
+  pauseOffscreen([root]);
   const draw = () => {
     const cta = recruitmentCTA();
     const agency = nav.filter((n) => !['apply', 'status', 'profile'].includes(n.id));

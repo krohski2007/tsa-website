@@ -21,7 +21,7 @@ function memberSlot(member, canAssign) {
   return html`<li class="rslot rslot--published is-${preset ? member.role : 'custom'}">
     <span class="rslot__role">${roleName(member.role)}</span>
     <span class="rslot__face" aria-hidden="true">${member.avatar ? html`<img src="${member.avatar}" alt="" />` : initials(member.name)}</span>
-    <strong class="rslot__name" title="${member.name}">${member.name}${member.callsign ? html` <small>${member.callsign}</small>` : ''}</strong>
+    <strong class="rslot__name" title="${member.name}">${member.kind === 'agent' ? html`<a class="rslot__open" href="#/profile/${encodeURIComponent(member.id)}" aria-label="${t('roster.openProfile', { name: member.name })}">${member.name}</a>` : member.name}${member.callsign ? html` <small>${member.callsign}</small>` : ''}</strong>
     ${canAssign ? html`<button class="rslot__edit" type="button" data-member-edit="${member.id}" aria-label="${t('roster.editMember', { name: member.name })}" title="${t('roster.editMember', { name: member.name })}">${icons.edit}</button>` : ''}
   </li>`;
 }
