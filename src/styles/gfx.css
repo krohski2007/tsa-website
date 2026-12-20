@@ -146,3 +146,65 @@
 .xr__w { color: var(--ink-2); }
 .xr__f { position: absolute; inset: 0.14em -0.05em 0.06em; background: var(--redact); transform-origin: left center; }
 .xr__n { position: absolute; inset: 0; overflow: hidden; font: 700 0.86em/1.6 var(--mono); letter-spacing: 0.04em; color: var(--bg); opacity: 0; white-space: nowrap; pointer-events: none; }
+
+/* A face in its frame (gfx/aura.js). Plain: a thin edge and two corner ticks. Admins online: a ring of light
+   turns round the face (a rotating layer under it). The owner: a chamfered storm frame, blue lightning when
+   online. A flame frame: red round pale blue, fire licking up when online. Transform and opacity only. */
+.aura { --fp: 3px; --tick: 8px; --ring: var(--accent); --ring-2: var(--panel-ink); --halo: var(--accent);
+  position: relative; display: inline-grid; flex: none; padding: var(--fp); box-shadow: inset 0 0 0 1px var(--panel-line); }
+.aura::before, .aura::after { content: ''; position: absolute; z-index: 2; width: var(--tick); height: var(--tick); pointer-events: none; }
+.aura::before { top: 0; right: 0; border-top: 2px solid var(--ring); border-right: 2px solid var(--ring); }
+.aura::after { bottom: 0; left: 0; border-bottom: 2px solid var(--ring); border-left: 2px solid var(--ring); }
+.aura:is(.is-lit, .is-storm, .is-flame)::after { display: none; }
+.aura:is(.is-lit, .is-storm, .is-flame)::before { display: none; }
+.aura.is-lit { box-shadow: 0 0 16px -3px color-mix(in srgb, var(--halo) 70%, transparent); }
+.aura.is-storm { --ring: var(--accent); --ring-2: var(--storm-core); --halo: var(--accent); box-shadow: none; }
+.aura.is-flame { --ring: var(--flame-red); --ring-2: var(--flame-ice); --halo: var(--flame-red); box-shadow: none; }
+.aura > :not(.aura__ring, .aura__shape, .aura__zap, .aura__fire) { position: relative; z-index: 1; } /* the face sits over the ring */
+.aura__ring { position: absolute; inset: 0; overflow: hidden; }
+.aura__ring i { position: absolute; inset: -50%;
+  background: conic-gradient(from 0deg, var(--ring), transparent 20%, color-mix(in srgb, var(--ring) 30%, transparent) 40%, var(--ring-2) 52%, transparent 70%, color-mix(in srgb, var(--ring) 30%, transparent) 88%, var(--ring));
+  animation: aura-turn 3.6s linear infinite; }
+.aura.is-flame .aura__ring i { animation-duration: 2.4s; }
+
+/* the drawn frames */
+.aura :is(.aura__shape, .aura__zap, .aura__fire) { max-width: none; } /* base.css caps svg at 100% */
+.aura__shape { position: absolute; inset: -12%; z-index: 2; width: 124%; height: 124%; overflow: visible; pointer-events: none; fill: none; }
+.aura__shape path { vector-effect: non-scaling-stroke; stroke-linejoin: miter; }
+.is-storm .aura__shape path { stroke: var(--accent); stroke-width: 1.5; }
+.is-storm .aura__shape .aura__term { stroke: var(--storm-core); stroke-width: 3; }
+.is-flame .aura__shape path { stroke: var(--flame-red); stroke-width: 2; }
+.is-flame .aura__shape .aura__inner { stroke: var(--flame-ice); stroke-width: 1; opacity: 0.8; }
+.aura:is(.is-storm, .is-flame):not(.is-lit) .aura__shape { opacity: 0.55; }
+
+/* halo: flares with the lightning, flickers with the fire */
+.aura.is-lit:is(.is-storm, .is-flame)::before { display: block; inset: -2px; width: auto; height: auto; border: 0; z-index: 0;
+  box-shadow: 0 0 18px 2px color-mix(in srgb, var(--halo) 75%, transparent); opacity: 0.35; animation: aura-flare 2.3s linear infinite; }
+.aura.is-lit.is-flame::before { box-shadow: 0 -6px 18px 1px color-mix(in srgb, var(--flame-red) 70%, transparent), 0 0 12px 1px color-mix(in srgb, var(--flame-ice) 45%, transparent);
+  opacity: 0.7; animation: aura-flicker 0.9s ease-in-out infinite alternate; }
+
+/* lightning */
+.aura__zap { position: absolute; inset: -12%; z-index: 3; width: 124%; height: 124%; overflow: visible; pointer-events: none;
+  fill: none; stroke: var(--storm-core); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.aura__zap path { vector-effect: non-scaling-stroke; }
+.aura__zap .aura__arc { stroke: var(--accent); stroke-width: 5; opacity: 0.5; }
+.aura__zap g { opacity: 0; animation: aura-zap 2s linear infinite; }
+
+/* fire */
+.aura__fire { position: absolute; left: -18%; top: -32%; z-index: 3; width: 136%; height: 144%; overflow: visible; pointer-events: none; }
+.aura__flame { fill: url(#aura-red); transform-box: fill-box; transform-origin: 50% 100%; animation: aura-lick 0.7s ease-in-out infinite alternate; }
+.aura__flame.is-ice { fill: url(#aura-ice); }
+.aura__ember { fill: var(--flame-ember); transform-box: fill-box; opacity: 0; animation: aura-ember 1.6s linear infinite; }
+.aura__ember.is-ice { fill: var(--flame-ice); }
+.aura__ember.is-left { animation-name: aura-ember-l; }
+
+@keyframes aura-turn { to { transform: rotate(1turn); } }
+@keyframes aura-zap { 0%, 100% { opacity: 0; transform: none; } 3% { opacity: 1; } 6% { opacity: 0.2; transform: translate(0.6px, -0.6px); } 9% { opacity: 1; transform: none; } 14% { opacity: 0.7; } 18% { opacity: 1; } 24% { opacity: 0; } }
+@keyframes aura-flare { 0%, 100% { opacity: 0.35; } 3% { opacity: 1; } 6% { opacity: 0.5; } 8% { opacity: 0.9; } 14% { opacity: 0.35; } }
+@keyframes aura-flicker { from { opacity: 0.5; } to { opacity: 0.95; } }
+@keyframes aura-lick { from { transform: scale(1, 0.72); opacity: 0.78; } 50% { transform: scale(0.88, 1.08); } to { transform: scale(1.05, 0.9); opacity: 1; } }
+@keyframes aura-ember { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(5px, -30px) scale(0.4); } }
+@keyframes aura-ember-l { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-6px, -26px) scale(0.4); } }
+@media (prefers-reduced-motion: reduce) { .aura :is(.aura__zap, .aura__fire) { display: none; } .aura *, .aura::before { animation: none !important; } }
+html:is(.fx-off, .perf-lite) .aura :is(.aura__zap, .aura__fire) { display: none; }
+html:is(.fx-off, .perf-lite) :is(.aura *, .aura::before) { animation: none !important; }

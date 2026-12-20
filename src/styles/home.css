@@ -524,27 +524,11 @@ html:is(.fx-off, .perf-lite) .dstrip__cursor { transition: none; }
 .dnode.is-sealed .dnode__top { margin-top: 18px; }
 .dnode .frost__icicles { height: 30px; }
 .obj__x--a { display: none; }
-/* Keep the dial clear of the open NET panel without shifting the copy or Division strip. */
-@media (min-width: 901px) and (max-width: 2030px) {
-  body:has(.netdock.is-open) .obj::before {
-    content: ""; grid-area: 1 / 1; width: min(100%, max(480px, 70svh)); aspect-ratio: 1;
-  }
-  body:has(.netdock.is-open) .obj__stage {
-    grid-area: 1 / 1;
-    width: min(100%, max(480px, 70svh), 45vw - 120px);
-    transform: translate(clamp(max(-225px, 45px - 26vw), 36vw - 737px, 0px), -5%);
-  }
-  body:has(.netdock.is-open) .obj__count { top: 5%; left: clamp(-180px, 380px - 50vw, 0px); }
-  body:has(.netdock.is-open) .obj__px { display: none; }
-}
+/* The open NET panel floats over the hero; nothing in the hero moves for it (moving the dial read as a glitch). */
 @media (min-width: 901px) and (max-width: 1360px) {
   body:has(.hero) .netdock { --nd-w: max(296px, 27vw); }
   body:has(.hero) .netme.is-guest { grid-template-columns: 1fr; }
   body:has(.hero) .netme__signin { min-height: 44px; justify-content: center; }
-}
-@media (min-width: 901px) and (max-width: 1150px) {
-  body:has(.netdock.is-open) .poster__tag span:last-child { display: none; }
-  body:has(.netdock.is-open) .poster__lead { max-width: 32vw; }
 }
 @media (max-width: 900px) {
   .obj__count { inset: 0 auto auto 50%; transform: translateX(-50%); display: flex; align-items: center; white-space: nowrap; }

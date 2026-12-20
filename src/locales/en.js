@@ -16,13 +16,13 @@ export default {
   net: {
     code: 'TSA // AGENT NETWORK', title: 'Online now', count: '{n} people online', open: 'Agent network', close: 'Fold the network',
     members: 'Agents', guests: 'Guests', at: 'on {place}', onlineNow: 'Online', offline: 'Offline', seenAgo: 'Offline · {ago}', you: 'You',
-    pinned: 'Pinned', online: 'Online now', nobody: 'No other agents online.', guestsLine: '{n} guests browsing', more: '+ {n} more agents',
+    pinned: 'Pinned', online: 'Online now', nobody: 'No other agents online.', nobodyHint: 'The radar is sweeping. Anyone who joins shows up here.', others: 'Other agents', guestsLine: '{n} guests browsing', more: '+ {n} more agents',
     pin: 'Pin {name}', unpin: 'Unpin {name}', pinAction: 'Pin to top', unpinAction: 'Unpin', pinHint: 'Press the star to pin important people to the top.',
     hide: 'Hide me from the network', hiddenNote: 'Hidden: others see you as a guest', visibleNote: 'Everyone can see you',
     guestNote: 'You are browsing as a guest.', signIn: 'Sign in to show your name',
     back: 'Network', profile: 'Agent profile', viewProfile: 'View {name}\'s profile', loading: 'Loading…',
     missing: 'This profile cannot be opened. The person may be hidden.', agentFile: 'Character file', division: 'Division', team: 'Team', teamRole: 'Role',
-    noTeam: 'Not assigned to a team yet.', viewDivision: 'View Division', viewProfile: 'View profile', joined: 'Joined', myProfile: 'Open my profile',
+    noTeam: 'Not assigned to a team yet.', viewDivision: 'View Division', openFile: 'View profile', joined: 'Joined', myProfile: 'Open my profile',
     justNow: 'Just updated', ago: '{n}s ago', demo: 'Demo · this browser only',
   },
   music: {

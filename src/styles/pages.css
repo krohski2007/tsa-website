@@ -582,11 +582,9 @@ a.dir__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .hubroster__row.is-online .hubroster__dot::after { content: ''; position: absolute; inset: -1.5px; border: 1.5px solid var(--accent); animation: hub-ping 2.4s var(--ease-out) infinite; }
 @keyframes hub-ping { from { transform: scale(1); opacity: 0.8; } to { transform: scale(2.8); opacity: 0; } }
 .hubroster__frame { position: relative; display: grid; width: 46px; aspect-ratio: 1; }
-.hubroster__row.is-online .hubroster__frame::before, .hubroster__row.is-online .hubroster__frame::after { content: ''; position: absolute; width: 12px; height: 12px; border: 2px solid var(--accent); pointer-events: none; }
-.hubroster__row.is-online .hubroster__frame::before { left: -4px; top: -4px; border-width: 2px 0 0 2px; }
-.hubroster__row.is-online .hubroster__frame::after { right: -4px; bottom: -4px; border-width: 0 2px 2px 0; }
 .hubroster__face, .hubface, .hubacc__face, .hubact__face { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; background: var(--panel); color: var(--panel-ink); font: 800 16px/1 var(--display); }
-.hubroster__face { width: 46px; }
+.hubroster__frame > .aura { width: 100%; height: 100%; }
+.hubroster__face { width: 100%; }
 .hubroster__row:not(.is-online) .hubroster__face { opacity: 0.55; }
 :is(.hubroster__face, .hubface, .hubacc__face, .hubact__face) img { width: 100%; height: 100%; object-fit: cover; }
 .hubroster__who { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }

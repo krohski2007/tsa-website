@@ -25,6 +25,9 @@ const GUEST_KEEP_MS = 600_000; // guests' presence rows are pruned after 10 minu
 const BOARD_MAX = 24;
 const PINS_MAX = 30;
 /** The public handle of an account on the network board: stable, but not its Discord or ET:MI id. */
+/** Signature frames for named admins, by Discord username; they only count while the account is an admin. */
+const FRAMES = { ender00102: 'flame' };
+const frameOf = (username, isAdmin) => (isAdmin && FRAMES[String(username || '').toLowerCase()]) || undefined;
 const publicRef = (id) => digest(`person:${id}`).slice(0, 16);
 const APP_MAX_CHARS = 1_900_000; // one application row; D1 rows stop at 2 MB
 
@@ -203,7 +206,7 @@ export function createApi({ db, blobs, config }) {
       const person = JSON.parse(row.person);
       if (person.guest) { if (online) guests += 1; continue; }
       const ref = publicRef(row.id);
-      const entry = { ref, name: person.displayName || person.username || '', avatar: person.avatar || '', role: roleOf(row.id), me: row.id === me };
+      const entry = { ref, name: person.displayName || person.username || '', avatar: person.avatar || '', role: roleOf(row.id), frame: frameOf(person.username, admins.has(row.id)), me: row.id === me };
       const shown = !person.hidden || row.id === me;
       if (wanted.has(ref)) pinned.push(shown ? { ...entry, online, section: online ? row.section : '', seen: new Date(row.seen).toISOString() } : { ...entry, online: false, section: '', seen: null });
       if (!online) continue;
@@ -232,7 +235,7 @@ export function createApi({ db, blobs, config }) {
     const admin = await db.first('SELECT id FROM admins WHERE id = ?', row.id);
     return {
       ref, name: person.displayName || person.username || '', avatar: person.avatar || '',
-      role: row.id === owner ? 'owner' : admin ? 'admin' : 'member', me: row.id === me,
+      role: row.id === owner ? 'owner' : admin ? 'admin' : 'member', frame: frameOf(person.username, !!admin), me: row.id === me,
       online, section: online ? row.section : '', seen: new Date(row.seen).toISOString(), firstSeen: known?.firstSeen || null,
       agent: entry ? { id: entry.id, name: entry.name, callsign: entry.callsign, portrait: entry.avatar, teamNumber: entry.teamNumber, teamRole } : null,
     };
@@ -244,7 +247,7 @@ export function createApi({ db, blobs, config }) {
       const s = seen[id];
       const person = s?.person || people[id] || null;
       const username = person?.username || '';
-      return { id, username, displayName: person?.displayName || username, avatar: person?.avatar || people[id]?.avatar || '', role: id === owner ? 'owner' : 'admin',
+      return { id, username, displayName: person?.displayName || username, avatar: person?.avatar || people[id]?.avatar || '', role: id === owner ? 'owner' : 'admin', frame: frameOf(username, id !== owner),
         section: s?.section || '', lastSeen: s?.lastSeen || null, online: !!s?.online };
     });
   }

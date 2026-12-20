@@ -10,7 +10,7 @@ export const notes = {
   'f0104f1': [['improve', 'Trình phát nhạc mới theo phong cách HUD: sóng nhạc chạy theo âm thanh thật, tên bài "giải mã" khi đổi bài, chuyển động mượt hơn.']],
   '3f46c7e': [['improve', 'Tạm khoá tiếng Anh để bảo trì, web hiển thị tiếng Việt.']],
   '43220f4': [
-    ['new', 'Division bắt đầu trống; admin xếp thành viên với vai trò Đội trưởng, Đội phó, Đặc vụ hoặc vai trò tự đặt.'],
+    ['new', 'Division bắt đầu trống; admin xếp thành viên với vai trò Đội trưởng, Đội phó, Đặc viên hoặc vai trò tự đặt.'],
     ['new', 'Nút âm thanh mở trình phát mini: âm lượng, chuyển bài, danh sách nhạc. Admin thêm được nhạc riêng, chỉ mình nghe.'],
   ],
   'ad2dfca': [['new', 'Admin Hub sắp xếp lại theo nhóm, thêm danh bạ tài khoản và lịch sử thao tác của admin.']],
@@ -25,7 +25,7 @@ export const notes = {
   'bc2687c': [['improve', 'Màn đăng nhập: Discord, hoặc đăng nhập / đăng ký ET:MI bằng hai nút riêng.']],
   '8ce79f9': [['new', 'Thêm tài khoản ET:MI bên cạnh Discord, và đội hình theo từng Division.']],
   '978ba70': [['new', 'Admin tạo được nhân vật lore với tên và ảnh.']],
-  '964f77c': [['new', 'Admin xếp đặc vụ đã duyệt vào đội.']],
+  '964f77c': [['new', 'Admin xếp đặc viên đã duyệt vào đội.']],
   'a8b3c22': [['new', 'Báo kết quả duyệt cho ứng viên và hiện thư trúng tuyển.']],
   '51c1b82': [['improve', 'Làm gọn giao diện duyệt hồ sơ; hồ sơ demo nối được với bước duyệt.']],
   '6276a37': [['new', 'Hàng chờ duyệt của admin hiện trong trang Trạng thái hồ sơ.']],

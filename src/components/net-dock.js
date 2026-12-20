@@ -14,12 +14,16 @@ import { initials } from '../utils/format.js';
 import { getUser, sessionStore } from '../state/session.js';
 import { effectsOn } from '../state/prefs.js';
 import { brackets } from '../gfx/index.js';
+import { flake, icicles } from '../gfx/lights.js';
+import { aura } from '../gfx/aura.js';
 import {
   onPresence, presenceHistory, isHidden, setHidden, getPins, togglePin, loadProfile,
 } from '../services/presence.js';
 
 const OPEN_KEY = 'tsa.netdock';
 const SIGNAL = 20;
+const SWEEP = 4.2; // seconds per turn of the radar; a blip lights as the beam passes it
+const BLIPS = 7;
 const FACES = 3;
 const pad = (n) => String(n).padStart(2, '0');
 const calm = () => !effectsOn() || document.documentElement.classList.contains('perf-lite');
@@ -51,16 +55,20 @@ function status(p) {
   if (p.online) { const where = place(p.section); return where ? t('net.at', { place: where }) : t('net.onlineNow'); }
   return p.seen ? t('net.seenAgo', { ago: ago(p.seen) }) : t('net.offline');
 }
+/** A stable 0..1 number from a string, so a person keeps the same spot on the radar between beats. */
+const spot = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967295; };
 const roleKey = (role) => (role === 'owner' || role === 'admin' ? role : 'member');
 
 /* ---------- pieces ---------- */
 const face = (p, cls) => html`<span class="${cls}" aria-hidden="true">${p.avatar ? html`<img src="${p.avatar}" alt="" loading="lazy" referrerpolicy="no-referrer" />` : initials(p.name)}${p.online === false ? '' : html`<i class="netdot"></i>`}</span>`;
+/** A face in its frame (gfx/aura.js): online admins wear a ring of light, the owner lightning too. */
+const framed = (p, cls) => aura(face(p, cls), { role: p.role, frame: p.frame, online: p.online });
 const tag = (role) => (role === 'owner' || role === 'admin' ? html`<em class="nettag is-${role}">${t(`hub.roles.${role}`)}</em>` : '');
 
 function personRow(p, { pinned, fresh }) {
   return html`<li class="netrow ${p.online === false ? 'is-off' : ''} ${fresh ? 'is-fresh' : ''}">
     <button class="netrow__main" type="button" data-open="${p.ref}" data-key="open-${p.ref}" aria-label="${t('net.viewProfile', { name: p.name })}">
-      ${face(p, 'netrow__face')}
+      ${framed(p, 'netrow__face')}
       <span class="netrow__who"><span class="netrow__name"><strong>${p.name}</strong>${tag(p.role)}</span><small>${status(p)}</small></span>
     </button>
     <button class="netrow__pin" type="button" data-pin="${p.ref}" data-key="pin-${p.ref}" aria-pressed="${String(pinned)}" aria-label="${t(pinned ? 'net.unpin' : 'net.pin', { name: p.name })}" title="${t(pinned ? 'net.unpinAction' : 'net.pinAction')}">${raw(ICON.pin)}</button>
@@ -85,10 +93,12 @@ export function initNetDock() {
     render(dock, html`
       <section class="netpanel ${open ? 'is-open' : ''}" id="netpanel" aria-labelledby="netpanel-title" ${open ? '' : html`hidden`}>
         <span class="netpanel__band" aria-hidden="true"></span>
+        ${icicles('netpanel__ice')}
+        <span class="netpanel__glow" aria-hidden="true"></span>
         ${brackets({ size: 9 })}
         <header class="netpanel__head" data-head></header>
         <div class="netpanel__body" data-body></div>
-        <footer class="netpanel__foot"><span class="mono" data-updated></span><span class="mono netpanel__sig" aria-hidden="true">NET-${new Date().getFullYear()}</span></footer>
+        <footer class="netpanel__foot"><span class="netpanel__live" aria-hidden="true"><i></i><i></i></span><span class="mono" data-updated></span><span class="mono netpanel__sig" aria-hidden="true">NODE_00 // SECURE</span></footer>
       </section>
       <button class="netdock__btn" type="button" data-toggle aria-expanded="${String(open)}" aria-controls="netpanel">
         <span class="netdock__ping" aria-hidden="true"><i></i><i></i></span>
@@ -108,7 +118,7 @@ export function initNetDock() {
 
   function head() {
     render($('[data-head]'), view === 'list'
-      ? html`<div class="netpanel__titles"><span class="netpanel__code mono">${t('net.code')}</span><h2 id="netpanel-title">${t('net.title')}</h2></div>
+      ? html`<div class="netpanel__titles"><span class="netpanel__code mono">TSA // NET-${new Date().getFullYear()}</span><h2 id="netpanel-title">${t('net.open')}</h2></div>
           <button class="netpanel__icon" type="button" data-close data-key="close" aria-label="${t('net.close')}">${raw(ICON.chevron)}</button>`
       : html`<button class="netpanel__back" type="button" data-back data-key="back">${raw(ICON.back)}<span>${t('net.back')}</span></button>
           <h2 id="netpanel-title" class="netpanel__h-sm">${t('net.profile')}</h2>
@@ -139,9 +149,9 @@ export function initNetDock() {
     const me = { ref: snap?.self, name: user.displayName || user.username, avatar: user.avatar || '', role: roleKey(user.role), online: !isHidden() };
     return html`<div class="netme">
       <button class="netme__main" type="button" ${me.ref ? html`data-open="${me.ref}"` : html`disabled`} data-key="me">
-        ${face(me, 'netme__face')}
+        ${framed(me, 'netme__face')}
         <span class="netme__who"><span class="netme__kicker mono">${t('net.you')}</span><span class="netrow__name"><strong>${me.name}</strong>${tag(me.role)}</span>
-          <small>${isHidden() ? t('net.hiddenNote') : t('net.visibleNote')}</small></span>
+          <small class="${isHidden() ? 'is-hidden' : 'is-seen'}"><i aria-hidden="true"></i>${isHidden() ? t('net.hiddenNote') : t('net.visibleNote')}</small></span>
         ${me.ref ? html`<span class="netme__go">${raw(ICON.arrow)}</span>` : ''}
       </button>
       <button class="netswitch" type="button" role="switch" aria-checked="${String(isHidden())}" data-hide data-key="hide">
@@ -150,17 +160,44 @@ export function initNetDock() {
     </div>`;
   }
 
-  function meter() {
+  /** The network at a glance: a radar with one blip per person online (hollow for guests), the total,
+   *  the split and the signal of earlier beats. */
+  function scope() {
     const counts = presenceHistory();
     const peak = Math.max(1, ...counts);
     const bars = Array.from({ length: SIGNAL }, (_, i) => {
       const v = counts[counts.length - SIGNAL + i];
       return html`<i class="${i === SIGNAL - 1 ? 'is-now' : ''}" style="transform:scaleY(${v === undefined ? 0.08 : Math.max(0.14, v / peak).toFixed(3)})"></i>`;
     });
-    return html`<div class="netmeter">
-      <div><span class="label">${t('net.members')}</span><b class="mono">${pad(snap.people.length + snap.more)}</b></div>
-      <div><span class="label">${t('net.guests')}</span><b class="mono">${pad(snap.guests)}</b></div>
-      <div class="netmeter__signal" aria-hidden="true">${bars}</div>
+    const people = snap.people.slice(0, BLIPS);
+    const dots = [
+      ...people.map((p) => ({ key: p.ref, cls: `is-${roleKey(p.role)}${p.me ? ' is-me' : ''}` })),
+      ...Array.from({ length: Math.min(snap.guests, BLIPS - people.length) }, (_, i) => ({ key: `guest-${i}`, cls: 'is-guest' })),
+    ];
+    const blips = dots.map(({ key, cls }) => {
+      const turn = spot(key);
+      const r = 14 + spot(`${key}/r`) * 26; // % from the centre, inside the outer ring
+      const a = turn * Math.PI * 2;
+      // a negative delay starts each blip's cycle at the moment the beam crosses it
+      const at = `left:${(50 + Math.sin(a) * r).toFixed(1)}%;top:${(50 - Math.cos(a) * r).toFixed(1)}%;animation-delay:${(turn * SWEEP - SWEEP).toFixed(2)}s`;
+      return html`<b class="netscope__blip ${cls}" style="${at}"></b>`;
+    });
+    return html`<div class="netscope" style="--sweep:${SWEEP}s">
+      <div class="netscope__radar" aria-hidden="true">
+        ${raw('<svg viewBox="-50 -50 100 100"><circle r="48"/><circle r="33"/><circle r="18" class="is-soft"/><path class="is-soft" d="M-48 0H48M0-48V48"/><path d="M0-48v6M0 48v-6M-48 0h6M48 0h-6M33.9-33.9l-4 4M-33.9 33.9l4-4M33.9 33.9l-4-4M-33.9-33.9l4 4"/></svg>')}
+        <i class="netscope__sweep"></i>
+        ${blips}
+        <i class="netscope__core"></i>
+      </div>
+      <div class="netscope__read">
+        <span class="netscope__label mono"><i aria-hidden="true"></i>${t('net.title')}</span>
+        <b class="netscope__total">${pad(snap.total)}</b>
+        <dl class="netscope__split">
+          <div><dt>${t('net.members')}</dt><dd class="mono">${pad(snap.people.length + snap.more)}</dd></div>
+          <div><dt>${t('net.guests')}</dt><dd class="mono">${pad(snap.guests)}</dd></div>
+        </dl>
+      </div>
+      <div class="netscope__signal" aria-hidden="true">${bars}</div>
     </div>`;
   }
 
@@ -176,14 +213,14 @@ export function initNetDock() {
     const fresh = (p) => shown.size > 0 && !shown.has(p.ref);
     shown = new Set(snap.people.map((p) => p.ref));
     return html`
+      ${scope()}
       ${meCard()}
-      ${meter()}
       ${pinned.length ? html`<h3 class="netsec"><span>${t('net.pinned')}</span><b class="mono">${pad(pinned.length)}</b></h3>
         <ul class="netlist" aria-label="${t('net.pinned')}">${pinned.map((p) => personRow(p, { pinned: true, fresh: false }))}</ul>` : ''}
-      <h3 class="netsec"><span>${t('net.online')}</span><b class="mono">${pad(others.length + snap.more)}</b></h3>
+      <h3 class="netsec"><span>${t('net.others')}</span><b class="mono">${pad(others.length + snap.more)}</b></h3>
       ${others.length
-        ? html`<ul class="netlist" aria-label="${t('net.online')}">${others.map((p) => personRow(p, { pinned: false, fresh: fresh(p) }))}</ul>`
-        : html`<p class="netempty">${t('net.nobody')}</p>`}
+        ? html`<ul class="netlist" aria-label="${t('net.others')}">${others.map((p) => personRow(p, { pinned: false, fresh: fresh(p) }))}</ul>`
+        : html`<div class="netquiet"><span class="netquiet__ico">${flake}</span><p>${t('net.nobody')}<small>${t('net.nobodyHint')}</small></p></div>`}
       ${snap.more ? html`<p class="netmore mono">${t('net.more', { n: snap.more })}</p>` : ''}
       ${snap.guests ? html`<p class="netguests"><span aria-hidden="true">${Array.from({ length: Math.min(snap.guests, 8) }, () => html`<i></i>`)}</span>${t('net.guestsLine', { n: snap.guests })}</p>` : ''}
       ${!pins.length && others.length ? html`<p class="nethint">${raw(ICON.pin)} ${t('net.pinHint')}</p>` : ''}`;
@@ -202,7 +239,7 @@ export function initNetDock() {
     const pinned = getPins().some((x) => x.ref === p.ref);
     return html`<article class="netprof">
       <div class="netprof__id">
-        <span class="netprof__frame">${face(p, 'netprof__face')}${brackets({ size: 8 })}</span>
+        ${framed(p, 'netprof__face')}
         <div class="netprof__who">
           ${tag(p.role) || html`<em class="nettag">${t('hub.roles.applicant')}</em>`}
           <h3>${p.name}</h3>
@@ -221,7 +258,7 @@ export function initNetDock() {
             <div><dt>${t('net.team')}</dt><dd>${team ? teamLabel(team) : '—'}</dd></div>
             <div><dt>${t('net.teamRole')}</dt><dd>${roleName(p.agent.teamRole)}</dd></div>
           </dl>
-          <div class="netprof__links">${p.agent.id ? html`<a class="netprof__link" href="#/profile/${encodeURIComponent(p.agent.id)}" data-key="agentprofile">${t('net.viewProfile')} ${raw(ICON.arrow)}</a>` : ''}${division ? html`<a class="netprof__link" href="#/divisions/${division.id}" data-key="division">${t('net.viewDivision')} ${raw(ICON.arrow)}</a>` : ''}</div>`
+          <div class="netprof__links">${p.agent.id ? html`<a class="netprof__link" href="#/profile/${encodeURIComponent(p.agent.id)}" data-key="agentprofile">${t('net.openFile')} ${raw(ICON.arrow)}</a>` : ''}${division ? html`<a class="netprof__link" href="#/divisions/${division.id}" data-key="division">${t('net.viewDivision')} ${raw(ICON.arrow)}</a>` : ''}</div>`
         : html`<p class="netprof__none">${t('net.noTeam')}</p>`}
       </section>
       ${p.firstSeen ? html`<p class="netprof__joined"><span class="mono">${t('net.joined')}</span> ${fmtDate(p.firstSeen)}</p>` : ''}

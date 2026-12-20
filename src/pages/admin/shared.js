@@ -4,6 +4,7 @@ import { t, getLang, fmtDate } from '../../i18n/index.js';
 import { initials } from '../../utils/format.js';
 import { getTeamByNumber, teamLabel } from '../../data/organization.js';
 import { roleName } from '../../services/roster.js';
+import { aura } from '../../gfx/aura.js';
 
 const UNITS = [['day', 86400], ['hour', 3600], ['minute', 60]];
 /** "5 minutes ago" in the page language; "just now" under a minute. */
@@ -23,13 +24,14 @@ export const face = (p, cls = 'hubface') => html`<span class="${cls}" aria-hidde
 export const roleTag = (role) => html`<span class="hubroster__role is-${role}">${t(`hub.roles.${role}`)}</span>`;
 
 /**
- * One row per admin. Online admins carry a pulsing gold signal and a gold frame on their face;
+ * One row per admin. Online admins carry a pulsing gold signal and a ring of light round their face
+ * (gfx/aura.js; the owner's crackles with lightning);
  * the owner's row has a gold rule. Pulses stop with the effects toggle and reduced motion.
  */
 export function adminRows(people, { revoke = false } = {}) {
   return html`<ul class="hubroster">${people.map((p) => html`<li class="hubroster__row ${p.online ? 'is-online' : ''} ${p.role === 'owner' ? 'is-owner' : ''}">
     <span class="hubroster__dot" aria-hidden="true"></span>
-    <span class="hubroster__frame">${face(p, 'hubroster__face')}</span>
+    <span class="hubroster__frame">${aura(face(p, 'hubroster__face'), { role: p.role, frame: p.frame, online: p.online })}</span>
     <span class="hubroster__who"><strong>${p.displayName || p.username || p.id}</strong><span class="mono">${p.username ? `@${p.username}` : p.id}</span></span>
     ${roleTag(p.role)}
     <span class="hubroster__seen">${p.online ? html`<b>${t('hub.overview.onlineNow')}</b>${p.section ? ` · ${t('hub.overview.at', { where: where(p.section) })}` : ''}`
