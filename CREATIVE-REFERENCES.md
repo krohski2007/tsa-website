@@ -40,8 +40,18 @@ FUI, tactical HUD, screen graphics, 3D topographic maps, holographic visualizati
 - https://github.com/VoltAgent/awesome-design-md
 - https://github.com/microsoft/playwright-cli
 - https://github.com/tsogjavklann/awwwards-3d
+- https://github.com/nutlope/hallmark: đã cài thành skill `hallmark` (MIT)
+- https://github.com/heydamir/unslop: đã cài thành skill `unslop` (CC BY 4.0, ghi công Damir Sokolovsky)
+- https://github.com/finktheartist/sakuga-vfx: đã cài thành skill `sakuga-vfx` (MIT); demo các control phản ứng kiểu anime
+- https://pro.magicui.design/: template và component React + Tailwind (bản Pro trả phí). TSA là vanilla JS: chỉ xem để học hiệu ứng và bố cục, rồi dựng lại bằng CSS/JS của TSA; không chép code Pro khi chưa có license
+- Astryx (design system React + StyleX của Meta, có skill cộng đồng `akillness/jeo-skills` và `Firzus/agent-skills`): chỉ tham khảo cách tổ chức component và token; không cài vì TSA không dùng React
 
-Dùng kèm các skill đã cài (taste-skill, Emil Kowalski animation, impeccable, Playwright). **Không tự cài thêm skill hay dependency** khi chưa cần (và hỏi trước nếu ≥ 1 GB).
+Dùng kèm các skill đã cài (taste-skill, Emil Kowalski animation, impeccable, Playwright).
+
+**Cách dùng ba skill mới với TSA:**
+- `hallmark` và `unslop` viết cho site công ty/app thông thường. Luật của chúng (cấm nhãn chữ in hoa giãn chữ, cấm glow, cấm eyebrow...) đụng với ngôn ngữ HUD của TSA. Với TSA chỉ dùng để **soi lỗi và đánh giá** (`/hallmark audit`, phần audit trong `unslop`), không cho chúng tự redesign hay thay tokens, layout trừ khi người dùng yêu cầu.
+- Không chạy `install-hook.mjs` hay `install.mjs` của hallmark (chúng sửa `.claude/settings.json`). `imagegen.mjs` cần `TOGETHER_API_KEY`: ảnh của TSA vẫn tạo bằng `npm run gen-image`.
+- `sakuga-vfx` hợp cho phản hồi nút, công tắc, toast khi cần thêm "cú hit". Đổi màu qua biến `--sk-*` cho khớp tokens TSA, và hiệu ứng vẫn phải tắt được bằng toggle "Hiệu ứng" và `perf-lite` (core của nó mới chỉ tự tắt theo `prefers-reduced-motion`). **Không tự cài thêm skill hay dependency** khi chưa cần (và hỏi trước nếu ≥ 1 GB).
 
 ## 6. Nguyên tắc áp dụng
 Khi làm nhiệm vụ về thiết kế, visual, animation hoặc tương tác:

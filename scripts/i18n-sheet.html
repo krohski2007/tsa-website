@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bàn dịch tiếng Việt — TSA</title>
+<style>
+  :root {
+    --bg: #f3f7fb; --card: #fff; --ink: #0d2440; --ink-2: #3d5674; --ink-3: #6b8099; --line: #d8e2ee;
+    --navy: #0b294b; --ice: #2f8fe0; --ice-soft: #e4f1fd; --ok: #1f7a55; --ok-soft: #e2f5ec;
+    --keep: #5b6b80; --keep-soft: #eef1f5; --warn: #a2600a; --warn-soft: #fff3dc; --bad: #b3263c; --bad-soft: #fde8ec;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .top { position: sticky; top: 0; z-index: 5; background: var(--navy); color: #fff; box-shadow: 0 2px 12px rgba(11, 41, 75, .25); }
+  .top__row { max-width: 1280px; margin: 0 auto; padding: 12px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .brand { font-weight: 800; letter-spacing: .02em; font-size: 17px; margin-right: auto; }
+  .brand small { display: block; font-weight: 500; font-size: 12px; opacity: .7; letter-spacing: 0; }
+  .progress { min-width: 240px; }
+  .progress__txt { font-size: 13px; opacity: .9; }
+  .progress__bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden; margin-top: 4px; }
+  .progress__bar i { display: block; height: 100%; width: 0; background: #7fd0ff; transition: width .3s; }
+  .saved { font-size: 13px; min-width: 120px; opacity: .85; }
+  .saved.is-err { color: #ffb4c0; opacity: 1; }
+  .tbtn { border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; padding: 7px 12px; border-radius: 6px; font-size: 13px; }
+  .tbtn:hover { background: rgba(255,255,255,.12); }
+  .bar2 { background: #fff; border-bottom: 1px solid var(--line); }
+  .bar2 .top__row { color: var(--ink); padding: 10px 20px; }
+  .search { flex: 1 1 260px; min-width: 200px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+  .search:focus, select:focus, textarea:focus, .note:focus { outline: 2px solid var(--ice); outline-offset: 1px; }
+  select { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; max-width: 320px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex-wrap: wrap; }
+  .seg button { border: 0; background: #fff; padding: 8px 11px; font-size: 13px; border-right: 1px solid var(--line); color: var(--ink-2); }
+  .seg button:last-child { border-right: 0; }
+  .seg button.is-on { background: var(--navy); color: #fff; }
+  .seg b { font-weight: 600; opacity: .7; margin-left: 4px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 18px 20px 120px; }
+  .help { background: var(--ice-soft); border: 1px solid #c4e0f8; border-radius: 10px; padding: 14px 18px; margin-bottom: 18px; color: var(--ink-2); }
+  .help h2 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+  .help ul { margin: 6px 0 0; padding-left: 20px; }
+  .help code, .ph { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  .gloss { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+  .gloss span { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; font-size: 13px; font-weight: 600; }
+  .group { margin: 26px 0 10px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .group h2 { margin: 0; font-size: 18px; }
+  .group code { font-family: Consolas, monospace; font-size: 12px; color: var(--ink-3); }
+  .group .gcount { margin-left: auto; font-size: 13px; color: var(--ink-3); }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+  .row.is-done { border-left-color: var(--ok); }
+  .row.is-keep { border-left-color: var(--keep); }
+  .row.is-warn { border-left-color: var(--warn); }
+  .row.is-missing { border-left-color: var(--bad); }
+  .row.is-focus { box-shadow: 0 0 0 2px var(--ice); }
+  .src { padding: 12px 16px; border-right: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
+  .key { font-family: Consolas, "Cascadia Mono", monospace; font-size: 11.5px; color: var(--ink-3); word-break: break-all; display: flex; gap: 8px; align-items: center; }
+  .pill { font-family: "Segoe UI", system-ui, sans-serif; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .pill--todo { background: var(--ice-soft); color: var(--ice); }
+  .pill--done { background: var(--ok-soft); color: var(--ok); }
+  .pill--keep { background: var(--keep-soft); color: var(--keep); }
+  .pill--missing { background: var(--bad-soft); color: var(--bad); }
+  .lbl { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+  .txt { white-space: pre-wrap; word-break: break-word; }
+  .txt--en { color: var(--ink-2); }
+  .txt--vi { font-weight: 500; }
+  .txt--empty { color: var(--bad); font-style: italic; }
+  .edit { padding: 12px 16px; display: grid; gap: 8px; align-content: start; }
+  textarea { width: 100%; min-height: 44px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; line-height: 1.5; background: #fbfdff; overflow: hidden; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn { border: 1px solid var(--line); background: #fff; padding: 5px 10px; border-radius: 6px; font-size: 13px; color: var(--ink-2); }
+  .btn:hover { border-color: var(--ice); color: var(--ink); }
+  .btn.is-on { background: var(--keep-soft); border-color: var(--keep); color: var(--ink); }
+  .note { flex: 1 1 200px; border: 1px dashed var(--line); border-radius: 6px; padding: 5px 9px; font-size: 13px; background: transparent; }
+  .warns { display: grid; gap: 4px; }
+  .warns div { font-size: 13px; padding: 4px 9px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); }
+  .empty { text-align: center; padding: 60px 20px; color: var(--ink-3); }
+  .more { display: block; margin: 16px auto; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+  .kbd { font-family: Consolas, monospace; font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #fff; }
+  @media (max-width: 820px) { .row { grid-template-columns: 1fr; } .src { border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top__row">
+    <div class="brand">Bàn dịch tiếng Việt — TSA<small>Tự lưu vào translations/vi-review.json</small></div>
+    <div class="progress"><div class="progress__txt" id="ptxt">Đang tải…</div><div class="progress__bar"><i id="pbar"></i></div></div>
+    <div class="saved" id="saved" role="status"></div>
+    <button class="tbtn" id="help-btn" type="button">Hướng dẫn</button>
+    <button class="tbtn" id="csv-out" type="button">Xuất CSV</button>
+    <label class="tbtn" for="csv-in">Nhập CSV</label><input id="csv-in" type="file" accept=".csv,text/csv" hidden>
+  </div>
+  <div class="bar2">
+    <div class="top__row">
+      <input class="search" id="q" type="search" placeholder="Tìm trong tiếng Anh, tiếng Việt hoặc mã dòng…" aria-label="Tìm kiếm">
+      <select id="grp" aria-label="Nhóm"></select>
+      <div class="seg" id="seg" role="group" aria-label="Lọc theo trạng thái"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="help" id="help">
+    <h2>Cách dùng</h2>
+    <ul>
+      <li>Mỗi thẻ là một dòng chữ trên web. Bên trái là <b>tiếng Anh (bản gốc)</b> và <b>tiếng Việt hiện tại</b>, bên phải là ô để bạn viết bản mới.</li>
+      <li>Dòng nào ổn rồi thì bấm <b>Giữ nguyên</b>. Muốn sửa nhẹ thì bấm <b>Chép để sửa</b> rồi chỉnh trong ô.</li>
+      <li>Giữ nguyên các chỗ trong ngoặc nhọn như <span class="ph">{n}</span>, <span class="ph">{name}</span>: web sẽ thay chúng bằng số hoặc tên thật. Bạn có thể đổi vị trí của chúng trong câu.</li>
+      <li>Không dịch các thuật ngữ của thế giới TSA (giữ nguyên chữ):<span class="gloss" id="gloss"></span></li>
+      <li>Ô <b>ghi chú</b> để nhắn mình (ví dụ "chỗ này hiện ở đâu?", "cần ngắn hơn"). Không bắt buộc.</li>
+      <li>Mọi thứ tự lưu sau khi bạn gõ. Phím tắt: <span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> lưu và nhảy tới dòng chưa xử lý tiếp theo.</li>
+      <li>Thích làm trong Excel hoặc Google Sheets? Bấm <b>Xuất CSV</b>, sửa cột <code>ban_dich_moi</code>, rồi <b>Nhập CSV</b> lại ở đây.</li>
+    </ul>
+  </section>
+  <div id="list"></div>
+</main>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const PH = /\{(\w+)\}/g;
+  const ph = (s) => [...new Set((String(s).match(PH) || []))].sort();
+  const PAGE = 120; // rows rendered at a time; "Xem thêm" loads more
+
+  let rows = [], places = {}, glossary = [], entries = {}, shown = PAGE;
+  const filter = { q: '', group: '', status: 'all' };
+
+  // ---- state helpers
+  function status(r) {
+    const e = entries[r.key] || {};
+    if (e.keep) return r.vi ? 'keep' : 'missing';
+    if (e.text && e.text.trim()) return e.text.trim() === r.vi.trim() ? 'keep' : 'done';
+    return r.vi ? 'todo' : 'missing';
+  }
+  function warnings(r) {
+    const e = entries[r.key] || {};
+    const text = e.text && e.text.trim() ? e.text : (e.keep ? r.vi : '');
+    if (!text) return [];
+    const out = [];
+    const need = ph(r.en || r.vi), have = ph(text);
+    const lost = need.filter((p) => !have.includes(p)), extra = have.filter((p) => !need.includes(p));
+    if (lost.length) out.push(`Thiếu ${lost.join(', ')} — web cần chỗ này để chèn số/tên.`);
+    if (extra.length) out.push(`${extra.join(', ')} không có trong bản gốc — kiểm tra lại chính tả trong ngoặc nhọn.`);
+    glossary.forEach((g) => { if ((r.en || '').includes(g) && (r.vi || '').includes(g) && !text.includes(g)) out.push(`Bản gốc dùng thuật ngữ “${g}” — thường giữ nguyên chữ này.`); });
+    if (/\s{2,}/.test(text.replace(/\n/g, ''))) out.push('Có hai dấu cách liền nhau.');
+    if (text !== text.trim()) out.push('Có dấu cách ở đầu hoặc cuối.');
+    return out;
+  }
+  const isWarn = (r) => warnings(r).length > 0;
+
+  // ---- saving
+  let timer = 0, saving = false, again = false, dirty = false;
+  const clean = () => { const out = {}; Object.entries(entries).forEach(([k, e]) => { if (e && ((e.text && e.text.trim()) || e.keep || (e.note && e.note.trim()))) out[k] = e; }); return out; };
+  function save() {
+    clearTimeout(timer); dirty = true;
+    try { localStorage.setItem('tsa.vi-review', JSON.stringify({ at: Date.now(), entries: clean() })); } catch {}
+    $('#saved').textContent = 'Đang lưu…'; $('#saved').classList.remove('is-err');
+    timer = setTimeout(flush, 500);
+  }
+  async function flush() {
+    if (saving) { again = true; return; }
+    saving = true;
+    try {
+      dirty = false;
+      const res = await fetch('/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ entries: clean() }) });
+      if (!res.ok) { dirty = true; throw new Error(res.status); }
+      $('#saved').textContent = 'Đã lưu ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch {
+      $('#saved').textContent = 'Chưa lưu được — server còn chạy không?'; $('#saved').classList.add('is-err');
+    } finally {
+      saving = false;
+      if (again) { again = false; flush(); }
+    }
+  }
+  // closing the tab inside the half-second wait: send what is pending on the way out
+  addEventListener('pagehide', () => { if (dirty) navigator.sendBeacon('/save', new Blob([JSON.stringify({ entries: clean() })], { type: 'application/json' })); });
+
+  // ---- progress + filters
+  function counts() {
+    const c = { all: rows.length, todo: 0, done: 0, keep: 0, warn: 0, missing: 0 };
+    rows.forEach((r) => { c[status(r)]++; if (isWarn(r)) c.warn++; });
+    return c;
+  }
+  const SEGS = [['all', 'Tất cả'], ['todo', 'Chưa xử lý'], ['done', 'Đã sửa'], ['keep', 'Giữ nguyên'], ['warn', 'Có cảnh báo'], ['missing', 'Thiếu tiếng Việt']];
+  function chrome() {
+    const c = counts(), handled = c.done + c.keep;
+    $('#ptxt').textContent = `Đã xử lý ${handled} / ${c.all} dòng · ${c.done} sửa · ${c.keep} giữ nguyên`;
+    $('#pbar').style.width = `${(handled / Math.max(1, c.all) * 100).toFixed(1)}%`;
+    $('#seg').innerHTML = SEGS.filter(([k]) => k !== 'missing' || c.missing).map(([k, label]) => `<button type="button" data-st="${k}" class="${filter.status === k ? 'is-on' : ''}">${label}<b>${c[k]}</b></button>`).join('');
+  }
+  function groups() {
+    const by = {};
+    rows.forEach((r) => { (by[r.group] ||= []).push(r); });
+    $('#grp').innerHTML = `<option value="">Tất cả các nhóm (${rows.length})</option>` + Object.entries(by).map(([g, list]) => `<option value="${esc(g)}">${esc(places[g] || g)} — ${list.length}</option>`).join('');
+  }
+  function visible() {
+    const q = filter.q.trim().toLowerCase();
+    return rows.filter((r) => {
+      if (filter.group && r.group !== filter.group) return false;
+      if (filter.status === 'warn' ? !isWarn(r) : filter.status !== 'all' && status(r) !== filter.status) return false;
+      if (q) { const e = entries[r.key] || {}; return [r.key, r.en, r.vi, e.text, e.note].some((s) => (s || '').toLowerCase().includes(q)); }
+      return true;
+    });
+  }
+
+  // ---- rendering
+  const PILL = { todo: ['todo', 'Chưa xử lý'], done: ['done', 'Đã sửa'], keep: ['keep', 'Giữ nguyên'], missing: ['missing', 'Thiếu tiếng Việt'] };
+  function card(r) {
+    const e = entries[r.key] || {}, st = status(r), [pc, pl] = PILL[st];
+    const ws = warnings(r);
+    return `<article class="row is-${st}${ws.length ? ' is-warn' : ''}" data-key="${esc(r.key)}">
+      <div class="src">
+        <div class="key"><span>${esc(r.key)}</span><span class="pill pill--${pc}" data-pill>${pl}</span></div>
+        <div><div class="lbl">Tiếng Anh (gốc)</div><div class="txt txt--en">${esc(r.en) || '<span class="txt--empty">(không có)</span>'}</div></div>
+        <div><div class="lbl">Tiếng Việt hiện tại</div><div class="txt txt--vi">${r.vi ? esc(r.vi) : '<span class="txt--empty">Chưa có — dòng này đang hiện tiếng Anh</span>'}</div></div>
+      </div>
+      <div class="edit">
+        <div class="lbl">Bản của bạn</div>
+        <textarea data-text rows="1" placeholder="${e.keep ? 'Giữ nguyên bản hiện tại' : 'Gõ bản dịch mới… (để trống = chưa xử lý)'}" ${e.keep ? 'disabled' : ''}>${esc(e.text || '')}</textarea>
+        <div class="acts">
+          <button class="btn ${e.keep ? 'is-on' : ''}" type="button" data-keep ${r.vi ? '' : 'disabled'}>${e.keep ? '✓ Giữ nguyên' : 'Giữ nguyên'}</button>
+          <button class="btn" type="button" data-copy ${r.vi && !e.keep ? '' : 'disabled'}>Chép để sửa</button>
+          <input class="note" data-note type="text" value="${esc(e.note || '')}" placeholder="Ghi chú cho Claude (không bắt buộc)">
+        </div>
+        <div class="warns" data-warns>${ws.map((w) => `<div>⚠ ${esc(w)}</div>`).join('')}</div>
+      </div>
+    </article>`;
+  }
+  function list() {
+    const v = visible();
+    if (!v.length) { $('#list').innerHTML = '<p class="empty">Không có dòng nào khớp bộ lọc.</p>'; return; }
+    let html = '', last = '';
+    v.slice(0, shown).forEach((r) => {
+      if (r.group !== last) {
+        last = r.group;
+        const all = rows.filter((x) => x.group === r.group), done = all.filter((x) => ['done', 'keep'].includes(status(x))).length;
+        html += `<div class="group"><h2>${esc(places[r.group] || r.group)}</h2><code>${esc(r.group)}</code><span class="gcount">${done} / ${all.length} đã xử lý</span></div>`;
+      }
+      html += card(r);
+    });
+    if (v.length > shown) html += `<button class="more" type="button" data-more>Xem thêm (${v.length - shown} dòng nữa)</button>`;
+    $('#list').innerHTML = html;
+    $('#list').querySelectorAll('textarea').forEach(grow);
+  }
+  function grow(t) { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; }
+  /** Refresh one card's status without re-rendering the list (keeps focus while typing). */
+  function refresh(row) {
+    const r = rows.find((x) => x.key === row.dataset.key), st = status(r), ws = warnings(r), [pc, pl] = PILL[st];
+    row.className = `row is-${st}${ws.length ? ' is-warn' : ''}${row.classList.contains('is-focus') ? ' is-focus' : ''}`;
+    const pill = row.querySelector('[data-pill]'); pill.className = `pill pill--${pc}`; pill.textContent = pl;
+    row.querySelector('[data-warns]').innerHTML = ws.map((w) => `<div>⚠ ${esc(w)}</div>`).join('');
+    chrome();
+  }
+  const entry = (key) => (entries[key] ||= {});
+
+  // ---- events
+  $('#list').addEventListener('input', (ev) => {
+    const row = ev.target.closest('.row'); if (!row) return;
+    const e = entry(row.dataset.key);
+    if (ev.target.matches('[data-text]')) { e.text = ev.target.value; grow(ev.target); }
+    if (ev.target.matches('[data-note]')) e.note = ev.target.value;
+    refresh(row); save();
+  });
+  $('#list').addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-more]')) { shown += PAGE; list(); return; }
+    const row = ev.target.closest('.row'); if (!row) return;
+    const r = rows.find((x) => x.key === row.dataset.key), e = entry(r.key), ta = row.querySelector('[data-text]');
+    if (ev.target.closest('[data-keep]')) {
+      e.keep = !e.keep;
+      const b = row.querySelector('[data-keep]'); b.classList.toggle('is-on', e.keep); b.textContent = e.keep ? '✓ Giữ nguyên' : 'Giữ nguyên';
+      ta.disabled = e.keep; ta.placeholder = e.keep ? 'Giữ nguyên bản hiện tại' : 'Gõ bản dịch mới… (để trống = chưa xử lý)';
+      row.querySelector('[data-copy]').disabled = e.keep || !r.vi;
+      refresh(row); save();
+    }
+    if (ev.target.closest('[data-copy]')) { ta.value = e.text = r.vi; grow(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); refresh(row); save(); }
+  });
+  $('#list').addEventListener('focusin', (ev) => { const row = ev.target.closest('.row'); document.querySelectorAll('.row.is-focus').forEach((x) => x !== row && x.classList.remove('is-focus')); row?.classList.add('is-focus'); });
+  $('#list').addEventListener('keydown', (ev) => {
+    if (!(ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey))) return;
+    ev.preventDefault(); flush();
+    const rowsEls = [...document.querySelectorAll('.row')], i = rowsEls.indexOf(ev.target.closest('.row'));
+    const next = rowsEls.slice(i + 1).find((x) => ['todo', 'missing'].includes(status(rows.find((r) => r.key === x.dataset.key))));
+    if (next) { next.scrollIntoView({ block: 'center', behavior: 'smooth' }); next.querySelector('[data-text]:not(:disabled)')?.focus({ preventScroll: true }); }
+  });
+  let qt = 0;
+  $('#q').addEventListener('input', (ev) => { clearTimeout(qt); qt = setTimeout(() => { filter.q = ev.target.value; shown = PAGE; list(); }, 150); });
+  $('#grp').addEventListener('change', (ev) => { filter.group = ev.target.value; shown = PAGE; list(); scrollTo(0, 0); });
+  $('#seg').addEventListener('click', (ev) => { const b = ev.target.closest('[data-st]'); if (!b) return; filter.status = b.dataset.st; shown = PAGE; chrome(); list(); scrollTo(0, 0); });
+  $('#help-btn').addEventListener('click', () => { const h = $('#help'); h.hidden = !h.hidden; try { localStorage.setItem('tsa.vi-review.help', h.hidden ? '0' : '1'); } catch {} });
+
+  // ---- CSV (UTF-8 with BOM so Excel shows Vietnamese correctly)
+  const COLS = ['key', 'nhom', 'tieng_anh', 'tieng_viet_hien_tai', 'ban_dich_moi', 'giu_nguyen', 'ghi_chu'];
+  const cell = (s) => `"${String(s ?? '').replace(/"/g, '""')}"`;
+  $('#csv-out').addEventListener('click', () => {
+    const lines = [COLS.join(',')].concat(rows.map((r) => { const e = entries[r.key] || {}; return [r.key, places[r.group] || r.group, r.en, r.vi, e.text || '', e.keep ? 'x' : '', e.note || ''].map(cell).join(','); }));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'tsa-ban-dich-tieng-viet.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  function parseCSV(text) {
+    const out = []; let row = [], f = '', q = false;
+    text = text.replace(/^\ufeff/, '');
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ',' || c === ';') { row.push(f); f = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); out.push(row); row = []; f = ''; }
+      else f += c;
+    }
+    if (f || row.length) { row.push(f); out.push(row); }
+    return out;
+  }
+  $('#csv-in').addEventListener('change', async (ev) => {
+    const file = ev.target.files[0]; if (!file) return;
+    const table = parseCSV(await file.text()), head = table.shift() || [];
+    const ix = Object.fromEntries(COLS.map((c) => [c, head.indexOf(c)]));
+    if (ix.key < 0 || ix.ban_dich_moi < 0) { alert('File CSV thiếu cột "key" hoặc "ban_dich_moi". Hãy dùng file xuất từ trang này.'); return; }
+    const known = new Set(rows.map((r) => r.key)); let n = 0;
+    table.forEach((t) => {
+      const key = t[ix.key]; if (!known.has(key)) return;
+      const e = entry(key), text = t[ix.ban_dich_moi] || '', keep = ix.giu_nguyen >= 0 && /\S/.test(t[ix.giu_nguyen] || ''), note = ix.ghi_chu >= 0 ? t[ix.ghi_chu] || '' : e.note;
+      if (text !== (e.text || '') || keep !== !!e.keep || note !== (e.note || '')) n++;
+      e.text = text; e.keep = keep; e.note = note;
+    });
+    ev.target.value = '';
+    chrome(); list(); save();
+    alert(`Đã nhập ${n} dòng thay đổi từ CSV.`);
+  });
+
+  // ---- load
+  fetch('/data').then((r) => r.json()).then((d) => {
+    rows = d.rows; places = d.places; glossary = d.glossary;
+    entries = d.saved?.entries || {};
+    // a newer local backup (server was off while typing) wins
+    try {
+      const local = JSON.parse(localStorage.getItem('tsa.vi-review') || 'null');
+      if (local?.entries && local.at > Date.parse(d.saved?.updated || 0) + 1000) { entries = local.entries; save(); }
+    } catch {}
+    $('#gloss').innerHTML = glossary.map((g) => `<span>${esc(g)}</span>`).join('');
+    try { if (localStorage.getItem('tsa.vi-review.help') === '0') $('#help').hidden = true; } catch {}
+    groups(); chrome(); list();
+    $('#saved').textContent = d.saved?.updated ? 'Lần lưu trước: ' + new Date(d.saved.updated).toLocaleString('vi-VN') : 'Chưa có bản dịch nào';
+  }).catch(() => { $('#list').innerHTML = '<p class="empty">Không tải được dữ liệu. Hãy chạy <code>npm run translate</code> rồi mở lại trang.</p>'; });
+})();
+</script>
+</body>
+</html>

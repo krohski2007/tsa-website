@@ -14,7 +14,8 @@
     "deploy": "npm run build:cf && wrangler deploy",
     "db:init": "wrangler d1 execute tsa --remote --file=server/schema.sql",
     "dev:cf": "npm run build:cf && wrangler dev",
-    "devlog": "node scripts/devlog.mjs"
+    "devlog": "node scripts/devlog.mjs",
+    "translate": "node scripts/i18n-sheet.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",

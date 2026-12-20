@@ -46,4 +46,6 @@ Before design, visual, animation or interaction work, read `CREATIVE-REFERENCES.
 ## Project skills (`.claude/skills/`)
 - Emil Kowalski's skills (`emil-design-eng`, `animate`, `review-animations`, ...) — motion and UI polish. Use freely.
 - `impeccable` — design commands (`/impeccable audit`, `critique`, `polish`, `typeset`, `layout`...). Treat work on TSA as refinement, not redesign, unless the user asks. On Windows call `scripts/impeccable.cmd`; its engine (~27 MB) downloads to `~/.impeccable` on first run. Do not turn on its edit hooks without asking.
+- `hallmark`, `unslop` — anti-"AI look" design skills built for generic company sites. On TSA use them for audit and critique only; their rules (no tracked caps, no glow) conflict with the HUD language. Never run hallmark's `install-hook.mjs`/`install.mjs`.
+- `sakuga-vfx` — anime-style reactive controls (springs, bursts, SFX lettering). Theme via `--sk-*`; must also respect fx-off and perf-lite.
 - `taste-skill` (design-taste-frontend) — built for company sites, with its own strict system (starter.html, one section per screen, stock photos). TSA already has its own design system: use taste-skill only as a reference for critique and polish. Do not rebuild pages from its starter, copy its `assets/` into the project, or replace TSA's tokens, layout or Minecraft details unless the user asks.
