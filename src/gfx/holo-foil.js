@@ -107,7 +107,7 @@ export function holoFoil(card, { tiltMax = 14, lift = 1.04, radius = 12 } = {}) 
     card.append(probe);
     const ramp = TOKENS.flatMap((tk) => { probe.style.color = `var(${tk})`; const m = getComputedStyle(probe).color.match(/[\d.]+/g) || [1, 1, 1]; return m.slice(0, 3).map((v) => Math.pow(+v / 255, 1)); });
     probe.remove();
-    gl.uniform3fv(U.uRamp, ramp); gl.uniform1f(U.uDay, isDay() ? 1 : 0);
+    gl.uniform3fv(U.uRamp, ramp); gl.uniform1f(U.uDay, card.classList.contains('badge') || isDay() ? 1 : 0); // the agent card is always light
   };
   paintTokens();
   gl.uniform1f(U.uRadius, radius);

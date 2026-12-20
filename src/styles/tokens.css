@@ -69,7 +69,8 @@
   --ease-pop: cubic-bezier(0.05, 0.9, 0.1, 1.05); --ease-drop: cubic-bezier(0.4, 0, 1, 1); --t-pop: 460ms; --t-drop: 160ms;
   --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
 }
-.day {
+/* .badge: the agent card is always a light card, whatever the theme (pages.css, agent-profile.js) */
+.day, .badge {
   color-scheme: light;
   --bg: #eff8ff; --bg-2: #ddecfb; --surface: #fbfdff; --surface-2: #d7edff;
   --ink: #09284c; --ink-2: #264c71; --ink-3: #426282;
@@ -93,6 +94,7 @@
   --deep: #0b294b;
   --cube-top: #f8fafd; --cube-l: #b6c3d8; --cube-r: #d5deec; --cube-edge: rgba(11, 20, 36, 0.45);
   --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
+  --glass-edge: var(--line-2); --spectrum: linear-gradient(90deg, var(--accent), var(--accent));
 }
 @media (max-width: 1100px) { :root { --margin: 32px; --topbar-h: 64px; } }
 @media (max-width: 640px) { :root { --margin: 18px; --gutter: 16px; --topbar-h: 58px; --s6: 80px; --s5: 48px; --cut: 12px; } }

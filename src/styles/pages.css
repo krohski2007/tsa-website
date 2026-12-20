@@ -392,7 +392,7 @@ a.dir__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 
 /* ---- 08 profile: badge ---- */
 .badge-wrap { display: grid; gap: 22px; justify-items: start; }
-.badge { position: relative; overflow: hidden; display: grid; gap: 22px; width: min(480px, 100%); padding: 26px 26px 34px; border: 1px solid var(--glass-edge); border-radius: 12px; background: linear-gradient(155deg, var(--surface), var(--bg-2) 70%); box-shadow: var(--shadow); transition: transform 600ms var(--ease-out); }
+.badge { position: relative; overflow: hidden; display: grid; color: var(--ink); gap: 22px; width: min(480px, 100%); padding: 26px 26px 34px; border: 1px solid var(--glass-edge); border-radius: 12px; background: linear-gradient(155deg, var(--surface), var(--bg-2) 70%); box-shadow: var(--shadow); transition: transform 600ms var(--ease-out); }
 .badge__sheen { position: absolute; top: 0; bottom: 0; left: -50%; width: 200%; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.55) 45%, rgba(56, 208, 255, 0.35) 50%, rgba(255, 79, 134, 0.3) 55%, transparent 65%); transform: translateX(-20%); transition: transform 600ms var(--ease-out); }
 .badge__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .badge__head .label { color: var(--ink-3); }
 .badge__org { display: inline-flex; align-items: center; gap: 10px; font: 400 15px/1 var(--serif); } .badge__org svg { width: 24px; height: 27px; color: var(--accent); }
@@ -404,12 +404,11 @@ a.dir__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .badge__kv { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .badge__kv dt, .pfacts dt { font: 400 11px/1.6 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); } .badge__kv dd { font-size: 15px; }
 .badge__strip { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: linear-gradient(90deg, var(--accent), var(--accent) 30%, transparent 30%), var(--spectrum); }
-/* foil (gfx/holo-foil.js): JS drives the tilt, so no transition; light adds onto the card in the dark theme */
+/* foil (gfx/holo-foil.js): JS drives the tilt, so no transition; the card is always light, so the foil is painted, not added */
 .badge.is-holo { transition: none; touch-action: pan-y; }
 .badge.is-holo .badge__sheen { display: none; }
 .badge.is-holo > :is(.badge__head, .badge__id, .badge__kv) { position: relative; z-index: 1; } .badge.is-holo .badge__strip { z-index: 1; }
-.badge__foil { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
-.day .badge__foil { mix-blend-mode: normal; }
+.badge__foil { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 .is-empty { color: var(--ink-3); }
 .pdata { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); align-items: start; }
 .pfacts { display: grid; gap: 0; } .pfacts > div { display: grid; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--line); } .pfacts dd { max-width: 62ch; white-space: pre-line; }
@@ -590,7 +589,7 @@ a.dir__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .hubroster__who { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .hubroster__who strong { font: 700 17px/1.2 var(--sans); }
 .hubroster__who .mono { color: var(--ink-3); font-size: 11px; }
-.hubroster__role { position: relative; justify-self: start; overflow: hidden; padding: 3px 8px; border: 1px solid var(--line-2); font: 700 11px/1.4 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+.hubroster__role { position: relative; display: inline-block; justify-self: start; overflow: hidden; padding: 3px 8px; border: 1px solid var(--line-2); font: 700 11px/1.4 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
 .hubroster__role.is-admin { border-color: var(--accent-ink); color: var(--accent-ink); }
 .hubroster__role.is-owner { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .hubroster__role.is-owner::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent); transform: translateX(-120%); animation: tsa-sheen 5.5s ease-in-out infinite; }

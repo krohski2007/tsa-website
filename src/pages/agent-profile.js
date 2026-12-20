@@ -59,7 +59,7 @@ function profileView(root, f, { own }) {
     num: '08', eyebrow: t(own ? 'profile.eyebrow' : 'profile.publicEyebrow'), title: f.name, lead: f.callsign ? `“${f.callsign}”` : '', cls: 'cx--profile', style: `--accent:${accent}`,
     sections: [{ id: 'badge', label: t('p9.profile.badge') }, { id: 'data', label: t('p9.profile.data') }],
     body: html`
-      ${sec('badge', 1, t('p8.profile.card'), html`<div class="badge-wrap"><article class="badge" data-badge aria-label="${t('p8.profile.card')}">
+      ${sec('badge', 1, t('p8.profile.card'), html`<div class="badge-wrap"><article class="badge" style="--accent:${accent}" data-badge aria-label="${t('p8.profile.card')}">
         <span class="badge__sheen" aria-hidden="true"></span>
         <header class="badge__head"><span class="badge__org">${insignia({ title: '' })}<span>Temporal Security Agency</span></span><span class="label">${t('p8.profile.card')}</span></header>
         <div class="badge__id">
