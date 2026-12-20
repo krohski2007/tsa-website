@@ -4,7 +4,7 @@
  * a short frame-time probe after load is slow; remembered for the session. Turning the effects
  * switch on clears it: the visitor has asked for the full site.
  */
-const KEY = 'tsa.perf.v2'; // v2: flags set by the old, stricter probe are ignored
+const KEY = 'tsa.perf.v3'; // v3: flags set by earlier, stricter probes are ignored
 let lite = false;
 
 try { lite = sessionStorage.getItem(KEY) === 'lite'; } catch { /* ignore */ }
@@ -39,11 +39,11 @@ export function probePerformance(onChange) {
     samples.sort((a, b) => a - b);
     const at = (k) => samples[Math.floor(samples.length * k)];
     const median = at(0.5);
-    // A browser that holds a fixed low rate (battery saver, a 30 Hz cap) delivers even frames:
-    // it is not struggling, and freezing the hero there looked like a crash. Slow means uneven
-    // frames under ~40 fps, or a rate so low (under ~22 fps) that even an even beat is too slow.
-    const even = at(0.9) - at(0.1) < 6;
-    if (!chosen && ((median > 24 && !even) || median > 45)) {
+    // Only a page that cannot keep ~22 fps goes lite. A busy browser (other tabs, extensions, the
+    // first seconds after load) often dips below 40 fps for a moment; switching the snow and lights
+    // off for the whole session over that read as the site breaking. The hero clock adapts its own
+    // resolution (three/tsa-clock.js), so it needs no help from here.
+    if (!chosen && median > 45) {
       lite = true;
       try { sessionStorage.setItem(KEY, 'lite'); } catch { /* ignore */ }
       apply();

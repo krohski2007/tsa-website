@@ -39,7 +39,7 @@
 }
 
 /* footer: the closing dossier slab */
-.footer { position: relative; padding: calc(var(--s5) + 10px) 0 var(--s3); background: var(--deep); color: var(--deep-ink); --ink: var(--deep-ink); --ink-2: var(--deep-ink-2); --ink-3: var(--deep-ink-2); --bg: var(--deep); --line: var(--panel-line); --line-2: rgba(230, 230, 225, 0.3); --accent-ink: var(--accent); }
+.footer { position: relative; padding: calc(var(--s5) + 10px) 0 var(--s3); background: var(--deep); color: var(--deep-ink); --ink: var(--deep-ink); --ink-2: var(--deep-ink-2); --ink-3: var(--deep-ink-2); --bg: var(--deep); --line: var(--panel-line); --line-2: rgba(230, 230, 225, 0.3); --accent-ink: var(--accent); --redact: var(--deep-ink-2); }
 .footer::before { content: ''; position: absolute; inset: 0 0 auto; height: 10px; background: var(--hazard); }
 .footer__top { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); gap: var(--s4); padding-bottom: var(--s4); border-bottom: 1px solid var(--line); }
 .footer__crest { display: grid; gap: 12px; justify-items: start; } .footer__crest svg { width: 44px; height: 50px; } .footer__crest strong { font: 800 clamp(48px, 6vw, 88px)/0.85 var(--display); text-transform: uppercase; }

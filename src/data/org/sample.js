@@ -8,8 +8,8 @@
 const P = (vi, en) => ({ vi, en });
 
 export const divisions = [
-  { id: 'division-i', number: 1, placeholder: true, name: 'Division I', specialization: P('Ứng phó Rift', 'Rift response'), description: null, mission: null, dimension: null, commanderId: null, sealed: false, accent: '#5fb0ff', glyph: 'blade', art: null },
-  { id: 'division-ii', number: 2, placeholder: true, name: 'Division II', specialization: P('Tình báo thời gian', 'Temporal intelligence'), description: null, mission: null, dimension: null, commanderId: null, sealed: false, accent: '#a78bff', glyph: 'eye', art: null },
+  { id: 'division-i', number: 1, placeholder: true, name: 'Division I', specialization: P('Ứng phó', 'Response'), description: null, mission: null, dimension: null, commanderId: null, sealed: false, accent: '#5fb0ff', glyph: 'blade', art: null },
+  { id: 'division-ii', number: 2, placeholder: true, name: 'Division II', specialization: P('Tình báo', 'Intelligence'), description: null, mission: null, dimension: null, commanderId: null, sealed: false, accent: '#a78bff', glyph: 'eye', art: null },
   { id: 'division-iii', number: 3, placeholder: true, name: 'Division III', specialization: P('Hỗ trợ & hậu cần', 'Support & logistics'), description: null, mission: null, dimension: null, commanderId: null, sealed: true, accent: '#4fd9a8', glyph: 'ring', art: null },
   { id: 'division-iv', number: 4, placeholder: true, name: 'Division IV', specialization: null, description: null, mission: null, dimension: null, commanderId: null, sealed: true, accent: '#ffb35f', glyph: 'star', art: null },
 ];
